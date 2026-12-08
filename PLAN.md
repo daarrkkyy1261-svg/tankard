@@ -126,3 +126,5 @@ Status log (updated as work proceeds):
 - Dec 9 1:41 AM IST - DEPLOYED to onyx-1: pm package (tx +YhfXHxi..., h1719281) and realm (tx tIxlh27q..., h1719282). Deployer funded 300 GNOT via faucet.gno.land (manual hCaptcha solve). Package is inert as expected; approval request drafted for QA page, pending parent OK. Next: web app scaffold while approval is pending.
 
 - Dec 9 1:47 AM IST - Web app v1 complete and building: board with live odds bars, market detail with bet flow (Adena DoContract), portfolio with claim, leaderboard. RPC read path (abci_query base64 + gno string-literal parsing) verified against the real onyx RPC using r/sys/users. Approval request posted on QA page. Next: GitHub repo, then live e2e once the package is enabled.
+
+- Dec 9 1:48 AM IST - README.md written (links pending), DEMO_SCRIPT.md drafted, git repo initialized locally (keys excluded) ready to push when GitHub connects. Seed markets planned: BTC price, hackathon build count, Kochi weather, gno ecosystem news; one closes Dec 10 so resolve/claim can be demoed live. Waiting on: package approval + GitHub connection.
