@@ -1,0 +1,15 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#16100a;display:flex;align-items:center;justify-content:center;height:100vh;font-family:ui-monospace,Menlo,monospace;">
+<div style="width:1300px;background:#1f1710;border:1px solid #4a3520;border-radius:14px;padding:36px 44px;box-shadow:0 20px 60px rgba(0,0,0,.6)">
+<div style="color:#8a6d4b;font-size:20px;margin-bottom:18px">gno.land/p/&hellip;/tankard/pm &mdash; pm.gno</div>
+<pre style="color:#e8dcc8;font-size:24px;line-height:1.55;margin:0"><span style="color:#8a6d4b">// Payout returns what a stake on the winning outcome can claim:
+// the stake back plus a pro-rata share of the losing pool,
+// minus a 2% house fee. Rounds down; dust stays locked.</span>
+<span style="color:#e8a33d">func</span> (m *Market) <span style="color:#e8a33d">Payout</span>(stake int64) int64 {
+    <span style="color:#e8a33d">if</span> m.Status != Resolved || m.WinningOutcome < 0 || stake <= 0 {
+        <span style="color:#e8a33d">return</span> 0
+    }
+    winPool := m.Outcomes[m.WinningOutcome].Pool
+    <span style="color:#e8a33d">if</span> winPool <= 0 { <span style="color:#e8a33d">return</span> 0 }
+    _, distributable := m.FeeAndDistributable()
+    <span style="color:#e8a33d">return</span> stake + distributable*stake/winPool
+}</pre></div></body></html>
