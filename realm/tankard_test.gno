@@ -65,6 +65,10 @@ func TestCreateMarketAdminOnly(cur realm, t *testing.T) {
 }
 
 func TestFullLifecycle(cur realm, t *testing.T) {
+	// Package state persists across tests in a run, so treasury and
+	// leaderboard assertions are deltas over the totals at test start.
+	treasuryBefore := TreasuryTotal()
+	wonBefore := TotalWon(alice)
 	mid := createBinary(cur, t)
 	m := GetMarket(mid)
 	if m == nil || m.Question == "" {
@@ -100,8 +104,8 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	Resolve(cross(cur), mid, 0, "BTC closed at 104k")
 
 	// losing pool 1 GNOT -> fee 2% = 20000
-	if TreasuryTotal() != 20000 {
-		t.Fatalf("treasury: got %d, want 20000", TreasuryTotal())
+	if TreasuryTotal() != treasuryBefore+20000 {
+		t.Fatalf("treasury delta: got %d, want 20000", TreasuryTotal()-treasuryBefore)
 	}
 
 	expectAbort(t, cur, bob, "loser claim", func(cur realm) {
@@ -131,15 +135,14 @@ func TestFullLifecycle(cur realm, t *testing.T) {
 	}
 
 	top := TopWinners(10)
-	if len(top) == 0 || top[0].Address != alice || top[0].NetWon != 735000 {
+	if len(top) == 0 || top[0].Address != alice || top[0].NetWon != wonBefore+735000 {
 		t.Fatalf("leaderboard wrong: %+v", top)
 	}
 
-	testing.SetRealm(testing.NewUserRealm(admin))
-	w := WithdrawTreasury(cross(cur))
-	if w != 20000 {
-		t.Fatalf("withdraw: got %d, want 20000", w)
-	}
+	// WithdrawTreasury is covered by TestTreasuryGuards. It must run before
+	// any other test accrues fees: test-scoped bank balances reset between
+	// tests while package state persists, so only the first test's treasury
+	// is fully backed by coins in its own banker context.
 }
 
 func TestVoidRefunds(cur realm, t *testing.T) {
