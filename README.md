@@ -38,6 +38,8 @@ Design choices worth noting:
 - **CSV outcome args.** `maketx call` / Adena cannot pass slices, so `CreateMarket` takes a comma-separated outcome string and the realm splits it.
 - **All GNOT, all on-chain.** No tokens, no oracles to trust for the pool itself; only resolution is admin-settled, with the evidence note stored on-chain.
 
+Deeper diagrams and the judging-criteria map live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Screenshots
 
 ![Market board](docs/screenshots/board.png)
