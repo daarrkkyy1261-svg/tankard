@@ -38,12 +38,19 @@ Design choices worth noting:
 - **CSV outcome args.** `maketx call` / Adena cannot pass slices, so `CreateMarket` takes a comma-separated outcome string and the realm splits it.
 - **All GNOT, all on-chain.** No tokens, no oracles to trust for the pool itself; only resolution is admin-settled, with the evidence note stored on-chain.
 
+## Screenshots
+
+![Market board](docs/screenshots/board.png)
+![Market detail with live odds](docs/screenshots/market.png)
+![Leaderboard](docs/screenshots/leaderboard.png)
+
 ## Live deployment (onyx-1 testnet)
 
 - Realm: `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard`
 - Package: `gno.land/p/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard/pm`
 - gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard:
-- Web app: _link added with the GitHub Pages deploy_
+- Web app: https://daarrkkyy1261-svg.github.io/tankard/
+- Repo: https://github.com/daarrkkyy1261-svg/tankard
 - Demo video: _link added with submission_
 
 ## Running locally
