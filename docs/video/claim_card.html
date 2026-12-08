@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#16100a;display:flex;align-items:center;justify-content:center;height:100vh;font-family:ui-monospace,Menlo,monospace;">
+<div style="width:1380px;background:#0d0d0f;border:1px solid #333;border-radius:14px;padding:30px 40px;box-shadow:0 20px 60px rgba(0,0,0,.6)">
+<div style="color:#666;font-size:18px;margin-bottom:14px">terminal &mdash; onyx-1 testnet</div>
+<pre style="color:#c9d1d9;font-size:21px;line-height:1.6;margin:0"><span style="color:#8a6d4b"># barkeep settles the demo market with on-chain evidence</span>
+<span style="color:#e8a33d">$</span> gnokey maketx call -pkgpath gno.land/r/g17l6&hellip;uefq/tankard \
+    -func Resolve -args 6 -args 0 -args "keg tapped, live on video" ...
+OK!    <span style="color:#8a6d4b"># market 6 resolved: Yes</span>
+
+<span style="color:#8a6d4b"># winner pulls the pot - no mass transfer, no push risk</span>
+<span style="color:#e8a33d">$</span> gnokey maketx call -pkgpath gno.land/r/g17l6&hellip;uefq/tankard \
+    -func Claim -args 6 ...
+OK!    <span style="color:#8a6d4b"># bettor1: 1.19 &rarr; 4.57 GNOT (stake back + pro-rata share)</span></pre></div></body></html>

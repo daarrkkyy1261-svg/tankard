@@ -51,7 +51,7 @@ Design choices worth noting:
 - gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard:
 - Web app: https://daarrkkyy1261-svg.github.io/tankard/
 - Repo: https://github.com/daarrkkyy1261-svg/tankard
-- Demo video: _link added with submission_
+- Demo video: https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.1-demo/tankard_demo.mp4
 
 ## Running locally
 
