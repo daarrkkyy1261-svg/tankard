@@ -96,9 +96,29 @@ export function hasAdena(): boolean {
   return typeof window !== 'undefined' && !!window.adena
 }
 
+async function ensureNetwork(): Promise<void> {
+  try {
+    if (window.adena.AddNetwork) {
+      await window.adena.AddNetwork({
+        chainId: CHAIN_ID,
+        chainName: 'Gno onyx-1 testnet',
+        rpcUrl: RPC,
+        indexerUrl: '',
+        gnoWebUrl: GNOWEB,
+        addressPrefix: 'g',
+        currency: { coinDenom: 'GNOT', coinMinimalDenom: 'ugnot', coinDecimals: 6 },
+      })
+    }
+  } catch { /* network may already exist */ }
+  try {
+    if (window.adena.SwitchNetwork) await window.adena.SwitchNetwork(CHAIN_ID)
+  } catch { /* wallet may already be on onyx-1 */ }
+}
+
 export async function connectWallet(): Promise<string> {
   if (!window.adena) throw new Error('Adena wallet not found')
   await window.adena.AddEstablish('Tankard')
+  await ensureNetwork()
   const acct = await window.adena.GetAccount()
   return acct.address as string
 }
