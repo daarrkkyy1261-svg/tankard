@@ -1,0 +1,130 @@
+# Tankard — production plan
+
+**Gnome Tavern Hackathon (Gno.land) · deadline Dec 18, 2026 01:00 UTC (6:30 AM IST)**
+Hackathon page: https://dorahacks.io/hackathon/gnome-tavern
+Registered on DoraHacks as daarrkkyy1261 (u_82aad8ae91f8ca), Dec 9.
+
+## Concept
+
+**Tankard is the Gno.land tavern's prediction market.** Stake testnet GNOT on the
+outcome of real events; when the event settles, winners split the whole pot
+(parimutuel), minus a small house fee. Everything lives on-chain: markets, bets,
+resolution, payouts, leaderboard. A polished tavern-themed web app makes it a
+product anyone can use in seconds.
+
+Why this wins the judging rubric:
+
+- **Technical quality (40%)** — a real multi-file Gno system: a pure, importable
+  parimutuel package plus a stateful realm with full test coverage, integer-only
+  money math, access control, refunds, and events. Not a toy single-file realm.
+- **User appeal (20%)** — betting on things people care about (crypto prices,
+  sports, ecosystem events) is inherently social and repeatable. The web app is
+  fast, themed, and works with Adena in a few clicks. Live leaderboard.
+- **Creativity (20%)** — first full prediction-market platform on Gno.land
+  (Kourt on mainnet is a no-loss claim-staking toy, not a market). Tavern
+  framing fits the hackathon. Reusable `pm` package others can import.
+- **Docs & demo (20%)** — README with architecture + screenshots, narrated demo
+  video showing a full market lifecycle on the live testnet deployment.
+
+Competition scan (Dec 9): ~356 builds, mostly single-realm toys (faucets, quest
+boards, time capsules, swap primitives). One account mass-submitted 24 entries
+(disqualifiable). No production-grade dApp with a real frontend seen.
+
+## Architecture
+
+```
+p/<deployer>/tankard/pm        pure package: parimutuel math, market types, validation
+r/<deployer>/tankard           realm: markets, bets, resolution, claims, fees, leaderboard, Render()
+web/                           static frontend (Vite+React+TS): markets board, market page,
+                               portfolio, leaderboard; Adena wallet; read-only explore
+```
+
+Deployer address: `g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq`
+On-chain path: `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard`
+Network: onyx-1 testnet, RPC https://rpc.onyx.testnets.gno.land:443
+
+### Realm mechanics (v1)
+
+- **Markets**: admin-created. Question, 2-6 outcomes, category, close time,
+  min bet, resolution source note. Public creation with anti-spam bond is v2.
+- **Betting**: any address sends ugnot with `Bet(marketID, outcome)`. One bet
+  per tx; multiple bets per address allowed (positions accumulate per outcome).
+- **Pricing**: parimutuel. Implied probability of an outcome = its pool /
+  total pool. Displayed live.
+- **Resolution**: admin calls `Resolve(marketID, outcomeIndex, note)` after
+  close. Resolution note carries the source (e.g. price feed, official result).
+- **Payouts**: winners claim any time. Payout = stake + pro-rata share of the
+  losing pool, minus 2% house fee to treasury. Integer math; dust to treasury.
+- **Void**: admin can void a market (bad question, ambiguous event); everyone
+  reclaims their full stake.
+- **Leaderboard**: lifetime won per address, rendered on-chain and in the app.
+- **Render()**: gnoweb markdown board with live markets, pools, odds, status.
+
+## Build order (task list)
+
+1. [x] Register on DoraHacks
+2. [x] Toolchain + keys (deployer + 2 test bettors)
+3. [x] This plan
+4. [x] `pm` package: types + math + tests (`gno test`) — 7 tests green
+5. [x] Realm: markets/bets/resolve/claim/void/leaderboard + tests — 5 tests green (Dec 9 ~1:30 AM)
+6. [x] Local full lifecycle on gnodev — real txs: create, 3 bets, resolve, claim (payout math exact), render + BoardJSON verified (Dec 9 ~1:32 AM)
+7. [x] Faucet: 300 GNOT to deployer on onyx-1 (Dec 9 ~1:40 AM; hCaptcha solved manually). Bettors funded later via bank send from deployer.
+8. [x] Deploy to onyx-1: pm at h1719281, realm at h1719282. Package INERT (404/"package not found") until organizer approves - expected, see step 9
+9. [ ] If package is inert: ask organizer (Discord #gnome-tavern-hackathon + QA page) to enable — DO THIS EARLY, known bottleneck
+10. [ ] Seed 4-6 real markets (crypto prices, sports, hackathon result)
+11. [x] Web app scaffold (Vite+React+TS+Tailwind v4), tavern design system - builds clean (Dec 9 ~1:46 AM)
+12. [x] App: markets board + market detail + bet flow via Adena (code complete; live test after package approval)
+13. [x] App: portfolio (my positions, claim button), leaderboard (code complete; live test after approval)
+14. [ ] Frontend deploy to GitHub Pages (daarrkkyy1261-svg)
+15. [ ] End-to-end live test: full market lifecycle on testnet through the UI
+16. [ ] README: concept, architecture, screenshots, links, how to run
+17. [ ] Demo video (~75s, narrated): create → bet → resolve → claim on live testnet
+18. [ ] Submit on DoraHacks (repo link, video, description, deployment link)
+19. [ ] Final polish loop + submission re-check before deadline
+
+## Risks / notes
+
+- **Inert packages on onyx-1**: new packages need an organizer approver to
+  enable them (QA page shows 19 realms stuck for one entrant). Mitigation:
+  deploy by Dec 10-11 and request enablement immediately; keep the deployment
+  link stable by not re-deploying unless necessary.
+- **GitHub access**: repo goes on daarrkkyy1261-svg. No stored credential in
+  this workspace; if login fails, reset via daarrkkyy1261@gmail.com (Gmail
+  connected).
+- **Wallet for judges**: Adena is the standard Gno wallet; the app links the
+  faucet so a judge can bet in under a minute. Read-only mode works with no
+  wallet.
+- **Rules**: no "Gno" prefix in project name (Tankard is clean). Public repo,
+  README, demo video, live deployment all required. Pseudonymous OK; KYC only
+  for winners (Dec 22 deadline).
+- **Prizes**: 1st $2,000 / 2nd $1,000 / 14x $500, GNOT at market price.
+  Winners announced Dec 21. Retention prizes (up to 4x) reward keeping the
+  project live on mainnet with real users — design for it: the pm package is
+  importable and the app is built to keep running after judging.
+
+## Timeline
+
+- Dec 9: plan, keys, pm package + realm core + local lifecycle
+- Dec 10: realm complete, tests green, faucet, deploy to onyx, request approver
+- Dec 11: seed markets, verify live, start frontend
+- Dec 12-13: frontend build + Adena integration
+- Dec 14: GitHub Pages deploy, end-to-end live test
+- Dec 15: fixes, polish, second live pass
+- Dec 16: README + demo video + DoraHacks submission
+- Dec 17: buffer, polish, final re-check (deadline Dec 18 6:30 AM IST)
+
+---
+Status log (updated as work proceeds):
+
+- 2026-12-09 01:20 IST — Registered. Toolchain v1.8.1 installed. Keys created.
+  Plan written. Starting pm package.
+
+- Dec 9 1:30 AM IST — Realm tests all green (5/5): admin-only create, full lifecycle (create→3 bets→resolve→claims→leaderboard→treasury withdraw), void refunds, bet validation, render/JSON views. Fixed a real testing-semantics gotcha: `testing.SetRealm` context binds where `cross()` is evaluated — inline the SetRealm in the same frame, and pass the user into abort-assert helpers. Next: gnodev local lifecycle.
+
+- Dec 9 1:32 AM IST - gnodev lifecycle green with real txs (events: MarketCreated, BetPlaced x3, MarketResolved fee=20000, Claimed 4980000; balance delta verified). REAL FIX: maketx/Adena call args cannot carry slices, so CreateMarket now takes a comma-separated outcomes string split inside the realm (splitCsv). Tests updated, still 5/5 green. Next: faucet funds, then onyx-1 deploy.
+
+- Dec 9 1:41 AM IST - DEPLOYED to onyx-1: pm package (tx +YhfXHxi..., h1719281) and realm (tx tIxlh27q..., h1719282). Deployer funded 300 GNOT via faucet.gno.land (manual hCaptcha solve). Package is inert as expected; approval request drafted for QA page, pending parent OK. Next: web app scaffold while approval is pending.
+
+- Dec 9 1:47 AM IST - Web app v1 complete and building: board with live odds bars, market detail with bet flow (Adena DoContract), portfolio with claim, leaderboard. RPC read path (abci_query base64 + gno string-literal parsing) verified against the real onyx RPC using r/sys/users. Approval request posted on QA page. Next: GitHub repo, then live e2e once the package is enabled.
+
+- Dec 9 1:48 AM IST - README.md written (links pending), DEMO_SCRIPT.md drafted, git repo initialized locally (keys excluded) ready to push when GitHub connects. Seed markets planned: BTC price, hackathon build count, Kochi weather, gno ecosystem news; one closes Dec 10 so resolve/claim can be demoed live. Waiting on: package approval + GitHub connection.
