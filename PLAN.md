@@ -71,11 +71,11 @@ Network: onyx-1 testnet, RPC https://rpc.onyx.testnets.gno.land:443
 7. [x] Faucet: 300 GNOT to deployer on onyx-1 (Dec 9 ~1:40 AM; hCaptcha solved manually). Bettors funded later via bank send from deployer.
 8. [x] Deploy to onyx-1: pm at h1719281, realm at h1719282. Package INERT (404/"package not found") until organizer approves - expected, see step 9
 9. [ ] If package is inert: ask organizer (Discord #gnome-tavern-hackathon + QA page) to enable — DO THIS EARLY, known bottleneck
-10. [ ] Seed 4-6 real markets (crypto prices, sports, hackathon result)
+10. [x] Seeded 5 markets + 11 bets on onyx-1 (Dec 9 ~1:50 AM) (crypto prices, sports, hackathon result)
 11. [x] Web app scaffold (Vite+React+TS+Tailwind v4), tavern design system - builds clean (Dec 9 ~1:46 AM)
 12. [x] App: markets board + market detail + bet flow via Adena (code complete; live test after package approval)
 13. [x] App: portfolio (my positions, claim button), leaderboard (code complete; live test after approval)
-14. [ ] Frontend deploy to GitHub Pages (daarrkkyy1261-svg)
+14. [x] Repo github.com/daarrkkyy1261-svg/tankard pushed (main + gh-pages); Pages enabled, building (Dec 9 ~1:54 AM)
 15. [ ] End-to-end live test: full market lifecycle on testnet through the UI
 16. [ ] README: concept, architecture, screenshots, links, how to run
 17. [ ] Demo video (~75s, narrated): create → bet → resolve → claim on live testnet
@@ -128,3 +128,5 @@ Status log (updated as work proceeds):
 - Dec 9 1:47 AM IST - Web app v1 complete and building: board with live odds bars, market detail with bet flow (Adena DoContract), portfolio with claim, leaderboard. RPC read path (abci_query base64 + gno string-literal parsing) verified against the real onyx RPC using r/sys/users. Approval request posted on QA page. Next: GitHub repo, then live e2e once the package is enabled.
 
 - Dec 9 1:48 AM IST - README.md written (links pending), DEMO_SCRIPT.md drafted, git repo initialized locally (keys excluded) ready to push when GitHub connects. Seed markets planned: BTC price, hackathon build count, Kochi weather, gno ecosystem news; one closes Dec 10 so resolve/claim can be demoed live. Waiting on: package approval + GitHub connection.
+
+- Dec 9 1:54 AM IST - PACKAGE APPROVED (organizers enabled it ~10 min after the QA post). 5 markets + 12 bets live on onyx-1 with real pools and moving odds. GitHub repo published as daarrkkyy1261-svg (PAT via sudo email code read from Hackathon Gmail), Pages building from gh-pages. Gas learning: onyx txs cost real fees - 2 GNOT gas-fee per call drained bettors; 0.5 GNOT works. Next: verify Pages site, e2e bet through the UI with Adena, screenshots, video, submit.
