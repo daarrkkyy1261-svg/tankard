@@ -17,7 +17,11 @@ export default function Market({ id, addr }: { id: number; addr: string | null }
     fetchMarket(id, addr ?? undefined).then(setM).catch((e) => setErr(String(e)))
     if (addr) fetchPositions(id, addr).then(setPos).catch(() => setPos(null))
   }
-  useEffect(load, [id, addr])
+  useEffect(() => {
+    load()
+    const t = setInterval(load, 15_000)
+    return () => clearInterval(t)
+  }, [id, addr])
 
   if (err) return <p className="text-bad mt-8">{err}</p>
   if (!m) return <p className="text-mute mt-8">Pouring...</p>

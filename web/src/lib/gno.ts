@@ -162,7 +162,10 @@ export async function claim(caller: string, mid: number) {
 
 export function gnot(ugnot: number): string {
   const v = ugnot / 1e6
-  return `${v % 1 === 0 ? v : v.toFixed(2)} GNOT`
+  if (v === 0) return '0 GNOT'
+  if (v % 1 === 0) return `${v} GNOT`
+  // small amounts (e.g. a 0.001 GNOT min stake) keep up to 4 decimals
+  return `${v.toFixed(4).replace(/\.?0+$/, '')} GNOT`
 }
 
 export function timeLeft(closeUnix: number): string {
