@@ -68,6 +68,7 @@ export default function App() {
           <span className="flex gap-4">
             <a className="underline" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">realm on gnoweb</a>
             <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>
+            <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.3-demo/tankard_demo_v3.mp4" target="_blank" rel="noreferrer">88s demo</a>
           </span>
         </footer>
       </div>

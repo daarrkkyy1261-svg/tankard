@@ -1,4 +1,4 @@
-import { RPC } from '../lib/gno'
+import { RPC, GNOWEB, REALM_PATH } from '../lib/gno'
 
 const Step = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
   <div className="card p-5">
@@ -83,6 +83,27 @@ export default function HowItWorks() {
           hands out onyx-1 GNOT. It is play money with real mechanics: it is what you bet with, and
           what pays you.
         </Step>
+      </div>
+
+      <h2 className="font-display text-2xl mt-10 mb-3">Judging this entry</h2>
+      <div className="card p-5">
+        <p className="text-sm text-cream/80 leading-relaxed">
+          Three minutes, in this order. Open the <a className="underline text-glow" href="#/court">court docket</a>:
+          it shows a real case with bonds on both sides and a ruling due. Then the{' '}
+          <a className="underline text-glow" href="#/agent">agent page</a>: the bot's strategy constants read
+          straight out of the code it runs, its belief against the price for every market it covers, and its
+          last forty decisions with the reasons. Then a <a className="underline text-glow" href="#/market/13">settled market</a>:
+          the claim chain, the bonds, and the payout.
+        </p>
+        <p className="text-sm text-cream/80 leading-relaxed mt-3">
+          The rest is outside the app: the{' '}
+          <a className="underline text-glow" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>{' '}
+          (realm, tests, agent, docs), the{' '}
+          <a className="underline text-glow" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.3-demo/tankard_demo_v3.mp4" target="_blank" rel="noreferrer">88-second demo</a>{' '}
+          and the realm on{' '}
+          <a className="underline text-glow" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">gnoweb</a>,
+          which renders the same markets with no frontend at all.
+        </p>
       </div>
 
       <p className="text-xs text-mute mt-6">
