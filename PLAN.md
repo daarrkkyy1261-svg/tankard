@@ -308,3 +308,13 @@ Next most valuable, in order:
 - X4 [x] Realm fuzz of claim accounting against the bank balance (the last open item from the hardening pass).
 - X6 [x] Clean-toolchain runner: `scripts/ci.sh` fetches the released Gno v1.8.1 toolchain and runs every suite; the GitHub Actions workflow is in docs/CI.md and needs a token with `workflow` scope to be committed (blocked on Aswin).
 - X7 [x] Scale test on the read paths and a measured live read (docs/SCALE.md, docs/AUDIT.md).
+- X8 [x] Differential payout test: `pm/differential_test.gno` checks the integer payout against the float formula over 180 pool/stake pairs and bounds the rounding at 2 ugnot either way, plus a 97-winner dust case.
+- X9 [x] Strategy v2 and a corrected backtest (docs/STRATEGY.md). The backtest was pricing losing bets at the winner's rate; a losing bet now pays zero, and the corrected numbers are on the agent page. v2 discounts thin evidence and prices the transaction a bet has to pay for.
+- X10 [x] Why-Tankard section in the README: the three failure modes and the design answer to each.
+- X11 [x] Judge-eyes pass on the demo: v3 never showed the receipts page, market 17 or the backtest. v4 cut (107s) adds all three, same voice, and is the link in the README and the submission form.
+
+Next, not started:
+- X1 [ ] Per-market preview cards (a build-time static HTML per market for link previews).
+- X12 [ ] Re-shoot the video stills once the app changes again, and keep `docs/video/v4/seg1p.sh` as the way to re-cut.
+- X2 [ ] Comments per market (realm v4, after the judging freeze).
+- X3 [ ] Indexer for the activity feed.
