@@ -1,0 +1,42 @@
+{
+  "note": "Markets the keeper keeps open. Every close date is far past the judging window (Dec 18-21, 2026) so the board is never empty when someone looks.",
+  "challengeSecs": 172800,
+  "minBet": 1000,
+  "markets": [
+    {
+      "question": "Will Gno.land mainnet be live before April 1, 2027?",
+      "outcomes": "Yes,No",
+      "category": "gno",
+      "source": "gno.land blog and the official mainnet announcements",
+      "close": "2027-03-31T23:59:59Z"
+    },
+    {
+      "question": "Will the onyx-1 testnet still be producing blocks on July 1, 2027?",
+      "outcomes": "Yes,No",
+      "category": "gno",
+      "source": "the gno.land testnets page",
+      "close": "2027-06-30T23:59:59Z"
+    },
+    {
+      "question": "Will more than 1,000 realms be live on Gno.land mainnet by July 1, 2027?",
+      "outcomes": "Yes,No",
+      "category": "gno",
+      "source": "the mainnet gnoweb realm directory",
+      "close": "2027-06-30T23:59:59Z"
+    },
+    {
+      "question": "Will the next Gno.land testnet release ship before July 1, 2027?",
+      "outcomes": "Yes,No",
+      "category": "gno",
+      "source": "the gno.land releases page",
+      "close": "2027-06-30T23:59:59Z"
+    },
+    {
+      "question": "Will the Gnome Tavern hackathon winner have a live mainnet deployment by July 1, 2027?",
+      "outcomes": "Yes,No",
+      "category": "hackathon",
+      "source": "dorahacks.io/hackathon/gnome-tavern and the winner's own repository",
+      "close": "2027-06-30T23:59:59Z"
+    }
+  ]
+}

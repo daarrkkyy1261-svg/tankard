@@ -26,6 +26,7 @@ Every write prints the transaction hash. Use --dry-run to see the plan first.
 Environment
   TANKARD_PW_FILE   file holding the keybase password (default ~/.tankard_keybase_pw)
   TANKARD_KEY       gnokey key name (default agentbot)
+  TANKARD_GAS_FEE   gas fee in ugnot per call (default 300000)
 """
 
 import argparse
@@ -134,7 +135,8 @@ def call(key, func, args, send_ugnot=0, gas_wanted=30_000_000, dry_run=False):
         cmd += ["-args", str(a)]
     if send_ugnot:
         cmd += ["-send", "%dugnot" % send_ugnot]
-    cmd += ["-gas-fee", "500000ugnot", "-gas-wanted", str(gas_wanted),
+    gas_fee = os.environ.get("TANKARD_GAS_FEE", "300000") + "ugnot"
+    cmd += ["-gas-fee", gas_fee, "-gas-wanted", str(gas_wanted),
             "-chainid", CHAIN_ID, "-remote", RPC, "-broadcast", key]
     printable = " ".join(cmd[:2] + ["call", "-pkgpath", REALM, "-func", func] +
                          sum([["-args", str(a)] for a in args], []) +
