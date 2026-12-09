@@ -1,0 +1,8 @@
+file 'segments/a1.mp4'
+file 'segments/a2.mp4'
+file 'segments/a3.mp4'
+file 'segments/a4.mp4'
+file 'segments/a5.mp4'
+file 'segments/a6.mp4'
+file 'segments/a7.mp4'
+file 'segments/a8.mp4'
