@@ -1,5 +1,5 @@
 {
- "generated_at": 1796854197,
+ "generated_at": 1796859745,
  "unit": 1000000,
  "favourite": 0.65,
  "markets": [
@@ -16,10 +16,13 @@
    "bets": 2,
    "won": 1,
    "staked": 2000000,
-   "returned": 2280951,
-   "net": 280951,
+   "returned": 1153125,
+   "net": -846875,
    "gas": 1000000,
-   "net_after_gas": -719049,
+   "net_after_gas": -1846875,
+   "roi_after_gas": -0.9234375,
+   "wilson_low": 0.095,
+   "break_even_gas": -423438,
    "detail": [
     {
      "market": 14,
@@ -27,8 +30,8 @@
      "at": 1796844615,
      "why": "belief 0.95 vs price 0.50",
      "stake": 1000000,
-     "payout": 1127826,
-     "net": 127826,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -43,14 +46,51 @@
     }
    ]
   },
+  "edge_v2": {
+   "bets": 2,
+   "won": 1,
+   "staked": 2000000,
+   "returned": 1153125,
+   "net": -846875,
+   "gas": 1000000,
+   "net_after_gas": -1846875,
+   "roi_after_gas": -0.9234375,
+   "wilson_low": 0.095,
+   "break_even_gas": -423438,
+   "detail": [
+    {
+     "market": 14,
+     "outcome": "Yes",
+     "at": 1796844615,
+     "why": "belief 0.95 vs price 0.50, one unit already clears gas",
+     "stake": 1000000,
+     "payout": 0,
+     "net": -1000000,
+     "won": false
+    },
+    {
+     "market": 13,
+     "outcome": "Yes",
+     "at": 1796844512,
+     "why": "belief 0.90 vs price 0.50, one unit already clears gas",
+     "stake": 1000000,
+     "payout": 1153125,
+     "net": 153125,
+     "won": true
+    }
+   ]
+  },
   "fade": {
    "bets": 7,
    "won": 1,
    "staked": 7000000,
-   "returned": 10446760,
-   "net": 3446760,
+   "returned": 1127826,
+   "net": -5872174,
    "gas": 3500000,
-   "net_after_gas": -53240,
+   "net_after_gas": -9372174,
+   "roi_after_gas": -1.338882,
+   "wilson_low": 0.026,
+   "break_even_gas": -838882,
    "detail": [
     {
      "market": 15,
@@ -58,8 +98,8 @@
      "at": 1796847775,
      "why": "underdog at 0% against a 100% favourite",
      "stake": 1000000,
-     "payout": 1313600,
-     "net": 313600,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -78,8 +118,8 @@
      "at": 1796844509,
      "why": "underdog at 0% against a 100% favourite",
      "stake": 1000000,
-     "payout": 1228667,
-     "net": 228667,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -88,8 +128,8 @@
      "at": 1796837829,
      "why": "underdog at 0% against a 100% favourite",
      "stake": 1000000,
-     "payout": 1490000,
-     "net": 490000,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -98,8 +138,8 @@
      "at": 1796836940,
      "why": "underdog at 0% against a 100% favourite",
      "stake": 1000000,
-     "payout": 1980000,
-     "net": 980000,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -108,8 +148,8 @@
      "at": 1796836457,
      "why": "underdog at 0% against a 100% favourite",
      "stake": 1000000,
-     "payout": 1326667,
-     "net": 326667,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -118,8 +158,8 @@
      "at": 1796836450,
      "why": "underdog at 0% against a 100% favourite",
      "stake": 1000000,
-     "payout": 1980000,
-     "net": 980000,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     }
    ]
@@ -128,10 +168,13 @@
    "bets": 7,
    "won": 6,
    "staked": 7000000,
-   "returned": 9905951,
-   "net": 2905951,
+   "returned": 8778125,
+   "net": 1778125,
    "gas": 3500000,
-   "net_after_gas": -594049,
+   "net_after_gas": -1721875,
+   "roi_after_gas": -0.24598214285714284,
+   "wilson_low": 0.487,
+   "break_even_gas": 254018,
    "detail": [
     {
      "market": 15,
@@ -149,8 +192,8 @@
      "at": 1796844612,
      "why": "favourite at 100%",
      "stake": 1000000,
-     "payout": 1127826,
-     "net": 127826,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -209,10 +252,13 @@
    "bets": 7,
    "won": 6,
    "staked": 7000000,
-   "returned": 9905951,
-   "net": 2905951,
+   "returned": 8778125,
+   "net": 1778125,
    "gas": 3500000,
-   "net_after_gas": -594049,
+   "net_after_gas": -1721875,
+   "roi_after_gas": -0.24598214285714284,
+   "wilson_low": 0.487,
+   "break_even_gas": 254018,
    "detail": [
     {
      "market": 15,
@@ -230,8 +276,8 @@
      "at": 1796844612,
      "why": "control: Yes at the first priced snapshot",
      "stake": 1000000,
-     "payout": 1127826,
-     "net": 127826,
+     "payout": 0,
+     "net": -1000000,
      "won": false
     },
     {
@@ -286,5 +332,12 @@
     }
    ]
   }
+ },
+ "gate": {
+  "v1_bets": 2,
+  "v2_kept": 2,
+  "v2_dropped": 0,
+  "dropped_net_after_gas": 0,
+  "kept_net_after_gas": -1846875
  }
 }
