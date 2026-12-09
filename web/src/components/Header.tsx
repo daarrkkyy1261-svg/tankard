@@ -31,12 +31,12 @@ export default function Header({ addr, onConnect, hash, claimable = 0 }: { addr:
 
         <nav className="hidden md:flex items-center gap-4 text-sm" aria-label="Main">
           {all.map(([h, l]) => (
-            <a key={h} href={h} aria-current={active(h) ? 'page' : undefined} className={active(h) ? 'text-glow' : 'text-cream/80 hover:text-glow'}>{l}</a>
+            <a key={h} href={h} aria-current={active(h) ? 'page' : undefined} className={`whitespace-nowrap ${active(h) ? 'text-glow' : 'text-cream/80 hover:text-glow'}`}>{l}</a>
           ))}
           {addr ? (
             <a href={`#/profile/${addr}`} className="card px-3 py-1.5 text-xs flex items-center gap-2">
               <Avatar addr={addr} size={18} />{shortAddr(addr)}
-              {claimable > 0 && <span className="claim-badge num" title={`${gnot(claimable)} ready to claim`}>{gnot(claimable)} to claim</span>}
+              {claimable > 0 && <span className="claim-badge num" title={`${gnot(claimable)} ready to claim`}>{gnot(claimable)} ready</span>}
             </a>
           ) : (
             <button className="btn btn-primary text-sm !py-2" onClick={connect}>{hasAdena() ? 'Connect wallet' : 'Get Adena'}</button>
