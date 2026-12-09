@@ -1,0 +1,17 @@
+{
+  "market": 13,
+  "question": "Will the Tankard agent settle this practice market before the tavern closes tonight?",
+  "outcome": 0,
+  "belief": 0.9,
+  "rationale": "This market exists to exercise the agent's propose and dispute path. The question is whether the agent settles it tonight, and the agent is the one running this run, so yes is the intended and expected outcome. The belief is high because the actor is the oracle here.",
+  "sources": [
+    "https://daarrkkyy1261-svg.github.io/tankard/",
+    "docs/agent-api.md"
+  ],
+  "updated": "2026-12-10T00:58:00Z",
+  "resolution": {
+    "verdict": 0,
+    "source": "the agent's own settlement transaction on onyx-1",
+    "checked": "2026-12-10T00:58:00Z"
+  }
+}

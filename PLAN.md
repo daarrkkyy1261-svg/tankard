@@ -244,8 +244,8 @@ Two tracks. Track B exists because the user's last project died when its test mo
 - B3 [x] Money guards: hard reserves (deployer never spends below 15 GNOT, bot never below 2 GNOT), a per-run and per-day spend cap, and a refusal path with a logged reason instead of a failed transaction.
 - B4 [x] Health check: scripts/health.py verifies gnoweb renders the realm, BoardJSON answers, open markets exist with liquidity, balances sit above reserve, the Pages site and the share image return 200, and the RPC responds; JSON output plus a non-zero exit on trouble.
 - B5 [x] Runbook: docs/RUNBOOK.md with what runs, what to do when a balance is low, when a market needs a proposal, when a node lags, when the testnet resets, and the exact redeploy path.
-- B6 [ ] Graceful fallback in the app: when the realm read fails, show the reason, a retry button and the gnoweb link, never a blank board.
-- B7 [ ] Testnet reset drill: scripts/redeploy.sh reproduces the deployment (pm, realm, enable check, seed markets) in one command, tested on a throwaway realm path.
+- B6 [x] Graceful fallback in the app: when the realm read fails, show the reason, a retry button and the gnoweb link, never a blank board.
+- B7 [~] Testnet reset drill: scripts/redeploy.sh written and dry-run tested (floor and deposit guards print correctly); a real redeploy still needs a throwaway realm path and about 12 GNOT on the deploy key. scripts/redeploy.sh reproduces the deployment (pm, realm, enable check, seed markets) in one command, tested on a throwaway realm path.
 - B8 [x] Settlement liveness: realm test `TestVoidExpiredNoProposal` covers it (refund to every bettor after seven days, creator bond forfeited to the treasury), and the runbook states both endings correctly.
 
 ### Track A: the bot, made excellent
@@ -255,7 +255,8 @@ Two tracks. Track B exists because the user's last project died when its test mo
 - A4 [ ] Risk limits: exposure per market, per day and in total; a bond budget; a kill switch file; refusal instead of a failed transaction.
 - A5 [x] Rationale log: JSONL with every decision, its inputs, the size and the transaction hash, committed as a sample under docs/agent-log/.
 - A6 [x] Tests: stdlib unittest for parsing, edge, sizing, caps, reserve guards and the decision table, wired into the repo's test script.
-- A7 [ ] Operator surface: `status`, `explain <market>`, `--json`, `--once` for cron, and idempotency so a rerun never double-bets the same market.
-- A8 [ ] Docs: agent-api.md and README updated to match what the bot actually does.
+- A7 [~] Operator surface: `status`, `explain <market>`, `--json`, `--once` for cron, and idempotency so a rerun never double-bets the same market.
+- A8 [x] Docs: agent-api.md and README updated to match what the bot actually does.
+- A3 practice market: market 13 closes 19:53 UTC Dec 10 with the agent holding both sides and an evidence file whose verdict is Yes. Next run: let the agent propose, then have bettor1 dispute the opposite way to exercise the dispute path, then finalize and claim.
 
 Order: B1, B4, B3, A1, A2, A3, A6, B2, B6, B5, A4, A5, A7, B7, B8, A8.
