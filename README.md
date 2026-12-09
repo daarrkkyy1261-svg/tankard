@@ -63,6 +63,8 @@ export GNOROOT=/path/to/gno
 
 # unit tests (pm math + realm lifecycle)
 cd pm && gno test . && cd ../realm && gno test .
+# web helper tests
+cd ../web && npm test
 
 # local node with the realm loaded, gnoweb on :8888
 cd .. && gnodev local

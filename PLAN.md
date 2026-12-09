@@ -143,3 +143,4 @@ Status log (updated as work proceeds):
 - Dec 9 12:50 PM IST - header nav wraps on narrow screens (static fix; no viewport resize available in cloud browser). Backlog: past-winner research.
 - Dec 9 1:20 PM IST - past-winner research: no public winner write-ups for earlier Gno events found beyond Game of Realms/grants posts; judging emphasis (live realm, Render, tests, docs) already covered. Remaining ideas: on-chain event log via chain.Emit, realm redeploy v2 only if clearly worth the risk.
 - Dec 9 1:36 PM IST - Board: category filter chips, totals line, 'awaiting result' state for closed-unresolved markets. Next: chain.Emit events only if v2 realm justified; final description rewrite at submission.
+- Dec 9 3:07 PM IST - added vitest web helper tests (gnot, timeLeft, shortAddr; 4 green), npm test script, README test section. Useful work now largely exhausted pending user answers; next real events: market 5 resolve Dec 10 18:00 IST, final submission.
