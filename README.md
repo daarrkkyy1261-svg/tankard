@@ -1,56 +1,54 @@
 # Tankard
 
-**The Gno.land tavern's prediction market.** Stake GNOT on what happens next; winners split the pot.
+**Prediction markets that settle in public.** Anyone opens a market, anyone bets GNOT, anyone proposes the result with a bond, anyone can dispute it. If nobody settles, everyone is refunded. One Gno.land realm, no backend, no custody.
 
-Tankard is a parimutuel prediction market built as a Gno.land realm: anyone can back an outcome on a real-world question, the pool odds move with every bet, and when the barkeep settles the market the winning side splits the losing side's coins, pro-rata to stake. No order books, no counterparties, no house odds-setting: the crowd is the market.
+Built for the **Gnome Tavern Hackathon** (DoraHacks, Nov-Dec 2026). Live on the onyx-1 testnet.
 
-Built for the **Gnome Tavern Hackathon** (DoraHacks, Nov-Dec 2026).
+![Home](docs/screenshots/home_v2.png)
 
-## Why a prediction market on Gno.land
+## The idea: the Tavern Court
 
-Prediction markets are one of the strongest real use cases for on-chain logic: pools, odds, payouts and resolution all want transparent, verifiable code. Gno.land makes that unusually legible: the whole market is a few hundred lines of plain Go that anyone can read, and every state transition is a normal function call you can trace.
+Most small prediction markets fail at the same place: who decides the outcome. Tankard v2 answers with a bonded, disputable resolution game, all in one realm:
 
-## How it works
+1. **Open.** Anyone creates a market (question, outcomes, source, close time) with a 1 GNOT creator bond.
+2. **Bet.** Parimutuel pools: odds are each outcome's share of the pot and move with every bet. A 2% fee applies to the losing pool only.
+3. **Propose.** After close, anyone posts the winning outcome, a short evidence note and a bond of at least 1 GNOT.
+4. **Challenge.** A window (5 minutes to 7 days, chosen by the creator) lets anyone dispute with a bond at least as large.
+5. **Settle.** Undisputed: anyone finalizes, the proposer gets the bond back and a quarter of the fee. Disputed: the barkeep rules and the loser's bond pays the winner.
+6. **Liveness.** No proposal within 7 days of close voids the market and forfeits the creator bond. A dispute left unruled for 14 days voids it and returns the bonds. Funds can never be stuck.
 
-- **Markets.** The barkeep (realm admin) posts a question, a set of outcomes, a data source, a close time and a minimum stake. Example: "Will BTC close above $100k tomorrow?" with outcomes `Yes` / `No`.
-- **Betting.** Anyone sends GNOT with a `Bet` call. Coins go straight into the market's pool on-chain. Implied probability of each outcome is its share of the pool, so every bet moves the odds. Bets close at the close time.
-- **Resolution.** After close, the barkeep settles the market on the winning outcome with a note citing the evidence (e.g. "BTC closed at 104,213 on coinmarketcap"). A market can also be voided (oracle failure, ambiguous question), which refunds every stake in full.
-- **Payouts.** The losing pool minus a 2% house fee is split across the winning side pro-rata to stake. Winners (or everyone, on a void) pull their coins with `Claim`. Pull-based claims mean no mass transfers and no unclaimed-winnings risk to the contract.
-- **Leaderboard.** Every claim records net winnings; the realm keeps an on-chain leaderboard of the sharpest patrons.
+Fee split on the 2% losing-pool fee: creator 1/4, solver 1/4, house 1/2.
+
+## Proof it works on-chain
+
+Markets 5, 6 and 7 on `tankardv2` were run through every path with real transactions on onyx-1: an undisputed settlement (market 5), a dispute with a ruling and a bond payout (market 6), and a dispute ended by a void with full refunds (market 7). The unit suite (8 tests in `realm2/court_test.gno`, plus 17 in the shared `pm` package) covers the same paths.
+
+![Market page](docs/screenshots/market_v2.png)
 
 ## Architecture
 
 ```
-gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation
-gno.land/r/.../tankard      realm: storage, admin, Bet/Resolve/Void/Claim, views
-web/                        Vite + React + TypeScript + Tailwind app (Adena wallet)
+gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (17 tests)
+gno.land/r/.../tankardv2    realm: markets, bets, proposals, disputes, rulings, stats, views (8 tests)
+gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
+web/                        Vite + React + TypeScript app (Adena wallet), 4 vitest tests
 ```
 
-- **`pm` package** holds the domain logic with zero chain imports: `NewMarket`, `PlaceBet`, `Resolve`, `Void`, `Payout`, implied probabilities and payout multipliers. Tested in isolation.
-- **The realm** owns state (markets, positions, leaderboard, treasury) and the transaction surface: `CreateMarket`, `Bet`, `Resolve`, `Void`, `Claim`, `WithdrawTreasury`, plus read views. It renders markdown for gnoweb (`Render`) and serves JSON views (`BoardJSON`, `MarketJSON`, `PositionsJSON`, `LeaderboardJSON`) for the web app.
-- **The web app** reads chain state through `vm/qeval` RPC queries against those JSON views, and writes through the Adena wallet (`/vm.m_call` messages). There is no backend: the realm is the backend.
+- **Realm API:** `CreateMarket`, `Bet`, `Propose`, `Dispute`, `Finalize`, `Rule`, `RuleVoid`, `VoidExpired`, `Claim`, `WithdrawTreasury`.
+- **Views:** `BoardJSON`, `MarketJSON`, `ProfileJSON`, `LeaderboardJSON`, `ActivityJSON`, plus a markdown `Render` (board, `market/<id>`, `court`, `leaders`) for gnoweb.
+- **Web app:** reads through `vm/qeval` RPC queries and writes through Adena. No backend. Routes: board, market page (odds chart, payout preview, settlement timeline), create wizard, court, profiles, leaderboard.
+- **Design choices:** parimutuel pools (no matching engine), pull-based payouts, round-down math so payouts never exceed the pot, CSV outcome args because maketx/Adena cannot pass slices, and liveness rules so funds cannot stick.
 
-Design choices worth noting:
+Deeper notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- **Parimutuel, not order book.** One function call places a bet at pool odds; no matching engine, no liquidity problem, and the math is easy to audit.
-- **Pull-based payouts.** Winners claim; the realm never pushes coins to a list of addresses.
-- **Dust-safe math.** Payouts round down, so the total paid can never exceed the pot; the few-ugnot rounding dust stays locked in the realm. Property-style tests assert the pot always balances.
-- **CSV outcome args.** `maketx call` / Adena cannot pass slices, so `CreateMarket` takes a comma-separated outcome string and the realm splits it.
-- **All GNOT, all on-chain.** No tokens, no oracles to trust for the pool itself; only resolution is admin-settled, with the evidence note stored on-chain.
-
-Deeper diagrams and the judging-criteria map live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-
-## Screenshots
-
-![Market board](docs/screenshots/board.png)
-![Market detail with live odds](docs/screenshots/market.png)
-![Leaderboard](docs/screenshots/leaderboard.png)
+![Market on a phone](docs/screenshots/market_phone_v2.png)
 
 ## Live deployment (onyx-1 testnet)
 
-- Realm: `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard`
+- Realm (v2, Tavern Court): `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv2`
+- Realm (v1, classic): `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard`
 - Package: `gno.land/p/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard/pm`
-- gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard:
+- gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv2
 - Web app: https://daarrkkyy1261-svg.github.io/tankard/
 - Repo: https://github.com/daarrkkyy1261-svg/tankard
 - Demo video: https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.1-demo/tankard_demo.mp4
@@ -62,7 +60,7 @@ Deeper diagrams and the judging-criteria map live in [docs/ARCHITECTURE.md](docs
 export GNOROOT=/path/to/gno
 
 # unit tests (pm math + realm lifecycle)
-cd pm && gno test . && cd ../realm && gno test .
+cd pm && gno test . && cd ../realm2 && gno test .
 # web helper tests
 cd ../web && npm test
 
@@ -75,7 +73,7 @@ The full lifecycle is covered by realm tests: create, three bettors, resolution,
 ## Betting from the CLI
 
 ```sh
-gnokey maketx call -pkgpath gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard \
+gnokey maketx call -pkgpath gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv2 \
   -func Bet -args 1 -args 0 -send 1000000ugnot \
   -gas-fee 1000000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast <your-key>

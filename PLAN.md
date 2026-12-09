@@ -182,5 +182,5 @@ Anyone opens a market. Anyone can propose the result by posting a bond. A short 
 - D2 re-record demo video (story: the court), update README/ARCHITECTURE, point the web app to v2 (keep v1 link as "classic").
 - D3 submission copy rewrite. Entry stays held until Telegram + wallet arrive.
 ## Status
-- [x] R1-R7 realm2 written + 8 tests green (Dec 9 9:07 PM)  - [x] W1-W5 (Dec 9 9:11 PM)  - [ ] W6  - [x] D1 (Dec 9 9:24 PM: markets 5 settled undisputed, 6 disputed+ruled, 7 disputed+voided, all claimed)  - [ ] D2-D3 (+W6)
+- [x] R1-R7 realm2 written + 8 tests green (Dec 9 9:07 PM)  - [x] W1-W5 (Dec 9 9:11 PM)  - [x] W6  - [x] D1 (Dec 9 9:24 PM: markets 5 settled undisputed, 6 disputed+ruled, 7 disputed+voided, all claimed)  - [ ] D2-D3 (+W6)
 - Dec 9 9:07 PM IST - realm2 (tankardv2) DEPLOYED to onyx-1 (h1737539), inert until organizer enables. Needs approval post (parent must relay user's OK on exact words).
