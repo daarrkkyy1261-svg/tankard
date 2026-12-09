@@ -77,9 +77,11 @@ export default function Board({ addr }: { addr: string | null }) {
         <div>
           <div className="flex flex-wrap gap-2 items-center mb-4">
             {[...cats, 'demo'].map((c) => (
-              <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1.5 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute hover:text-cream'}`}>{c}</button>
+              <button key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
+                className={`text-xs px-3 py-1.5 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute hover:text-cream'}`}>{c}</button>
             ))}
-            <input className="!w-full sm:!w-44 !py-1.5 !text-sm sm:ml-auto" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input type="search" aria-label="Search markets by question or source" className="!w-full sm:!w-44 !py-1.5 !text-sm sm:ml-auto"
+              placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           {cat === 'all' && hidden > 0 && (
             <p className="text-xs text-mute mb-3">
@@ -88,7 +90,8 @@ export default function Board({ addr }: { addr: string | null }) {
           )}
           {err && <ErrorBox message={err} retry={load} />}
           {!board && !err && <div className="grid sm:grid-cols-2 gap-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-56" />)}</div>}
-          {board && live.length === 0 && <Empty title="No live markets match" hint={addr ? 'Open one yourself.' : 'Connect a wallet and open the first.'} />}
+          <p className="sr-only" aria-live="polite">{board ? `${live.length} live markets shown` : 'loading markets'}</p>
+          {board && live.length === 0 && <Empty title="No live markets match" hint={q ? 'Nothing matches that search. Try a shorter word, or the all tab.' : addr ? 'Open one yourself.' : 'Connect a wallet and open the first.'} />}
           <div className="grid sm:grid-cols-2 gap-4">{live.map((m) => <Card key={m.id} m={m} />)}</div>
           {done.length > 0 && (
             <>
