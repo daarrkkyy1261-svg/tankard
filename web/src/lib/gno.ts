@@ -137,7 +137,14 @@ function norm(m: any): Market {
   // zero means "no market yet", and plotting it as 0% or 100% draws a spike that
   // never happened. Keep only snapshots where both sides hold money.
   if (Array.isArray(m.history)) {
-    m.history = m.history.filter((s: Snap) => Array.isArray(s.p) && s.p.length > 0 && s.p.every((x) => x > 0))
+    const priced = m.history.filter((s: Snap) => Array.isArray(s.p) && s.p.length > 0 && s.p.every((x) => x > 0))
+    // End the line at the price right now, so a young market shows one flat
+    // segment instead of nothing at all. The final point is the live pool, not
+    // an estimate.
+    if (priced.length && Array.isArray(m.outcomes)) {
+      priced.push({ t: Math.floor(Date.now() / 1000), p: m.outcomes.map((o: Outcome) => o.pool) })
+    }
+    m.history = priced
   }
   return m as Market
 }
