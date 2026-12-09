@@ -1,3 +1,19 @@
+# Running the suites from a clean machine
+
+`scripts/ci.sh` runs every suite the way a CI runner would: it fetches the released
+Gno v1.8.1 binaries and a matching GNOROOT into a cache directory, then runs the four
+Gno packages, the Python suites for the agent and the scripts, the secret audit, and
+the web lint, tests and build. Nothing depends on a local Gno install.
+
+```
+./scripts/ci.sh
+TANKARD_CI_CACHE=/tmp/ci ./scripts/ci.sh   # reuse an existing toolchain cache
+```
+
+If you fork this and want it on every push, drop this workflow in
+`.github/workflows/ci.yml`. It is the same three jobs, on a stock runner.
+
+```yaml
 name: ci
 
 on:
@@ -62,3 +78,4 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+```

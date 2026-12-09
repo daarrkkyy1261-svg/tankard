@@ -9,7 +9,7 @@ export const DEPLOYER = 'g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq'
 export let REALM_PATH = `/r/${DEPLOYER}/tankardv3`
 export let REALM = `gno.land${REALM_PATH}`
 export let REALM_VERSION = 3
-const useRealm = (v: number) => { REALM_VERSION = v; REALM_PATH = `/r/${DEPLOYER}/tankardv${v}`; REALM = `gno.land${REALM_PATH}` }
+const selectRealm = (v: number) => { REALM_VERSION = v; REALM_PATH = `/r/${DEPLOYER}/tankardv${v}`; REALM = `gno.land${REALM_PATH}` }
 export const GNOWEB = 'https://onyx.testnets.gno.land'
 export const ADMIN = DEPLOYER
 
@@ -156,15 +156,15 @@ export const PREFERRED: 2 | 3 = 3
 
 export async function initRealm(): Promise<number> {
   const forced = Number(new URLSearchParams(window.location.search).get('v'))
-  if (isMock()) { useRealm(forced === 2 ? 2 : PREFERRED); return REALM_VERSION }
-  if (forced === 2 || forced === 3) { useRealm(forced); return forced }
-  useRealm(PREFERRED)
+  if (isMock()) { selectRealm(forced === 2 ? 2 : PREFERRED); return REALM_VERSION }
+  if (forced === 2 || forced === 3) { selectRealm(forced); return forced }
+  selectRealm(PREFERRED)
   if (PREFERRED === 2) return 2
   try {
     const b = JSON.parse(await qeval(`${REALM}.BoardJSON()`))
     if ((b.count ?? 0) > 0) return 3
   } catch { /* fall through */ }
-  useRealm(2)
+  selectRealm(2)
   return 2
 }
 
