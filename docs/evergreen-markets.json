@@ -37,6 +37,13 @@
       "category": "hackathon",
       "source": "dorahacks.io/hackathon/gnome-tavern and the winner's own repository",
       "close": "2027-06-30T23:59:59Z"
+    },
+    {
+      "question": "Will Ethereum's next protocol upgrade ship before July 1, 2027?",
+      "outcomes": "Yes,No",
+      "category": "crypto",
+      "source": "ethereum.org and the Ethereum Foundation blog announcements",
+      "close": "2027-06-30T23:59:59Z"
     }
   ]
 }

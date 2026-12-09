@@ -1,5 +1,5 @@
 {
- "generated_at": 1796850631,
+ "generated_at": 1796854346,
  "address": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k",
  "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
  "strategy": [
@@ -172,13 +172,31 @@
     "https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
     "docs/agent-log/decisions.jsonl"
    ]
+  },
+  {
+   "market": 17,
+   "question": "Will Ethereum's next protocol upgrade ship before July 1, 2027?",
+   "phase": "betting",
+   "outcome": "Yes",
+   "belief": 0.72,
+   "implied": 0.6,
+   "edge": 0.12,
+   "would_bet": true,
+   "settled": false,
+   "correct": null,
+   "paper_gnot_per_gnot": null,
+   "rationale": "Ethereum has shipped a hard fork roughly every nine to twelve months for the last several cycles, and the next one after the current upgrade is already scoped in public devnet calls. Eighteen months is more than one full cycle, so shipping something the Foundation calls the next upgrade is the likely case. The risk is a naming argument: if a smaller change lands and the larger one slips, 'the next protocol upgrade' becomes a judgement call, which is why the resolution source is the Foundation's own announcement rather than a client release.",
+   "sources": [
+    "https://ethereum.org/en/history/",
+    "https://blog.ethereum.org/"
+   ]
   }
  ],
  "replay_summary": {
-  "markets": 7,
+  "markets": 8,
   "settled": 2,
   "correct": 1,
-  "would_bet": 6
+  "would_bet": 7
  },
  "decisions": [
   {
