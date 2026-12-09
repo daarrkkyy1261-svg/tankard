@@ -144,3 +144,42 @@ Status log (updated as work proceeds):
 - Dec 9 1:20 PM IST - past-winner research: no public winner write-ups for earlier Gno events found beyond Game of Realms/grants posts; judging emphasis (live realm, Render, tests, docs) already covered. Remaining ideas: on-chain event log via chain.Emit, realm redeploy v2 only if clearly worth the risk.
 - Dec 9 1:36 PM IST - Board: category filter chips, totals line, 'awaiting result' state for closed-unresolved markets. Next: chain.Emit events only if v2 realm justified; final description rewrite at submission.
 - Dec 9 3:07 PM IST - added vitest web helper tests (gnot, timeLeft, shortAddr; 4 green), npm test script, README test section. Useful work now largely exhausted pending user answers; next real events: market 5 resolve Dec 10 18:00 IST, final submission.
+
+---
+# PLAN v2 (Dec 9 9:10 PM IST) - from "working demo" to "wins the hackathon"
+
+## Skeptical-judge audit of v1
+Competition (464 builds, DoraHacks list read Dec 9): Questboard (escrowed bounty board), Sealed Calls (commit-reveal forecasting + Brier score, overlaps us), Tavern Deeds (Harberger-tax game), Pixel Commons, Iwora (savings circles), Lucky Gnome Raffle, WardLine (agent session keys). Several are small single-purpose realms.
+Weak points of Tankard v1:
+1. Admin-only resolution = "trust the barkeep". A prediction market whose truth is one wallet is a toy. This is the biggest technical-depth gap.
+2. Only the admin can create markets. Not a platform, a fixed menu.
+3. No history: odds have no chart, no activity feed, no sense of a living market.
+4. No identity/reputation beyond a net-winnings board. Sealed Calls has Brier scores; we have nothing for forecasting skill.
+5. No liveness guarantee: if the admin vanishes, funds stick.
+6. UI is clean but generic: no hero story, no charts, no profile pages, no toasts/skeletons, no share cards.
+7. Story is "yet another market". Needs one clear original angle.
+
+## Original angle: "The Tavern Court" - markets that settle themselves in public
+Anyone opens a market. Anyone can propose the result by posting a bond. A short challenge window lets anyone dispute with a counter-bond; undisputed answers finalize on their own, disputes go to the barkeep's court and the loser's bond pays the winner. If nobody settles, the market voids after a grace period and everyone is refunded: funds can never be stuck. Everything lives in one realm, and gnoweb renders every market with an SVG odds chart.
+
+## v2 realm (new path, v1 stays live until v2 verified)
+- R1 permissionless CreateMarket with 1 GNOT creator bond (refunded on clean settlement), creator fee 0.5% + protocol 2%.
+- R2 optimistic resolution: ProposeResult(bond) -> challenge window -> Finalize; Dispute(counter-bond) -> court Rule(); bonds paid to the right side.
+- R3 liveness: VoidExpired() after grace, refunds via Claim.
+- R4 odds history snapshots per market + recent-activity ring; SVG chart in Render.
+- R5 forecaster profiles: bets, markets won/lost, hit rate, ROI, net, titles (Regular, Sharp, Whale).
+- R6 chain.Emit events for Bet/Propose/Dispute/Finalize/Claim.
+- R7 deep tests: bond flows, dispute both ways, timeout void, fee splits, solvency invariant (sum payouts + bonds + fees <= balance).
+## v2 web
+- W1 redesign: hero + live stats, odds sparkline/area chart per market, activity ticker, category chips, skeleton loaders, toasts, empty/error states.
+- W2 Create-market wizard for anyone (templates: price above X, event happens, multi-choice).
+- W3 Market page: chart, trade ticket with payout preview, resolution timeline (proposed / challenge countdown / disputed / final), dispute button.
+- W4 Profile page per address: record, hit rate, titles, positions.
+- W5 Court page: open proposals and disputes.
+- W6 OG/meta tags + share card.
+## Delivery
+- D1 deploy v2 realm + pm v2 on onyx-1, ask organizers to enable, seed 6+ markets from 3 wallets, run one full undisputed settlement, one dispute, one void.
+- D2 re-record demo video (story: the court), update README/ARCHITECTURE, point the web app to v2 (keep v1 link as "classic").
+- D3 submission copy rewrite. Entry stays held until Telegram + wallet arrive.
+## Status
+- [ ] R1-R7  - [ ] W1-W6  - [ ] D1-D3
