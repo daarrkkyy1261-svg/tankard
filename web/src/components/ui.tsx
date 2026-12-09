@@ -117,13 +117,13 @@ export function OddsChart({ history, names }: { history?: Snap[]; names: string[
         {[0, 25, 50, 75, 100].map((g) => (
           <g key={g}>
             <line x1={P} x2={W - P / 2} y1={y(g)} y2={y(g)} stroke="#3a2c1a" strokeDasharray="3 5" />
-            <text x={2} y={y(g) + 4} fontSize="10" fill="#a08d6d">{g}%</text>
+            <text x={2} y={y(g) + 5} fontSize="17" fill="#a08d6d">{g}%</text>
           </g>
         ))}
         {names.map((_, k) => {
           const ys = series(history, k)
           const d = ys.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ')
-          return <path key={k} d={d} fill="none" stroke={COLORS[k % COLORS.length]} strokeWidth="2.4" strokeLinejoin="round" />
+          return <path key={k} d={d} fill="none" stroke={COLORS[k % COLORS.length]} strokeWidth="3" strokeLinejoin="round" />
         })}
       </svg>
       <div className="flex flex-wrap gap-4 text-xs text-mute mt-1">

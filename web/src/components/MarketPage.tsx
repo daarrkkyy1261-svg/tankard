@@ -6,6 +6,13 @@ import {
 import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } from './ui'
 
 const VOID_GRACE = 7 * 86400
+
+/** "2 days", "6 hours", "30 minutes" rather than a raw minute count. */
+function window_(secs: number): string {
+  if (secs >= 86400) { const d = Math.round(secs / 86400); return `${d} day${d === 1 ? '' : 's'}` }
+  if (secs >= 3600) { const h = Math.round(secs / 3600); return `${h} hour${h === 1 ? '' : 's'}` }
+  const m = Math.max(1, Math.round(secs / 60)); return `${m} minute${m === 1 ? '' : 's'}`
+}
 const COURT_GRACE = 14 * 86400
 
 
@@ -18,7 +25,7 @@ function Timeline({ m }: { m: Market }) {
     {
       label: m.claims.length > 1 ? `Disputed${m.claims.length > 2 ? ' x' + (m.claims.length - 1) : ''}` : 'Challenge window',
       done: m.claims.length > 1 || m.phase === 'resolved',
-      note: m.claims.length > 1 ? `${m.outcomes[last.outcome].name} by ${shortAddr(last.by)}` : last && !closed ? `ends in ${countdown(last.endsAt)}` : closed && last ? 'nobody disputed' : `${Math.round(m.challengeSecs / 60)} min after a proposal`,
+      note: m.claims.length > 1 ? `${m.outcomes[last.outcome].name} by ${shortAddr(last.by)}` : last && !closed ? `ends in ${countdown(last.endsAt)}` : closed && last ? 'nobody disputed' : `${window_(m.challengeSecs)} after a proposal`,
     },
     { label: m.phase === 'void' ? 'Void' : 'Settled', done: closed, note: m.phase === 'resolved' ? m.outcomes[m.winningOutcome].name : m.phase === 'void' ? 'refunds open' : 'bonds paid, fees split' },
   ]
@@ -105,7 +112,7 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
     panel = (
       <>
         <h3 className="font-display text-xl mb-1">Propose the result</h3>
-        <p className="text-sm text-mute mb-3">Betting is closed. Post a bond and the winning outcome. If nobody disputes in {Math.round(m.challengeSecs / 60)} min you get the bond back plus a quarter of the fee.</p>
+        <p className="text-sm text-mute mb-3">Betting is closed. Post a bond and the winning outcome. If nobody disputes in {window_(m.challengeSecs)} you get the bond back plus a quarter of the fee.</p>
         <label className="field" htmlFor="prop-outcome">Winning outcome</label>
         <select id="prop-outcome" value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
         <label className="field mt-3" htmlFor="prop-evidence">Evidence (source or link)</label>
@@ -196,7 +203,7 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
       <div className="grid lg:grid-cols-[1fr_340px] gap-6 mt-6 items-start">
         <div className="grid gap-6">
           <div className="card p-5">
-            <div className="flex justify-between mb-2"><h2 className="font-display text-lg">Odds over time</h2><span className="text-xs text-mute num">{gnot(m.totalPool)} · {m.bettors} bettors</span></div>
+            <div className="flex justify-between mb-2"><h2 className="font-display text-lg">Odds over time</h2><span className="text-xs text-mute num">{gnot(m.totalPool)} · {m.bettors} {m.bettors === 1 ? 'bettor' : 'bettors'}</span></div>
             <OddsChart history={m.history} names={m.outcomes.map((x) => x.name)} />
           </div>
           <div className="card p-5 grid gap-3" aria-label="Current odds by outcome">
