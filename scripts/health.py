@@ -139,6 +139,16 @@ def main():
     except Exception as e:
         check("realm books balance", False, "reconcile could not run: %s" % e)
 
+    # The proof page publishes live numbers, so a stale file is a stale claim.
+    proof = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "web", "public", "proof.json")
+    if os.path.exists(proof):
+        age_h = (time.time() - os.path.getmtime(proof)) / 3600
+        check("proof page numbers are fresh", age_h <= SHARE_PAGE_MAX_AGE_H,
+              "%.1f hours old, limit %d (run scripts/proof.py)" % (age_h, SHARE_PAGE_MAX_AGE_H))
+    else:
+        check("proof page numbers are fresh", False, "missing web/public/proof.json (run scripts/proof.py)")
+
     for key, floor in RESERVES.items():
         try:
             addr = bot.key_address(key)

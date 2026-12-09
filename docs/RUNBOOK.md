@@ -100,8 +100,9 @@ mechanism live rather than described:
 3. After close, propose from one key and counter from another with double the
    bond. Leave one case in court for the barkeep to rule during judging.
 4. `python3 scripts/ops.py` to confirm the docket and the wallet floors.
-5. `python3 scripts/share-cards.py`, then rebuild and redeploy, so the newest
-   markets have live preview cards. Then `python3 scripts/health.py` and look for
+5. `python3 scripts/share-cards.py` and `python3 scripts/proof.py`, then rebuild
+   and redeploy, so the newest markets have live preview cards and the receipts
+   page shows current numbers. Then `python3 scripts/health.py` and look for
    every line green.
 
 Bonds come back when the case settles, so the cost is gas plus the creator bond

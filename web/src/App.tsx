@@ -15,6 +15,7 @@ const Court = lazy(() => import('./components/Court'))
 const Leaders = lazy(() => import('./components/Leaders'))
 const HowItWorks = lazy(() => import('./components/HowItWorks'))
 const AgentPage = lazy(() => import('./components/AgentPage'))
+const ProofPage = lazy(() => import('./components/Proof'))
 
 function RouteFallback() {
   return (
@@ -56,6 +57,7 @@ export default function App() {
   else if (hash.startsWith('#/leaders')) page = <Leaders />
   else if (hash.startsWith('#/how')) page = <HowItWorks />
   else if (hash.startsWith('#/agent')) page = <AgentPage />
+  else if (hash.startsWith('#/proof')) page = <ProofPage />
   else page = <Board addr={addr} claim={claim} />
 
   return (
@@ -71,6 +73,7 @@ export default function App() {
           <span>Tankard runs entirely in a Gno.land realm on the onyx-1 testnet. No backend, no custody.</span>
           <span className="flex gap-4">
             <a className="underline" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">realm on gnoweb</a>
+            <a className="underline" href="#/proof">the receipts</a>
             <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>
             <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.3-demo/tankard_demo_v3.mp4" target="_blank" rel="noreferrer">88s demo</a>
           </span>

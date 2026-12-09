@@ -107,6 +107,12 @@ export default function HowItWorks() {
         </p>
       </div>
 
+      <p className="text-sm text-cream/80 leading-relaxed mt-4">
+        If you would rather check than read, the{' '}
+        <a className="underline text-glow" href="#/proof">receipts page</a> shows the realm's balance against
+        everything it owes, generated from the chain, plus the test counts.
+      </p>
+
       <p className="text-xs text-mute mt-6">
         One caution that is not a formality: onyx-1 is a testnet and can be reset by its operators.
         Balances and markets would go with it. Nothing here is an investment.

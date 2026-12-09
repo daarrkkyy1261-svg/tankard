@@ -52,7 +52,7 @@ market page or on gnoweb.
 
 The unit suite covers all of it: 14 tests in `realm3/`, 8 in `realm2/`, 9 in the
 shared `pm` package (one of them a 343-combination grid over stakes and winning
-outcomes), 28 in the trading agent's decision layer, 4 in the web helpers.
+outcomes), 28 in the trading agent's decision layer, 8 in the web helpers.
 
 One of the realm tests is a fuzz: `TestClaimAccountingFuzz` plays 60 randomised
 rounds with stakes from the 1000 ugnot minimum to millions, on both sides, and
@@ -61,6 +61,12 @@ stake, the realm never pays out more than the pot, what it keeps is exactly the
 house half of the fee plus rounding dust, a loser's claim is refused without
 moving a coin, and a second claim aborts instead of paying twice. The generator
 is seeded (20261218) so any failure replays exactly.
+
+A judge can check the claims rather than take them: the app's **receipts page**
+(`#/proof`) shows the realm's live balance against everything it owes, plus the
+test counts, the fuzz rounds and the end-to-end check count. Every number on it
+is written by `scripts/proof.py` from the chain and the repo, and the script
+refuses to publish if the books do not balance.
 
 The realm's books are reconciled against the chain on every health check:
 `scripts/reconcile.py` adds up what the realm owes (treasury, open pots and bonds,
