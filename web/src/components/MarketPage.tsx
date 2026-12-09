@@ -8,11 +8,13 @@ import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } f
 const VOID_GRACE = 7 * 86400
 const COURT_GRACE = 14 * 86400
 
+const nowS = () => Math.floor(Date.now() / 1000)
+
 function Timeline({ m }: { m: Market }) {
   const steps = [
     { label: 'Betting', done: true, at: m.closeTime, note: m.acceptingBets ? `closes in ${countdown(m.closeTime)}` : 'closed' },
     { label: 'Proposed', done: !!m.proposal, note: m.proposal ? `${m.outcomes[m.proposal.outcome].name} by ${shortAddr(m.proposal.by)}` : 'anyone can propose with a bond' },
-    { label: m.dispute ? 'Disputed' : 'Challenge window', done: !!m.dispute || m.phase === 'resolved', note: m.dispute ? `${m.outcomes[m.dispute.outcome].name} by ${shortAddr(m.dispute.by)}` : m.proposal ? `ends in ${countdown(m.proposal.endsAt)}` : `${Math.round(m.challengeSecs / 60)} min after a proposal` },
+    { label: m.dispute ? 'Disputed' : 'Challenge window', done: !!m.dispute || m.phase === 'resolved', note: m.dispute ? `${m.outcomes[m.dispute.outcome].name} by ${shortAddr(m.dispute.by)}` : m.proposal && m.phase === 'resolved' ? 'nobody disputed' : m.proposal && nowS() >= m.proposal.endsAt ? 'window over' : m.proposal ? `ends in ${countdown(m.proposal.endsAt)}` : `${Math.round(m.challengeSecs / 60)} min after a proposal` },
     { label: m.phase === 'void' ? 'Void' : 'Settled', done: m.phase === 'resolved' || m.phase === 'void', note: m.phase === 'resolved' ? m.outcomes[m.winningOutcome].name : m.phase === 'void' ? 'refunds open' : 'bonds paid, fees split' },
   ]
   return (

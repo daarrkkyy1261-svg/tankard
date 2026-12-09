@@ -1,5 +1,5 @@
 import { ADMIN, hasAdena, connectWallet, shortAddr } from '../lib/gno'
-import { Avatar, useToast } from './ui'
+import { Avatar, Tankard, useToast } from './ui'
 
 const links = [
   ['#/', 'Markets'],
@@ -19,7 +19,7 @@ export default function Header({ addr, onConnect, hash }: { addr: string | null;
     <header className="sticky top-0 z-40 -mx-4 px-4 backdrop-blur-md bg-[rgba(23,16,8,.72)] border-b border-edge">
       <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-y-2 py-3">
         <a href="#/" className="flex items-baseline gap-2">
-          <span className="text-2xl">🍺</span>
+          <Tankard />
           <span className="font-display text-2xl text-glow">Tankard</span>
           <span className="text-mute text-xs hidden md:inline border border-edge rounded-full px-2 py-0.5">Tavern Court</span>
         </a>

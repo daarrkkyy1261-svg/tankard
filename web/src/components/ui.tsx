@@ -49,7 +49,7 @@ export function Avatar({ addr, size = 28 }: { addr: string; size?: number }) {
 export function Empty({ title, hint }: { title: string; hint?: string }) {
   return (
     <div className="card p-10 text-center">
-      <div className="text-3xl mb-2">🍺</div>
+      <div className="mb-2 flex justify-center"><Tankard size={36} /></div>
       <div className="font-display text-xl">{title}</div>
       {hint && <p className="text-mute text-sm mt-1">{hint}</p>}
     </div>
@@ -120,3 +120,13 @@ export function OddsChart({ history, names }: { history?: Snap[]; names: string[
   )
 }
 export const outcomeColor = (k: number) => COLORS[k % COLORS.length]
+
+export const Tankard = ({ size = 28 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M7 11h15v14a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z" fill="#f6b140" />
+    <path d="M22 14h3a3 3 0 0 1 0 8h-3" fill="none" stroke="#f6b140" strokeWidth="2.5" />
+    <path d="M6 11c0-3 2-5 5-5 1-2 4-2 5 0 3-1 6 1 6 5z" fill="#f0e4cd" />
+    <rect x="10" y="15" width="2" height="9" rx="1" fill="#171008" opacity=".25" />
+  </svg>
+)
+
