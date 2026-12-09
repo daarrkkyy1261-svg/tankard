@@ -8,14 +8,19 @@ import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } f
 const VOID_GRACE = 7 * 86400
 const COURT_GRACE = 14 * 86400
 
-const nowS = () => Math.floor(Date.now() / 1000)
 
 function Timeline({ m }: { m: Market }) {
+  const last = m.claims[m.claims.length - 1]
+  const closed = m.phase === 'resolved' || m.phase === 'void'
   const steps = [
-    { label: 'Betting', done: true, at: m.closeTime, note: m.acceptingBets ? `closes in ${countdown(m.closeTime)}` : 'closed' },
-    { label: 'Proposed', done: !!m.proposal, note: m.proposal ? `${m.outcomes[m.proposal.outcome].name} by ${shortAddr(m.proposal.by)}` : 'anyone can propose with a bond' },
-    { label: m.dispute ? 'Disputed' : 'Challenge window', done: !!m.dispute || m.phase === 'resolved', note: m.dispute ? `${m.outcomes[m.dispute.outcome].name} by ${shortAddr(m.dispute.by)}` : m.proposal && m.phase === 'resolved' ? 'nobody disputed' : m.proposal && nowS() >= m.proposal.endsAt ? 'window over' : m.proposal ? `ends in ${countdown(m.proposal.endsAt)}` : `${Math.round(m.challengeSecs / 60)} min after a proposal` },
-    { label: m.phase === 'void' ? 'Void' : 'Settled', done: m.phase === 'resolved' || m.phase === 'void', note: m.phase === 'resolved' ? m.outcomes[m.winningOutcome].name : m.phase === 'void' ? 'refunds open' : 'bonds paid, fees split' },
+    { label: 'Betting', done: true, note: m.acceptingBets ? `closes in ${countdown(m.closeTime)}` : 'closed' },
+    { label: 'Proposed', done: m.claims.length > 0, note: m.claims[0] ? `${m.outcomes[m.claims[0].outcome].name} by ${shortAddr(m.claims[0].by)}` : 'anyone can propose with a bond' },
+    {
+      label: m.claims.length > 1 ? `Disputed${m.claims.length > 2 ? ' x' + (m.claims.length - 1) : ''}` : 'Challenge window',
+      done: m.claims.length > 1 || m.phase === 'resolved',
+      note: m.claims.length > 1 ? `${m.outcomes[last.outcome].name} by ${shortAddr(last.by)}` : last && !closed ? `ends in ${countdown(last.endsAt)}` : closed && last ? 'nobody disputed' : `${Math.round(m.challengeSecs / 60)} min after a proposal`,
+    },
+    { label: m.phase === 'void' ? 'Void' : 'Settled', done: closed, note: m.phase === 'resolved' ? m.outcomes[m.winningOutcome].name : m.phase === 'void' ? 'refunds open' : 'bonds paid, fees split' },
   ]
   return (
     <ol className="grid sm:grid-cols-4 gap-3">
@@ -110,33 +115,37 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         {nowS < grace && <p className="text-xs text-mute mt-3">If nobody proposes within 7 days of the close, the market voids and everyone is refunded.</p>}
       </>
     )
-  } else if (m.phase === 'proposed' && m.proposal) {
+  } else if ((m.phase === 'proposed' || m.phase === 'disputed') && m.claims.length > 0) {
+    const last = m.claims[m.claims.length - 1]
+    const round = m.claims.length
     panel = (
       <>
-        <h3 className="font-display text-xl mb-1">Challenge window</h3>
-        <p className="text-sm mb-1">Proposed: <b className="text-glow">{m.outcomes[m.proposal.outcome].name}</b> by {shortAddr(m.proposal.by)}</p>
-        <p className="text-xs text-mute mb-3">Closes in {countdown(m.proposal.endsAt)}. Disputing needs a counter-bond of {gnot(m.proposal.bond)}; the loser's bond pays the winner.</p>
+        <h3 className="font-display text-xl mb-1">{round === 1 ? 'Challenge window' : `Round ${round} of ${m.maxClaims}`}</h3>
+        <p className="text-sm mb-1">{round === 1 ? 'Proposed' : 'Latest claim'}: <b className="text-glow">{m.outcomes[last.outcome].name}</b> by {shortAddr(last.by)} <span className="text-mute">(bond {gnot(last.bond)})</span></p>
+        <p className="text-xs text-mute mb-3">Closes in {countdown(last.endsAt)}. Counter with exactly {gnot(m.nextBond)} (double). If nobody counters, this claim stands and wins every losing bond.{round + 1 >= m.maxClaims ? ' This is the last round: after it the barkeep rules.' : ''}</p>
         <label className="field">Your outcome</label>
-        <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => (i === m.proposal!.outcome ? null : <option key={i} value={i}>{x.name}</option>))}</select>
+        <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => (i === last.outcome ? null : <option key={i} value={i}>{x.name}</option>))}</select>
         <label className="field mt-3">Evidence</label>
-        <textarea rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Why is the proposal wrong?" />
-        <button className="btn btn-danger w-full mt-4" disabled={busy || outcome === m.proposal.outcome} onClick={() => { if (needEvidence()) return; act(() => dispute(addr!, m.id, outcome, evidence.trim(), m.proposal!.bond), 'Dispute filed. The court will rule.') }}>Dispute with {gnot(m.proposal.bond)} bond</button>
+        <textarea rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Why is that claim wrong?" />
+        <button className="btn btn-danger w-full mt-4" disabled={busy || outcome === last.outcome || addr === last.by} onClick={() => { if (needEvidence()) return; act(() => dispute(addr!, m.id, outcome, evidence.trim(), m.nextBond), 'Counter-claim filed. The window restarts.') }}>Counter with {gnot(m.nextBond)} bond</button>
+        {addr === last.by && <p className="text-xs text-mute mt-2">You hold the latest claim. Someone else has to counter it.</p>}
       </>
     )
   } else if (m.phase === 'finalizable') {
+    const last = m.claims[m.claims.length - 1]
     panel = (
       <>
         <h3 className="font-display text-xl mb-1">Ready to settle</h3>
-        <p className="text-sm text-mute mb-3">Nobody disputed. Anyone can finalize and pay out the bonds and fees. The result is <b className="text-glow">{m.outcomes[m.proposal!.outcome].name}</b>.</p>
+        <p className="text-sm text-mute mb-3">Nobody countered. Anyone can finalize and pay out the bonds and fees. The result is <b className="text-glow">{m.outcomes[last.outcome].name}</b>.</p>
         <button className="btn btn-primary w-full" disabled={busy} onClick={() => act(() => finalize(addr!, m.id), 'Finalized. Winners can claim.')}>Finalize result</button>
       </>
     )
-  } else if (m.phase === 'disputed' && m.proposal && m.dispute) {
-    const stuck = nowS >= m.dispute.at + COURT_GRACE
+  } else if (m.phase === 'court' && m.claims.length > 0) {
+    const stuck = nowS >= m.claims[m.claims.length - 1].at + COURT_GRACE
     panel = (
       <>
         <h3 className="font-display text-xl mb-1">In court</h3>
-        <p className="text-sm text-mute mb-3">{shortAddr(m.proposal.by)} says <b>{m.outcomes[m.proposal.outcome].name}</b>. {shortAddr(m.dispute.by)} says <b>{m.outcomes[m.dispute.outcome].name}</b>. The barkeep rules; the loser's bond goes to the winner.</p>
+        <p className="text-sm text-mute mb-3">{m.claims.length} claims are on the table: {m.claims.map((c) => `${m.outcomes[c.outcome].name} (${gnot(c.bond)})`).join(', ')}. The barkeep rules. Claims on the ruled outcome win the other bonds.</p>
         {isAdmin && (
           <>
             <label className="field">Ruling</label>
@@ -195,8 +204,12 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
           <div className="card p-5">
             <h2 className="font-display text-lg mb-3">How this market settles</h2>
             <Timeline m={m} />
-            {m.proposal && <p className="text-sm mt-4"><b>Proposal:</b> {m.proposal.note || 'no note'} <span className="text-mute">(bond {gnot(m.proposal.bond)})</span></p>}
-            {m.dispute && <p className="text-sm mt-2"><b>Dispute:</b> {m.dispute.note || 'no note'} {m.dispute.ruling && <span className="text-glow"> Court: {m.dispute.ruling}</span>}</p>}
+            <div className="mt-4 grid gap-2">
+              {m.claims.map((c, i) => (
+                <p key={i} className="text-sm"><b>{i === 0 ? 'Proposal' : `Counter ${i}`}:</b> {m.outcomes[c.outcome].name} by <a className="underline" href={`#/profile/${c.by}`}>{shortAddr(c.by)}</a> <span className="text-mute">(bond {gnot(c.bond)})</span>. {c.note}</p>
+              ))}
+              {m.ruling && <p className="text-sm text-glow">Court: {m.ruling}</p>}
+            </div>
           </div>
         </div>
         <aside className="lg:sticky lg:top-20 grid gap-4">

@@ -8,7 +8,7 @@ import Leaders from './components/Leaders'
 import ProfilePage from './components/ProfilePage'
 import { ToastProvider } from './components/ui'
 import { isMock } from './lib/mock'
-import { GNOWEB, REALM_PATH } from './lib/gno'
+import { GNOWEB, REALM_PATH, initRealm } from './lib/gno'
 
 function useHashRoute() {
   const [hash, setHash] = useState(window.location.hash)
@@ -23,7 +23,10 @@ function useHashRoute() {
 export default function App() {
   const hash = useHashRoute()
   const [addr, setAddr] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => { initRealm().finally(() => setReady(true)) }, [])
 
+  if (!ready) return <div className="min-h-screen grid place-items-center text-mute">Pouring the first pint...</div>
   let page
   const mkt = hash.match(/^#\/market\/(\d+)/)
   const prof = hash.match(/^#\/profile\/(g1[a-z0-9]+)/)

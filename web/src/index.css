@@ -50,7 +50,8 @@ body {
 .pill::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
 .pill-betting { color: var(--color-good); border-color: rgba(127,176,105,.4); }
 .pill-proposed, .pill-finalizable, .pill-awaiting { color: var(--color-glow); border-color: rgba(245,180,69,.4); }
-.pill-disputed { color: #e07a62; border-color: rgba(193,83,63,.5); }
+.pill-disputed { color: #e0a062; border-color: rgba(193,120,63,.5); }
+.pill-court { color: #e07a62; border-color: rgba(193,83,63,.5); }
 .pill-resolved { color: #9cc4f0; border-color: rgba(156,196,240,.35); }
 .pill-void { color: var(--color-mute); }
 

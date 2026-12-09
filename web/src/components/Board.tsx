@@ -55,7 +55,7 @@ export default function Board({ addr }: { addr: string | null }) {
       <section className="pt-12 pb-8 text-center">
         <span className="pill pill-betting mb-4">Live on Gno.land onyx-1</span>
         <h1 className="font-display text-4xl sm:text-6xl leading-[1.05] max-w-3xl mx-auto">Bet on what happens next.<br /><span className="text-glow">Settled in public.</span></h1>
-        <p className="text-cream/70 max-w-2xl mx-auto mt-4">Anyone opens a market. Anyone proposes the result with a bond. Anyone can dispute. If nobody settles, everyone is refunded. One realm, no backend, no custody.</p>
+        <p className="text-cream/70 max-w-2xl mx-auto mt-4">Anyone opens a market. Anyone proposes the result with a bond. Anyone can counter with double the bond, up to three rounds, then the court rules. If nobody settles, everyone is refunded. One realm, no backend, no custody.</p>
         <div className="flex justify-center gap-3 mt-6">
           <a href="#/create" className="btn btn-primary">Open a market</a>
           <a href="#/court" className="btn btn-ghost">See the court</a>

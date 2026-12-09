@@ -30,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 // ---------- small bits ----------
 export const PHASE_LABEL: Record<Phase, string> = {
   betting: 'Open for bets', awaiting: 'Awaiting result', proposed: 'Result proposed', finalizable: 'Ready to finalize',
-  disputed: 'In court', resolved: 'Settled', void: 'Void, refunded',
+  disputed: 'Disputed', court: 'In court', resolved: 'Settled', void: 'Void, refunded',
 }
 export const Pill = ({ phase }: { phase: Phase }) => <span className={`pill pill-${phase}`}>{PHASE_LABEL[phase]}</span>
 

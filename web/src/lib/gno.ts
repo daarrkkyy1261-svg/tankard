@@ -1,24 +1,27 @@
 // gno.ts - Tankard's chain access layer: read via RPC qeval, write via Adena.
-// Realm: the Tavern Court (tankardv2).
+// Realm: the Tavern Court. v3 (escalating bonds) when enabled, else v2.
 
 import { mockBoard, mockMarket, mockProfile, mockLeaders, mockActivity, isMock } from './mock'
 
 export const RPC = 'https://rpc.onyx.testnets.gno.land:443'
 export const CHAIN_ID = 'onyx-1'
 export const DEPLOYER = 'g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq'
-export const REALM_PATH = `/r/${DEPLOYER}/tankardv2`
-export const REALM = `gno.land${REALM_PATH}`
+export let REALM_PATH = `/r/${DEPLOYER}/tankardv3`
+export let REALM = `gno.land${REALM_PATH}`
+export let REALM_VERSION = 3
+const useRealm = (v: number) => { REALM_VERSION = v; REALM_PATH = `/r/${DEPLOYER}/tankardv${v}`; REALM = `gno.land${REALM_PATH}` }
 export const GNOWEB = 'https://onyx.testnets.gno.land'
 export const ADMIN = DEPLOYER
 
 export const CREATOR_BOND = 1_000_000
 export const PROPOSE_BOND = 1_000_000
 
-export type Phase = 'betting' | 'awaiting' | 'proposed' | 'finalizable' | 'disputed' | 'resolved' | 'void'
+export type Phase = 'betting' | 'awaiting' | 'proposed' | 'finalizable' | 'disputed' | 'court' | 'resolved' | 'void'
 
 export interface Outcome { name: string; pool: number; probBps: number; multiplier: string; myStake?: number }
 export interface Proposal { by: string; outcome: number; at: number; endsAt: number; bond: number; note: string }
 export interface Dispute { by: string; outcome: number; at: number; bond: number; note: string; ruling: string }
+export interface Claim { by: string; outcome: number; at: number; endsAt: number; bond: number; note: string }
 export interface Snap { t: number; p: number[] }
 
 export interface Market {
@@ -40,6 +43,10 @@ export interface Market {
   challengeSecs: number
   proposal: Proposal | null
   dispute: Dispute | null
+  claims: Claim[]
+  maxClaims: number
+  nextBond: number
+  ruling: string
   outcomes: Outcome[]
   claimed?: boolean
   claimable?: number
@@ -92,17 +99,57 @@ async function qeval(expr: string): Promise<string> {
   return JSON.parse(`"${m[1]}"`)
 }
 
+// Both realm versions feed one shape: a chain of claims (proposal, counters).
+function norm(m: any): Market {
+  if (!Array.isArray(m.claims)) {
+    const claims: Claim[] = []
+    if (m.proposal) claims.push({ ...m.proposal })
+    if (m.dispute) claims.push({ by: m.dispute.by, outcome: m.dispute.outcome, at: m.dispute.at, endsAt: m.dispute.at, bond: m.dispute.bond, note: m.dispute.note })
+    m.claims = claims
+    m.maxClaims = 2
+    m.ruling = m.dispute?.ruling ?? ''
+    if (m.phase === 'disputed') m.phase = 'court'
+    m.nextBond = m.proposal ? m.proposal.bond : PROPOSE_BOND
+  } else {
+    m.nextBond = m.nextBond ?? 0
+  }
+  m.proposal = m.claims[0] ?? null
+  m.dispute = m.claims[1] ?? null
+  return m as Market
+}
+
+// The realm the app serves. 3 = tankardv3 (escalating bonds). Flip to 3 once
+// the organizers enable tankardv3 on gnoweb, so the realm link in the footer
+// works for visitors. ?v=3 or ?v=2 forces a version for demos.
+export const PREFERRED: 2 | 3 = 2
+
+export async function initRealm(): Promise<number> {
+  const forced = Number(new URLSearchParams(window.location.search).get('v'))
+  if (isMock()) { useRealm(forced === 2 ? 2 : PREFERRED); return REALM_VERSION }
+  if (forced === 2 || forced === 3) { useRealm(forced); return forced }
+  useRealm(PREFERRED)
+  if (PREFERRED === 2) return 2
+  try {
+    const b = JSON.parse(await qeval(`${REALM}.BoardJSON()`))
+    if ((b.count ?? 0) > 0) return 3
+  } catch { /* fall through */ }
+  useRealm(2)
+  return 2
+}
+
 const addrArg = (a?: string) => `address("${a ?? ''}")`
 
 export async function fetchBoard(): Promise<Board> {
-  if (isMock()) return mockBoard()
-  return JSON.parse(await qeval(`${REALM}.BoardJSON()`))
+  if (isMock()) { const b: any = await mockBoard(); b.markets = b.markets.map(norm); return b }
+  const b = JSON.parse(await qeval(`${REALM}.BoardJSON()`))
+  b.markets = (b.markets ?? []).map(norm)
+  return b
 }
 export async function fetchMarket(mid: number, bettor?: string): Promise<Market> {
-  if (isMock()) return mockMarket(mid)
+  if (isMock()) return norm(await mockMarket(mid) as any)
   const m = JSON.parse(await qeval(`${REALM}.MarketJSON(${mid}, ${addrArg(bettor)})`))
   if (m.error) throw new Error(m.error)
-  return m
+  return norm(m)
 }
 export async function fetchProfile(addr: string): Promise<{ profile: Profile; marketIds: number[] }> {
   if (isMock()) return mockProfile(addr)

@@ -22,7 +22,7 @@ function hist(n: number, start: number[], end: number[]) {
   return out
 }
 
-function mk(id: number, q: string, cat: string, phase: Phase, pools: number[], names: string[], extra: Partial<Market> = {}): Market {
+function mk(id: number, q: string, cat: string, phase: Phase, pools: number[], names: string[], extra: Partial<Market> = {}): any {
   const total = pools.reduce((a, b) => a + b, 0)
   return {
     id, question: q, category: cat, source: 'public sources', closeTime: now() + 86400 * (phase === 'betting' ? 3 : -1),
