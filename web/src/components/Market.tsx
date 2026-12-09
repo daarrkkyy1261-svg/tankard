@@ -26,6 +26,14 @@ export default function Market({ id, addr }: { id: number; addr: string | null }
   if (err) return <p className="text-bad mt-8">{err}</p>
   if (!m) return <p className="text-mute mt-8">Pouring...</p>
 
+  const stakeU = Math.floor(parseFloat(amount) * 1e6)
+  const preview = (() => {
+    if (!stakeU || stakeU <= 0 || !m.outcomes[outcome]) return 0
+    const winPool = m.outcomes[outcome].pool + stakeU
+    const losing = m.totalPool - m.outcomes[outcome].pool
+    // estimate at current pools, 2% fee on the losing side (parimutuel: odds move as others bet)
+    return Math.floor(stakeU + (losing * 0.98 * stakeU) / winPool)
+  })()
   const myTotal = pos ? pos.positions.reduce((a, b) => a + b, 0) : 0
   const claimable = pos?.claimable ?? 0
 
@@ -104,6 +112,7 @@ export default function Market({ id, addr }: { id: number; addr: string | null }
               <label className="text-xs text-mute">Stake (GNOT)</label>
               <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="0" step="0.1" />
             </div>
+            {preview && <span className="text-xs text-mute self-center">wins ~{gnot(preview)} if right</span>}
             <button className="btn btn-primary" disabled={busy} onClick={bet}>
               {busy ? 'Placing...' : `Bet on ${m.outcomes[outcome]?.name}`}
             </button>
