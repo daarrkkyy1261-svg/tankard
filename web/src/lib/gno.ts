@@ -187,31 +187,58 @@ async function ensureNetwork(): Promise<void> {
         currency: { coinDenom: 'GNOT', coinMinimalDenom: 'ugnot', coinDecimals: 6 },
       })
     }
-  } catch { /* network may already exist */ }
+  } catch { /* network already added */ }
   try {
     if (window.adena.SwitchNetwork) await window.adena.SwitchNetwork(CHAIN_ID)
-  } catch { /* wallet may already be on onyx-1 */ }
+  } catch { /* already on onyx-1 */ }
 }
 
 export async function connectWallet(): Promise<string> {
   if (!window.adena) throw new Error('Adena wallet not found')
-  await window.adena.AddEstablish('Tankard')
+  // Add the network before asking for a connection, so the approval covers
+  // onyx-1 rather than whatever chain the wallet happens to be on.
   await ensureNetwork()
+  try {
+    await window.adena.AddEstablish('Tankard', [CHAIN_ID])
+  } catch (e: any) {
+    // 4001 ALREADY_CONNECTED is the normal path on a second visit.
+    if (!String(e?.message ?? e).includes('ALREADY_CONNECTED')) throw e
+  }
   const acct = await window.adena.GetAccount()
-  return acct.address as string
+  // Adena answers {code, status, data:{address,...}}; older builds answered
+  // with the account fields at the top level. Accept both.
+  const address = acct?.data?.address ?? acct?.address
+  if (!address) throw new Error('The wallet did not return an account. Unlock Adena and try again.')
+  return address as string
 }
 
-
-// ---------- writes ----------
+// The exact request handed to Adena. Exported so the shape can be tested.
+export function buildCall(caller: string, func: string, args: string[], sendUgnot = 0) {
+  return {
+    messages: [{
+      type: '/vm.m_call',
+      value: {
+        caller,
+        send: sendUgnot > 0 ? `${sendUgnot}ugnot` : '',
+        pkg_path: REALM,
+        func,
+        args,
+      },
+    }],
+    memo: '',
+    networkInfo: { chainId: CHAIN_ID, rpcUrl: RPC },
+  }
+}
 
 async function call(caller: string, func: string, args: string[], sendUgnot = 0): Promise<any> {
   if (!window.adena) throw new Error('Adena wallet not found')
-  return window.adena.DoContract({
-    messages: [{ type: '/vm.m_call', value: { caller, send: sendUgnot ? `${sendUgnot}ugnot` : '', pkg_path: REALM, func, args } }],
-    gasFee: 1_000_000,
-    gasWanted: 30_000_000,
-    memo: '',
-  })
+  const res = await window.adena.DoContract(buildCall(caller, func, args, sendUgnot))
+  // Adena answers {code, status, message, data}; anything but code 0 is a
+  // rejection or a failed transaction and must not look like success.
+  if (res && typeof res.code === 'number' && res.code !== 0) {
+    throw new Error(res.message || 'The wallet did not send the transaction.')
+  }
+  return res
 }
 
 export const placeBet = (c: string, mid: number, outcome: number, ugnot: number) => call(c, 'Bet', [String(mid), String(outcome)], ugnot)
