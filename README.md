@@ -50,7 +50,7 @@ market page or on gnoweb.
 
 ![A settled market, with its settlement trail](docs/screenshots/market_v3.png)
 
-The unit suite covers all of it: 14 tests in `realm3/`, 8 in `realm2/`, 9 in the
+The unit suite covers all of it: 15 tests in `realm3/`, 8 in `realm2/`, 9 in the
 shared `pm` package (one of them a 343-combination grid over stakes and winning
 outcomes), 28 in the trading agent's decision layer, 8 in the web helpers.
 
@@ -94,7 +94,7 @@ six minutes, five of which are the realm's real 300-second challenge window. See
 
 ```
 gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (9 tests, one a 343-case grid)
-gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (14 tests)
+gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (15 tests)
 gno.land/r/.../tankardv2    the two-claim court, kept live as the previous version (8 tests)
 gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
 web/                        Vite + React + TypeScript app (Adena wallet), 4 vitest tests
