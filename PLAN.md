@@ -200,3 +200,30 @@ Plan v3 (realm3, package tankardv3, new path, needs organizer enable again, v2 s
 - [ ] Remaining technical hardening: fuzz the realm's claim accounting against the bank balance, and a gas-cost note for the README.
 - [ ] Appeal: a share card per market (OG tags with the question and odds) so links preview properly.
 - [ ] Demo: re-cut the video around the escalation once the parent supplies new voice clips.
+
+## Product pass (Dec 10 12:45 AM IST, user's instruction: production grade, not a demo)
+Repo stays public. No public posts from the user's accounts without exact words to the parent first.
+
+### What the field looks like (researched Dec 10)
+- The hackathon gallery lists 12 entries (hackfeed.fun/h/github-dorahacks-gnome-tavern): Ward (OCap vaults for AI agents), TavernPay, TavernEscrow, RealmCheck, Quest Board x2, Invoice Escrow, HeirRealm, GnomeSaver, ClearRing, Arisan, Tavern Board. None is a prediction market. Escrow, dispute and quest boards are the crowded themes, so Tankard must not read as another escrow toy. The differentiators are parimutuel odds anyone can open, the escalating court, and an agent surface.
+- Consumer benchmarks (Polymarket, Kalshi, Manifold): odds-first market cards, category filters, a portfolio with open positions and settled history, and a first-run path that never leaves a wallet-less visitor on an empty screen.
+
+### Gap list, prioritised by judging weight
+Technical (40):
+- T1 [ ] Loading, empty and failure states on every route, with retry and an explicit "node lagging" message instead of a blank board. The onyx-1 RPC is load balanced and some nodes lag.
+- T2 [ ] Per-market share pages with real OG previews: one static HTML per market, prerendered at deploy.
+- T3 [ ] Agent surface: docs/agent-api.md documenting every realm call, scripts/agent_bot.py that trades and can propose a result against onyx-1 with a throwaway key, and an agent badge on the leaderboard from a checked-in registry.
+- T4 [ ] Accessibility: focus rings, labelled bet form, keyboard-reachable claim and counter, contrast on the odds bars.
+- T5 [ ] Performance: split the bundle, prefetch the board, short read cache.
+Appeal (20):
+- A1 [ ] Real market content: take the two demo markets off the default board and seed the open markets so odds are not 0% everywhere.
+- A2 [ ] First-run onboarding for a visitor with no wallet: what this is, how odds work, and a three-step Adena setup (install, add onyx-1, faucet).
+- A3 [ ] Mobile: board cards, bet sheet and market page at 390px.
+Creativity (20):
+- C1 [ ] Make the court legible: a claim chain timeline with bonds and deadlines, and a "what happens next" line at every phase.
+Docs and demo (20):
+- D1 [ ] Re-cut the demo video once the parent supplies the voice clips.
+- D2 [ ] README: product screenshots, architecture diagram, an agent section, and honest limits.
+
+Order of work: T1, A1, T3, T2, A2, A3, T4, T5, C1, D1, D2. Each item ships as its own tested commit.
+Honesty rule for T3: the agent badge comes from a registry file in this repo, not from on-chain state. The README says so, and the registry only lists addresses that have actually traded from the bot.
