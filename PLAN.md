@@ -278,6 +278,8 @@ Fixed this pass:
 - T14 [x] Route code-splitting with hover prefetch, a read cache with in-flight dedupe and one retry on transient RPC errors, cache busting after every write.
 - T15 [x] Accessibility sweep: labelled radio group for bet outcomes, labels on every input, live regions for payout preview / toasts / errors, skip link, aria-pressed filters, chart aria-labels, screen-reader loading text.
 
+- T16 [x] A judging path inside the app: the "How it works" page now ends with a three-minute route through the court docket, the agent page and a settled market, plus links to the source, the 88-second demo and gnoweb. The footer carries the demo link. Verified at 1440px and 390px.
+
 Already in place, checked this pass: the board carries the on-chain activity feed ("Tavern chatter", `ActivityJSON`), the site has site-level OG/Twitter tags and `scripts/share-cards.py`, and the README now states what a bet costs (stake + gas fee, plus the bond on a proposal or dispute).
 
 Next most valuable, in order:
