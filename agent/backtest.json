@@ -1,0 +1,290 @@
+{
+ "generated_at": 1796854197,
+ "unit": 1000000,
+ "favourite": 0.65,
+ "markets": [
+  2,
+  3,
+  4,
+  5,
+  13,
+  14,
+  15
+ ],
+ "rules": {
+  "edge": {
+   "bets": 2,
+   "won": 1,
+   "staked": 2000000,
+   "returned": 2280951,
+   "net": 280951,
+   "gas": 1000000,
+   "net_after_gas": -719049,
+   "detail": [
+    {
+     "market": 14,
+     "outcome": "Yes",
+     "at": 1796844615,
+     "why": "belief 0.95 vs price 0.50",
+     "stake": 1000000,
+     "payout": 1127826,
+     "net": 127826,
+     "won": false
+    },
+    {
+     "market": 13,
+     "outcome": "Yes",
+     "at": 1796844512,
+     "why": "belief 0.90 vs price 0.50",
+     "stake": 1000000,
+     "payout": 1153125,
+     "net": 153125,
+     "won": true
+    }
+   ]
+  },
+  "fade": {
+   "bets": 7,
+   "won": 1,
+   "staked": 7000000,
+   "returned": 10446760,
+   "net": 3446760,
+   "gas": 3500000,
+   "net_after_gas": -53240,
+   "detail": [
+    {
+     "market": 15,
+     "outcome": "No",
+     "at": 1796847775,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1313600,
+     "net": 313600,
+     "won": false
+    },
+    {
+     "market": 14,
+     "outcome": "No",
+     "at": 1796844612,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1127826,
+     "net": 127826,
+     "won": true
+    },
+    {
+     "market": 13,
+     "outcome": "No",
+     "at": 1796844509,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1228667,
+     "net": 228667,
+     "won": false
+    },
+    {
+     "market": 5,
+     "outcome": "No",
+     "at": 1796837829,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": false
+    },
+    {
+     "market": 4,
+     "outcome": "No",
+     "at": 1796836940,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1980000,
+     "net": 980000,
+     "won": false
+    },
+    {
+     "market": 3,
+     "outcome": "No",
+     "at": 1796836457,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1326667,
+     "net": 326667,
+     "won": false
+    },
+    {
+     "market": 2,
+     "outcome": "No",
+     "at": 1796836450,
+     "why": "underdog at 0% against a 100% favourite",
+     "stake": 1000000,
+     "payout": 1980000,
+     "net": 980000,
+     "won": false
+    }
+   ]
+  },
+  "follow": {
+   "bets": 7,
+   "won": 6,
+   "staked": 7000000,
+   "returned": 9905951,
+   "net": 2905951,
+   "gas": 3500000,
+   "net_after_gas": -594049,
+   "detail": [
+    {
+     "market": 15,
+     "outcome": "Yes",
+     "at": 1796847775,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1175000,
+     "net": 175000,
+     "won": true
+    },
+    {
+     "market": 14,
+     "outcome": "Yes",
+     "at": 1796844612,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1127826,
+     "net": 127826,
+     "won": false
+    },
+    {
+     "market": 13,
+     "outcome": "Yes",
+     "at": 1796844509,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1153125,
+     "net": 153125,
+     "won": true
+    },
+    {
+     "market": 5,
+     "outcome": "Yes",
+     "at": 1796837829,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": true
+    },
+    {
+     "market": 4,
+     "outcome": "Yes",
+     "at": 1796836940,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": true
+    },
+    {
+     "market": 3,
+     "outcome": "Yes",
+     "at": 1796836457,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1980000,
+     "net": 980000,
+     "won": true
+    },
+    {
+     "market": 2,
+     "outcome": "Yes",
+     "at": 1796836450,
+     "why": "favourite at 100%",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": true
+    }
+   ]
+  },
+  "coin": {
+   "bets": 7,
+   "won": 6,
+   "staked": 7000000,
+   "returned": 9905951,
+   "net": 2905951,
+   "gas": 3500000,
+   "net_after_gas": -594049,
+   "detail": [
+    {
+     "market": 15,
+     "outcome": "Yes",
+     "at": 1796847775,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1175000,
+     "net": 175000,
+     "won": true
+    },
+    {
+     "market": 14,
+     "outcome": "Yes",
+     "at": 1796844612,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1127826,
+     "net": 127826,
+     "won": false
+    },
+    {
+     "market": 13,
+     "outcome": "Yes",
+     "at": 1796844509,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1153125,
+     "net": 153125,
+     "won": true
+    },
+    {
+     "market": 5,
+     "outcome": "Yes",
+     "at": 1796837829,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": true
+    },
+    {
+     "market": 4,
+     "outcome": "Yes",
+     "at": 1796836940,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": true
+    },
+    {
+     "market": 3,
+     "outcome": "Yes",
+     "at": 1796836457,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1980000,
+     "net": 980000,
+     "won": true
+    },
+    {
+     "market": 2,
+     "outcome": "Yes",
+     "at": 1796836450,
+     "why": "control: Yes at the first priced snapshot",
+     "stake": 1000000,
+     "payout": 1490000,
+     "net": 490000,
+     "won": true
+    }
+   ]
+  }
+ }
+}
