@@ -86,7 +86,7 @@ Deeper notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Honest limits and at
 - gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3
 - Web app: https://daarrkkyy1261-svg.github.io/tankard/
 - Repo: https://github.com/daarrkkyy1261-svg/tankard
-- Demo video (v2, 100s): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.2-demo/tankard_demo_v2.mp4
+- Demo video (v3, 88s): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.3-demo/tankard_demo_v3.mp4
 - Demo video (v1 classic): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.1-demo/tankard_demo.mp4
 
 ## Staying up during judging
