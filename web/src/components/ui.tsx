@@ -56,12 +56,22 @@ export function Empty({ title, hint }: { title: string; hint?: string }) {
   )
 }
 
-export function ErrorBox({ message, retry }: { message: string; retry?: () => void }) {
+export function ErrorBox({ message, retry, realm }: { message: string; retry?: () => void; realm?: string }) {
   return (
     <div className="card p-8 text-center border-bad">
-      <div className="font-display text-xl">The tap ran dry</div>
-      <p className="text-mute text-sm mt-1">{message}</p>
-      {retry && <button className="btn btn-ghost mt-4" onClick={retry}>Try again</button>}
+      <div className="font-display text-xl">The chain did not answer</div>
+      <p className="text-mute text-sm mt-2 max-w-lg mx-auto">
+        {message.replace(/\.$/, '')}. Onyx-1 is load balanced and single nodes lag, so this is usually
+        a slow node rather than a dead realm. Retry in a moment.
+      </p>
+      <div className="flex items-center justify-center gap-3 mt-4">
+        {retry && <button className="btn btn-ghost" onClick={retry}>Try again</button>}
+        {realm && (
+          <a className="btn btn-ghost" href={`https://onyx.testnets.gno.land/r/${realm}`} target="_blank" rel="noreferrer">
+            Read the realm directly
+          </a>
+        )}
+      </div>
     </div>
   )
 }

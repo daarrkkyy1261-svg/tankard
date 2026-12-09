@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { fetchLeaders, gnot, shortAddr, type Profile } from '../lib/gno'
-import { Avatar, Empty, Skeleton } from './ui'
+import { Avatar, Empty, ErrorBox, Skeleton } from './ui'
 import { agentFor } from '../lib/agents'
 
 export default function Leaders() {
   const [p, setP] = useState<Profile[] | null>(null)
-  useEffect(() => { fetchLeaders(25).then(setP).catch(() => setP([])) }, [])
+  const [err, setErr] = useState('')
+  const load = () => fetchLeaders(25).then((x) => { setP(x); setErr('') }).catch((e) => { setP(null); setErr(String(e?.message ?? e)) })
+  useEffect(() => { load() }, [])
   return (
     <div className="pt-10">
       <h1 className="font-display text-4xl mb-1">Leaderboard</h1>
       <p className="text-mute mb-5">Ranked by net winnings across settled markets.</p>
-      {!p ? <Skeleton className="h-64" /> : p.length === 0 ? <Empty title="No forecasters yet" /> : (
+      {err ? <ErrorBox message={err} retry={load} realm="g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3" />
+        : !p ? <Skeleton className="h-64" /> : p.length === 0 ? <Empty title="No forecasters yet" /> : (
         <div className="card divide-y divide-edge">
           {p.map((x, i) => (
             <a key={x.address} href={`#/profile/${x.address}`} className="flex items-center gap-4 px-4 py-3 hover:bg-white/5">

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { fetchBoard, gnot, countdown, type Market } from '../lib/gno'
-import { Pill, Empty, Skeleton } from './ui'
+import { Pill, Empty, ErrorBox, Skeleton } from './ui'
 
 export default function Court({ addr: _a }: { addr: string | null }) {
   const [ms, setMs] = useState<Market[] | null>(null)
-  useEffect(() => { fetchBoard().then((b) => setMs(b.markets)).catch(() => setMs([])) }, [])
+  const [err, setErr] = useState('')
+  const load = () => fetchBoard().then((b) => { setMs(b.markets); setErr('') }).catch((e) => { setMs(null); setErr(String(e?.message ?? e)) })
+  useEffect(() => { load() }, [])
   const group = (ph: string[]) => (ms ?? []).filter((m) => ph.includes(m.phase))
   const Section = ({ title, hint, list }: { title: string; hint: string; list: Market[] }) => (
     <section className="mt-8">
@@ -20,6 +22,7 @@ export default function Court({ addr: _a }: { addr: string | null }) {
     <div className="pt-10">
       <h1 className="font-display text-4xl">The Tavern Court</h1>
       <p className="text-cream/70 max-w-2xl mt-2">Nobody trusts a single oracle. Anyone proposes a result with a bond, anyone can counter with double the bond, and after three claims the barkeep rules. If the court stays silent for 14 days everything is refunded. Honest solvers earn a quarter of the fee.</p>
+      {err ? <ErrorBox message={err} retry={load} realm="g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3" /> : null}
       {!ms ? <Skeleton className="h-40 mt-8" /> : (<>
         <Section title="Needs a proposal" hint="Betting closed. Be first, earn the solver cut." list={group(['awaiting'])} />
         <Section title="Challenge rounds" hint="Counter a claim with double the bond." list={group(['proposed', 'finalizable', 'disputed'])} />
