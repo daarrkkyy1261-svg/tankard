@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-09T22:57:47Z",
+  "chain": {
+    "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
+    "balance_ugnot": 36650000,
+    "expected_ugnot": 36650000,
+    "difference_ugnot": 0,
+    "treasury_ugnot": 76000,
+    "markets": 17,
+    "open_markets": 10,
+    "holders": 5,
+    "unclaimed_ugnot": 12880000,
+    "bonds_ugnot": 7000000
+  },
+  "tests": [
+    {
+      "suite": "realm3, the court",
+      "functions": 14
+    },
+    {
+      "suite": "realm2, the two-claim court",
+      "functions": 8
+    },
+    {
+      "suite": "pm, the parimutuel package",
+      "functions": 9
+    },
+    {
+      "suite": "the trading agent's decision layer",
+      "functions": 28
+    },
+    {
+      "suite": "the web helpers",
+      "functions": 8
+    }
+  ],
+  "fuzz_rounds": 60,
+  "e2e_checks": 30
+}
