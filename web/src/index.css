@@ -63,6 +63,11 @@ input, select, textarea {
   color: var(--color-cream); padding: 10px 12px; width: 100%; font: inherit;
 }
 input:focus, select:focus, textarea:focus { outline: 1px solid var(--color-deep); }
+/* Keyboard users get a visible ring on everything focusable. Mouse users do not. */
+:focus-visible { outline: 2px solid var(--color-glow); outline-offset: 2px; }
+.btn:focus-visible, .card-hover:focus-visible { outline-offset: 3px; }
+.skip-link { position: absolute; left: -9999px; top: 0; z-index: 60; }
+.skip-link:focus { left: 8px; top: 8px; padding: 8px 14px; background: var(--color-glow); color: var(--color-ink); border-radius: 8px; font-weight: 600; }
 label.field { display: block; font-size: 12px; color: var(--color-mute); margin-bottom: 4px; }
 
 .skeleton { background: linear-gradient(90deg, #241a10 25%, #2e2214 37%, #241a10 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; border-radius: 12px; }

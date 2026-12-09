@@ -16,9 +16,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 grid gap-2 max-w-sm">
+      <div className="fixed bottom-4 right-4 z-50 grid gap-2 max-w-sm" role="status" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={`toast card px-4 py-3 text-sm ${t.kind === 'err' ? 'border-bad text-[#f0b6a9]' : t.kind === 'ok' ? 'border-good' : ''}`}>
+          <div key={t.id} role={t.kind === 'err' ? 'alert' : undefined} className={`toast card px-4 py-3 text-sm ${t.kind === 'err' ? 'border-bad text-[#f0b6a9]' : t.kind === 'ok' ? 'border-good' : ''}`}>
             {t.text}
           </div>
         ))}
@@ -58,7 +58,7 @@ export function Empty({ title, hint }: { title: string; hint?: string }) {
 
 export function ErrorBox({ message, retry, realm }: { message: string; retry?: () => void; realm?: string }) {
   return (
-    <div className="card p-8 text-center border-bad">
+    <div className="card p-8 text-center border-bad" role="alert">
       <div className="font-display text-xl">The chain did not answer</div>
       <p className="text-mute text-sm mt-2 max-w-lg mx-auto">
         {message.replace(/\.$/, '')}. Onyx-1 is load balanced and single nodes lag, so this is usually
@@ -88,12 +88,12 @@ function series(h: Snap[], k: number) {
 
 /** Small area sparkline of the leading outcome's probability. */
 export function Spark({ history, outcome = 0, w = 120, h = 36 }: { history?: Snap[]; outcome?: number; w?: number; h?: number }) {
-  if (!history || history.length < 2) return <svg width={w} height={h} />
+  if (!history || history.length < 2) return <svg width={w} height={h} aria-hidden="true" />
   const ys = series(history, outcome)
   const pts = ys.map((y, i) => [(i / (ys.length - 1)) * w, h - 2 - (y / 100) * (h - 4)])
   const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`}>
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
       <path d={`${line} L${w} ${h} L0 ${h} Z`} fill="rgba(245,180,69,.12)" />
       <path d={line} fill="none" stroke="#f5b445" strokeWidth="1.8" strokeLinejoin="round" />
     </svg>
@@ -104,11 +104,16 @@ export function Spark({ history, outcome = 0, w = 120, h = 36 }: { history?: Sna
 export function OddsChart({ history, names }: { history?: Snap[]; names: string[] }) {
   const W = 640, H = 220, P = 28
   if (!history || history.length < 2) return <div className="text-mute text-sm py-10 text-center">The chart fills in as bets land.</div>
+  const last = history[history.length - 1]
+  const total = last.p.reduce((a, b) => a + b, 0)
+  const now = names.map((n, k) => `${n} ${total > 0 ? ((last.p[k] / total) * 100).toFixed(0) : Math.round(100 / names.length)}%`).join(', ')
+  const first = history[0]
+  const open = names.map((n, k) => `${n} ${first.p.reduce((a, b) => a + b, 0) > 0 ? ((first.p[k] / first.p.reduce((a, b) => a + b, 0)) * 100).toFixed(0) : 50}%`).join(', ')
   const x = (i: number) => P + (i / (history.length - 1)) * (W - P * 1.5)
   const y = (v: number) => H - P - (v / 100) * (H - P * 1.6)
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label={`Odds over time across ${history.length} snapshots. Opened at ${open}. Now ${now}.`}>
         {[0, 25, 50, 75, 100].map((g) => (
           <g key={g}>
             <line x1={P} x2={W - P / 2} y1={y(g)} y2={y(g)} stroke="#3a2c1a" strokeDasharray="3 5" />

@@ -1,3 +1,4 @@
+import { prefetchMarket } from '../lib/prefetch'
 import { useEffect, useMemo, useState } from 'react'
 import { fetchBoard, fetchActivity, gnot, countdown, ago, shortAddr, type Board as BoardT, type Market, type FeedEvent } from '../lib/gno'
 import { Pill, Spark, Skeleton, Empty, ErrorBox, Avatar, outcomeColor } from './ui'
@@ -5,7 +6,7 @@ import { Pill, Spark, Skeleton, Empty, ErrorBox, Avatar, outcomeColor } from './
 function Card({ m }: { m: Market }) {
   const lead = m.outcomes.reduce((b, o, i) => (o.probBps > m.outcomes[b].probBps ? i : b), 0)
   return (
-    <a href={`#/market/${m.id}`} className="card card-hover p-5 block">
+    <a href={`#/market/${m.id}`} className="card card-hover p-5 block" onMouseEnter={prefetchMarket} onFocus={prefetchMarket}>
       <div className="flex justify-between items-start gap-3 mb-3">
         <Pill phase={m.phase} />
         <span className="text-xs text-mute num">{m.phase === 'betting' ? `closes in ${countdown(m.closeTime)}` : m.category}</span>
@@ -94,7 +95,7 @@ export default function Board({ addr }: { addr: string | null }) {
               <h2 className="font-display text-2xl mt-10 mb-3">Settled</h2>
               <div className="grid gap-2">
                 {done.map((m) => (
-                  <a key={m.id} href={`#/market/${m.id}`} className="card card-hover px-4 py-3 flex items-center justify-between gap-3">
+                  <a key={m.id} href={`#/market/${m.id}`} className="card card-hover px-4 py-3 flex items-center justify-between gap-3" onMouseEnter={prefetchMarket} onFocus={prefetchMarket}>
                     <span className="font-display">{m.question}</span>
                     <span className="text-xs text-mute whitespace-nowrap">{m.phase === 'resolved' ? `won: ${m.outcomes[m.winningOutcome]?.name}` : 'void, refunded'} · {gnot(m.totalPool)}</span>
                   </a>
@@ -108,7 +109,7 @@ export default function Board({ addr }: { addr: string | null }) {
           <div className="card divide-y divide-edge">
             {feed.length === 0 && <p className="p-4 text-sm text-mute">Quiet for now.</p>}
             {feed.slice(0, 10).map((e, i) => (
-              <a key={i} href={`#/market/${e.market}`} className="flex gap-3 p-3 hover:bg-white/5">
+              <a key={i} href={`#/market/${e.market}`} className="flex gap-3 p-3 hover:bg-white/5" onMouseEnter={prefetchMarket} onFocus={prefetchMarket}>
                 <Avatar addr={e.who} size={24} />
                 <div className="text-xs min-w-0">
                   <div className="text-cream/90"><span className="text-glow">{shortAddr(e.who)}</span> {VERB[e.kind] ?? e.kind} <span className="text-mute truncate">#{e.market}</span></div>

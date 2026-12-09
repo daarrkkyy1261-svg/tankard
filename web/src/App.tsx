@@ -1,15 +1,28 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import Header from './components/Header'
 import Board from './components/Board'
-import MarketPage from './components/MarketPage'
-import Create from './components/Create'
-import Court from './components/Court'
-import Leaders from './components/Leaders'
-import ProfilePage from './components/ProfilePage'
-import HowItWorks from './components/HowItWorks'
-import { ToastProvider } from './components/ui'
+import { Skeleton, ToastProvider } from './components/ui'
 import { isMock } from './lib/mock'
 import { GNOWEB, REALM_PATH, initRealm } from './lib/gno'
+
+// The board is the landing page and ships in the main bundle. Every other
+// route loads on demand, so a first visit downloads what it renders.
+const MarketPage = lazy(() => import('./components/MarketPage'))
+const ProfilePage = lazy(() => import('./components/ProfilePage'))
+const Create = lazy(() => import('./components/Create'))
+const Court = lazy(() => import('./components/Court'))
+const Leaders = lazy(() => import('./components/Leaders'))
+const HowItWorks = lazy(() => import('./components/HowItWorks'))
+
+function RouteFallback() {
+  return (
+    <div className="grid gap-4 mt-10" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Loading this page</span>
+      <Skeleton className="h-12" />
+      <Skeleton className="h-64" />
+    </div>
+  )
+}
 
 function useHashRoute() {
   const [hash, setHash] = useState(window.location.hash)
@@ -42,9 +55,12 @@ export default function App() {
   return (
     <ToastProvider>
       <div className="px-4">
+        <a className="skip-link" href="#markets">Skip to markets</a>
         {isMock() && <div className="text-center text-xs bg-[#3a2c1a] text-glow py-1 -mx-4">Preview data for design review. Not live chain state.</div>}
         <Header addr={addr} onConnect={setAddr} hash={hash} />
-        <main className="max-w-5xl mx-auto pb-20 fade-in" key={hash}>{page}</main>
+        <main id="markets" className="max-w-5xl mx-auto pb-20 fade-in" key={hash}>
+          <Suspense fallback={<RouteFallback />}>{page}</Suspense>
+        </main>
         <footer className="max-w-5xl mx-auto text-mute text-xs pb-10 pt-6 border-t border-edge flex flex-wrap gap-x-6 gap-y-1 justify-between">
           <span>Tankard runs entirely in a Gno.land realm on the onyx-1 testnet. No backend, no custody.</span>
           <span className="flex gap-4">

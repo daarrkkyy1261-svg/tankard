@@ -80,7 +80,25 @@ export interface FeedEvent { t: number; kind: string; market: number; who: strin
 
 // ---------- reads ----------
 
-async function qeval(expr: string): Promise<string> {
+// Onyx-1 answers from whichever node the load balancer picks, and a node that
+// is a block behind returns an empty or stale reply. One retry turns most of
+// those into a normal page load instead of an error card.
+const TRANSIENT = /RPC error|Empty response|Cannot reach|NetworkError|Failed to fetch/
+
+async function qeval(expr: string, attempt = 0): Promise<string> {
+  try {
+    return await qevalOnce(expr)
+  } catch (e: any) {
+    const msg = String(e?.message ?? e)
+    if (attempt < 1 && TRANSIENT.test(msg)) {
+      await new Promise((r) => setTimeout(r, 220))
+      return qeval(expr, attempt + 1)
+    }
+    throw e
+  }
+}
+
+async function qevalOnce(expr: string): Promise<string> {
   const data = btoa(expr)
   const url = `${RPC}/abci_query?path=${encodeURIComponent('vm/qeval')}&data=${encodeURIComponent(data)}`
   let res: Response
@@ -141,27 +159,50 @@ const addrArg = (a?: string) => `address("${a ?? ''}")`
 
 export async function fetchBoard(): Promise<Board> {
   if (isMock()) { const b: any = await mockBoard(); b.markets = b.markets.map(norm); return b }
-  const b = JSON.parse(await qeval(`${REALM}.BoardJSON()`))
+  const b = JSON.parse(await read(`${REALM}.BoardJSON()`, 12_000))
   b.markets = (b.markets ?? []).map(norm)
   return b
 }
 export async function fetchMarket(mid: number, bettor?: string): Promise<Market> {
   if (isMock()) return norm(await mockMarket(mid) as any)
-  const m = JSON.parse(await qeval(`${REALM}.MarketJSON(${mid}, ${addrArg(bettor)})`))
+  const m = JSON.parse(await read(`${REALM}.MarketJSON(${mid}, ${addrArg(bettor)})`, 8_000))
   if (m.error) throw new Error(m.error)
   return norm(m)
 }
 export async function fetchProfile(addr: string): Promise<{ profile: Profile; marketIds: number[] }> {
   if (isMock()) return mockProfile(addr)
-  return JSON.parse(await qeval(`${REALM}.ProfileJSON(${addrArg(addr)})`))
+  return JSON.parse(await read(`${REALM}.ProfileJSON(${addrArg(addr)})`, 15_000))
 }
 export async function fetchLeaders(n = 20): Promise<Profile[]> {
   if (isMock()) return mockLeaders()
-  return JSON.parse(await qeval(`${REALM}.LeaderboardJSON(${n})`)).leaders ?? []
+  return JSON.parse(await read(`${REALM}.LeaderboardJSON(${n})`, 30_000)).leaders ?? []
 }
 export async function fetchActivity(): Promise<FeedEvent[]> {
   if (isMock()) return mockActivity()
-  return JSON.parse(await qeval(`${REALM}.ActivityJSON()`)).events ?? []
+  return JSON.parse(await read(`${REALM}.ActivityJSON()`, 20_000)).events ?? []
+}
+
+// Reads are cached for a few seconds, and identical reads in flight share one
+// request: the board polls, and a visitor who opens a market and comes back
+// should not pay for the same snapshot twice.
+const CACHE = new Map<string, { at: number; val: any }>()
+const INFLIGHT = new Map<string, Promise<any>>()
+
+/** Drop cached reads. Called after a transaction so the next load is fresh. */
+export function bustCache(prefix = '') {
+  for (const k of CACHE.keys()) if (k.startsWith(prefix)) CACHE.delete(k)
+}
+
+function read<T>(expr: string, ttlMs: number): Promise<T> {
+  const hit = CACHE.get(expr)
+  if (hit && Date.now() - hit.at < ttlMs) return Promise.resolve(hit.val as T)
+  const flight = INFLIGHT.get(expr)
+  if (flight) return flight as Promise<T>
+  const p = qeval(expr)
+    .then((raw) => { CACHE.set(expr, { at: Date.now(), val: raw }); return raw })
+    .finally(() => { INFLIGHT.delete(expr) })
+  INFLIGHT.set(expr, p)
+  return p as Promise<T>
 }
 
 // ---------- wallet ----------
@@ -232,6 +273,7 @@ export function buildCall(caller: string, func: string, args: string[], sendUgno
 
 async function call(caller: string, func: string, args: string[], sendUgnot = 0): Promise<any> {
   if (!window.adena) throw new Error('Adena wallet not found')
+  bustCache()
   const res = await window.adena.DoContract(buildCall(caller, func, args, sendUgnot))
   // Adena answers {code, status, message, data}; anything but code 0 is a
   // rejection or a failed transaction and must not look like success.

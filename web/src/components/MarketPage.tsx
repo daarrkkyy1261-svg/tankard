@@ -82,20 +82,22 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
     panel = (
       <>
         <h3 className="font-display text-xl mb-3">Place a bet</h3>
-        <div className="grid gap-2 mb-3">
+        <div className="grid gap-2 mb-3" role="radiogroup" aria-label="Which outcome are you backing?">
           {m.outcomes.map((x, i) => (
-            <button key={i} onClick={() => setOutcome(i)} className={`rounded-xl border px-3 py-2 text-left flex justify-between ${outcome === i ? 'border-glow bg-white/5' : 'border-edge'}`}>
-              <span><i className="inline-block w-2 h-2 rounded-full mr-2" style={{ background: outcomeColor(i) }} />{x.name}</span>
+            <button key={i} role="radio" aria-checked={outcome === i} onClick={() => setOutcome(i)}
+              className={`rounded-xl border px-3 py-2 text-left flex justify-between ${outcome === i ? 'border-glow bg-white/5' : 'border-edge'}`}>
+              <span><i className="inline-block w-2 h-2 rounded-full mr-2" aria-hidden="true" style={{ background: outcomeColor(i) }} />{x.name}</span>
               <span className="text-mute num">{(x.probBps / 100).toFixed(0)}% · {x.multiplier}</span>
             </button>
           ))}
         </div>
-        <label className="field">Stake (GNOT)</label>
-        <input type="number" min="0" step="0.1" value={amount} onChange={(e) => setAmount(e.target.value)} />
-        <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" onClick={() => setAmount(v)}>{v}</button>)}</div>
-        {preview > 0 && <p className="text-sm mt-3">Wins about <b className="text-glow num">{gnot(preview)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></p>}
-        <button className="btn btn-primary w-full mt-4" disabled={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : `Bet on ${o?.name}`}</button>
-        <p className="text-xs text-mute mt-3">Min stake {gnot(m.minBet)}. 2% fee on the losing side only.</p>
+        <label className="field" htmlFor="stake">Stake (GNOT)</label>
+        <input id="stake" type="number" inputMode="decimal" min="0" step="0.1" value={amount}
+          aria-describedby="stake-help" onChange={(e) => setAmount(e.target.value)} />
+        <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" aria-label={`Stake ${v} GNOT`} onClick={() => setAmount(v)}>{v}</button>)}</div>
+        <p className="text-sm mt-3 min-h-5" aria-live="polite">{preview > 0 && <>Wins about <b className="text-glow num">{gnot(preview)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></>}</p>
+        <button className="btn btn-primary w-full mt-2" disabled={busy} aria-busy={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : `Bet on ${o?.name}`}</button>
+        <p className="text-xs text-mute mt-3" id="stake-help">Min stake {gnot(m.minBet)}. 2% fee on the losing side only.</p>
       </>
     )
   } else if (m.phase === 'awaiting') {
@@ -104,12 +106,12 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
       <>
         <h3 className="font-display text-xl mb-1">Propose the result</h3>
         <p className="text-sm text-mute mb-3">Betting is closed. Post a bond and the winning outcome. If nobody disputes in {Math.round(m.challengeSecs / 60)} min you get the bond back plus a quarter of the fee.</p>
-        <label className="field">Winning outcome</label>
-        <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
-        <label className="field mt-3">Evidence (source or link)</label>
-        <textarea rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder={`Where does ${m.source || 'the source'} say so?`} />
-        <label className="field mt-3">Bond (GNOT, min {PROPOSE_BOND / 1e6})</label>
-        <input type="number" min="1" step="1" value={bond} onChange={(e) => setBond(e.target.value)} />
+        <label className="field" htmlFor="prop-outcome">Winning outcome</label>
+        <select id="prop-outcome" value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
+        <label className="field mt-3" htmlFor="prop-evidence">Evidence (source or link)</label>
+        <textarea id="prop-evidence" rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder={`Where does ${m.source || 'the source'} say so?`} />
+        <label className="field mt-3" htmlFor="prop-bond">Bond (GNOT, min {PROPOSE_BOND / 1e6})</label>
+        <input id="prop-bond" type="number" inputMode="decimal" min="1" step="1" value={bond} onChange={(e) => setBond(e.target.value)} />
         <button className="btn btn-primary w-full mt-4" disabled={busy} onClick={() => { if (needEvidence()) return; if (bondU < PROPOSE_BOND) return toast('err', 'Bond is at least 1 GNOT.'); act(() => propose(addr!, m.id, outcome, evidence.trim(), bondU), 'Result proposed. The challenge clock is running.') }}>Propose with bond</button>
         {nowS >= grace && <button className="btn btn-ghost w-full mt-3" disabled={busy} onClick={() => act(() => voidExpired(addr!, m.id), 'Market voided. Stakes are refundable.')}>Nobody settled: void and refund</button>}
         {nowS < grace && <p className="text-xs text-mute mt-3">If nobody proposes within 7 days of the close, the market voids and everyone is refunded.</p>}
@@ -123,10 +125,10 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         <h3 className="font-display text-xl mb-1">{round === 1 ? 'Challenge window' : `Round ${round} of ${m.maxClaims}`}</h3>
         <p className="text-sm mb-1">{round === 1 ? 'Proposed' : 'Latest claim'}: <b className="text-glow">{m.outcomes[last.outcome].name}</b> by {shortAddr(last.by)} <span className="text-mute">(bond {gnot(last.bond)})</span></p>
         <p className="text-xs text-mute mb-3">Closes in {countdown(last.endsAt)}. Counter with exactly {gnot(m.nextBond)} (double). If nobody counters, this claim stands and wins every losing bond.{round + 1 >= m.maxClaims ? ' This is the last round: after it the barkeep rules.' : ''}</p>
-        <label className="field">Your outcome</label>
-        <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => (i === last.outcome ? null : <option key={i} value={i}>{x.name}</option>))}</select>
-        <label className="field mt-3">Evidence</label>
-        <textarea rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Why is that claim wrong?" />
+        <label className="field" htmlFor="cnt-outcome">Your outcome</label>
+        <select id="cnt-outcome" value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => (i === last.outcome ? null : <option key={i} value={i}>{x.name}</option>))}</select>
+        <label className="field mt-3" htmlFor="cnt-evidence">Evidence</label>
+        <textarea id="cnt-evidence" rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Why is that claim wrong?" />
         <button className="btn btn-danger w-full mt-4" disabled={busy || outcome === last.outcome || addr === last.by} onClick={() => { if (needEvidence()) return; act(() => dispute(addr!, m.id, outcome, evidence.trim(), m.nextBond), 'Counter-claim filed. The window restarts.') }}>Counter with {gnot(m.nextBond)} bond</button>
         {addr === last.by && <p className="text-xs text-mute mt-2">You hold the latest claim. Someone else has to counter it.</p>}
       </>
@@ -148,9 +150,10 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         <p className="text-sm text-mute mb-3">{m.claims.length} claims are on the table: {m.claims.map((c) => `${m.outcomes[c.outcome].name} (${gnot(c.bond)})`).join(', ')}. The barkeep rules. Claims on the ruled outcome win the other bonds.</p>
         {isAdmin && (
           <>
-            <label className="field">Ruling</label>
-            <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
-            <textarea className="mt-2" rows={2} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Reasoning (stored on-chain)" />
+            <label className="field" htmlFor="rule-outcome">Ruling</label>
+            <select id="rule-outcome" value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
+            <label className="sr-only" htmlFor="rule-note">Reasoning</label>
+            <textarea id="rule-note" className="mt-2" rows={2} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Reasoning (stored on-chain)" />
             <div className="flex gap-2 mt-3">
               <button className="btn btn-primary flex-1" disabled={busy} onClick={() => { if (needEvidence()) return; act(() => rule(addr!, m.id, outcome, evidence.trim()), 'Ruling recorded.') }}>Rule</button>
               <button className="btn btn-ghost" disabled={busy} onClick={() => { if (needEvidence()) return; act(() => ruleVoid(addr!, m.id, evidence.trim()), 'Market voided, bonds returned.') }}>Void</button>
@@ -196,14 +199,14 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
             <div className="flex justify-between mb-2"><h2 className="font-display text-lg">Odds over time</h2><span className="text-xs text-mute num">{gnot(m.totalPool)} · {m.bettors} bettors</span></div>
             <OddsChart history={m.history} names={m.outcomes.map((x) => x.name)} />
           </div>
-          <div className="card p-5 grid gap-3">
+          <div className="card p-5 grid gap-3" aria-label="Current odds by outcome">
             {m.outcomes.map((x, i) => (
               <div key={i}>
                 <div className="flex justify-between items-baseline">
                   <span className="font-display text-lg"><i className="inline-block w-2.5 h-2.5 rounded-full mr-2" style={{ background: outcomeColor(i) }} />{x.name}{m.phase === 'resolved' && i === m.winningOutcome && <span className="text-good text-sm ml-2">winner</span>}</span>
                   <span className="num text-sm"><b>{(x.probBps / 100).toFixed(1)}%</b> <span className="text-mute">· {x.multiplier} · {gnot(x.pool)}{x.myStake ? ` · you ${gnot(x.myStake)}` : ''}</span></span>
                 </div>
-                <div className="bar-track h-2 mt-1"><div style={{ width: `${x.probBps / 100}%`, background: outcomeColor(i), height: '100%' }} /></div>
+                <div className="bar-track h-2 mt-1" role="img" aria-label={`${x.name} at ${(x.probBps / 100).toFixed(1)} percent`}><div style={{ width: `${x.probBps / 100}%`, background: outcomeColor(i), height: '100%' }} /></div>
               </div>
             ))}
           </div>
