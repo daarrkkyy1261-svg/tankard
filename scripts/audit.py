@@ -22,6 +22,9 @@ import json
 import os
 import subprocess
 import sys
+import time
+import urllib.request
+import base64
 from html.parser import HTMLParser
 
 SITE = "https://daarrkkyy1261-svg.github.io/tankard/"
@@ -116,6 +119,44 @@ def dom(route):
     }
 
 
+RPC = os.environ.get("TANKARD_RPC", "https://rpc.onyx.testnets.gno.land:443")
+PKG = "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
+
+
+def chain_reads(n=12):
+    """What one board read costs a visitor: latency and payload from the real node."""
+    body = json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "abci_query",
+        "params": {"path": "vm/qeval",
+                   "data": base64.b64encode(f"{PKG}.BoardJSON()".encode()).decode()},
+    }).encode()
+    times, sizes, failures = [], [], 0
+    for _ in range(n):
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(RPC, data=body, headers={"content-type": "application/json"})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                resp = json.load(r)
+            data = base64.b64decode(resp["result"]["response"]["ResponseBase"]["Data"])
+            times.append((time.time() - t0) * 1000)
+            sizes.append(len(data))
+        except Exception:
+            failures += 1
+        time.sleep(0.2)
+    if not times:
+        return {"error": "no successful reads", "failures": failures, "calls": n}
+    times.sort()
+    return {
+        "calls": n,
+        "failures": failures,
+        "p50_ms": round(times[len(times) // 2], 1),
+        "p95_ms": round(times[min(len(times) - 1, int(len(times) * 0.95))], 1),
+        "min_ms": round(times[0], 1),
+        "max_ms": round(times[-1], 1),
+        "payload_bytes": sizes[len(sizes) // 2],
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -123,13 +164,19 @@ def main():
     args = ap.parse_args()
     p = perf()
     routes = [] if args.no_dom else [dom(r) for _, r in ROUTES]
+    chain = chain_reads()
     if args.json:
-        print(json.dumps({"perf": p, "routes": routes}, indent=1))
+        print(json.dumps({"perf": p, "routes": routes, "chain": chain}, indent=1))
         return 0
     print("perf: first load %.1f kB gzip, whole bundle %.1f kB gzip"
           % (p["first_load_gzip"] / 1024, p["total_gzip"] / 1024))
     for c in p["chunks"][:6]:
         print("  %-30s %7.1f kB raw %6.1f kB gzip" % (c["file"], c["raw"] / 1024, c["gzip"] / 1024))
+    if chain.get("error"):
+        print("chain: %s (%d of %d calls failed)" % (chain["error"], chain["failures"], chain["calls"]))
+    else:
+        print("chain: one board read over %d calls: p50 %.0f ms, p95 %.0f ms, %d kB payload, %d failed"
+              % (chain["calls"], chain["p50_ms"], chain["p95_ms"], chain["payload_bytes"] / 1024, chain["failures"]))
     print("a11y: rendered DOM per route")
     bad = 0
     for r in routes:

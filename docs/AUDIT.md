@@ -65,3 +65,21 @@ Honest limit: automated checks catch structural failures, not confusing ones. A
 screen reader user would still find the settlement chain hard to follow on the
 market page, because it is a visual timeline; the same information is repeated as
 text in the "how this market settles" strip for that reason.
+
+## The chain read
+
+The app is only as fast as its slowest read, and every page starts with one
+`qeval` for the board. Measured on Dec 10, 2026 from a machine in Asia against
+the onyx-1 RPC, twelve calls, 200 ms apart:
+
+```
+chain: one board read over 12 calls: p50 360 ms, p95 568 ms, 15 kB payload, 0 failed
+```
+
+That is the whole round trip to a public testnet node, not the realm's own work:
+the same read inside the VM is microseconds. It is the number a visitor feels,
+and it is why the app shows a skeleton instead of a blank page and retries once
+when a lagging node answers empty.
+
+Run it yourself with `python3 scripts/audit.py --no-dom` (the DOM half needs
+Chrome, this half does not).
