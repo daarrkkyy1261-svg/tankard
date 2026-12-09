@@ -23,7 +23,10 @@ honestly outside our control.
 
 A transaction costs about 0.3 to 0.5 GNOT: the gas fee we set (`TANKARD_GAS_FEE`,
 300000 ugnot by default) plus storage. Market creation also locks a 1 GNOT
-creator bond, which comes back when the market settles or voids.
+creator bond. That bond comes back when the market settles for real, and when
+the court voids it; if nobody ever proposes a result and the market voids by
+expiry, the bond goes to the treasury instead, as a nudge to settle what you
+open.
 
 When a balance approaches its floor, `keeper.py` refuses to act and says why.
 Top up from another key we own rather than from a faucet:

@@ -85,7 +85,40 @@ python3 scripts/agent_bot.py propose --market 9 --outcome 0 --evidence "source c
 python3 scripts/agent_bot.py claim
 ```
 
-Two rules ship with it, both plainly demo rules rather than claims of edge:
+### How the agent decides
+
+The rules live in `scripts/agent_core.py` as pure functions, with 21 unit tests
+that need no network. A run reads every market, then walks this table:
+
+1. **claim** anything the key can already claim;
+2. **propose** a result for a closed market when the evidence file carries a
+   verdict and a source, if the bond fits the day's bond budget;
+3. **dispute** a standing claim that contradicts our verdict, when the doubling
+   bond fits the budget and the window is still open;
+4. **bet** where a belief beats the market's own price by at least 5 points;
+5. **skip** everything else, and write down why.
+
+Beliefs are files in `docs/agent-evidence/<market>.json`: a probability, the
+side it is about, a paragraph of reasoning, the sources, and optionally a
+resolution verdict. A belief with no source is rejected, so the agent cannot
+trade on vibes.
+
+Sizing is quarter Kelly on the market's own multiplier, then capped four ways:
+at most 10% of the trading balance on one bet, at most 20% of that market's
+pool, an absolute 2 GNOT ceiling, and never below a 1.5 GNOT reserve. A day's
+spending is capped too, and a run that would cross a limit refuses instead of
+sending a transaction that cannot pay.
+
+Every decision, taken or skipped, is appended to `docs/agent-log/decisions.jsonl`
+with the inputs, the size, the cost and the transaction hash.
+
+```
+python3 scripts/agent_bot.py run --dry-run       # the whole table, no transactions
+python3 scripts/agent_bot.py run                 # do it
+python3 scripts/agent_bot.py explain --market 11 # odds, belief, edge, sizing, sources
+```
+
+Two simpler rules also ship, plainly demo rules rather than claims of edge:
 
 - `fade`: when one side is priced at or above `--fade` bps (90% by default),
   bet the other side, capped by `--max-bet` and `--pool-pct`.

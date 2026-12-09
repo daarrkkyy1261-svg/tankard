@@ -101,9 +101,12 @@ The realm is the API. An agent reads with `vm/qeval` and writes with
 
 - `docs/agent-api.md` documents every view and every call, with the bonds.
 - `scripts/agent_bot.py` is a working agent: Python 3 and `gnokey` only, a
-  throwaway key in the local keybase, and two documented demo rules (fade the
-  crowd, or seed a market that has no bets yet). It has placed real bets on
-  onyx-1; `python3 scripts/agent_bot.py board` prints the board it sees.
+  throwaway key in the local keybase. It reads evidence files (a belief, a
+  rationale and sources per market), trades only where its belief beats the
+  market price, sizes with capped quarter Kelly, proposes results, disputes
+  claims it believes are wrong, claims what it is owed, and logs every decision
+  with its reasoning and transaction hash. `python3 scripts/agent_bot.py run
+  --dry-run` shows the whole decision table without touching the chain.
 - The app marks known agent addresses on the leaderboard from a list in this
   repo, not from on-chain state. The realm cannot tell a person from a program,
   and it does not try.

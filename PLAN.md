@@ -246,7 +246,7 @@ Two tracks. Track B exists because the user's last project died when its test mo
 - B5 [x] Runbook: docs/RUNBOOK.md with what runs, what to do when a balance is low, when a market needs a proposal, when a node lags, when the testnet resets, and the exact redeploy path.
 - B6 [ ] Graceful fallback in the app: when the realm read fails, show the reason, a retry button and the gnoweb link, never a blank board.
 - B7 [ ] Testnet reset drill: scripts/redeploy.sh reproduces the deployment (pm, realm, enable check, seed markets) in one command, tested on a throwaway realm path.
-- B8 [ ] Settlement liveness: document and test that a closed market nobody settles voids after seven days with every stake refundable, so no funds are ever stuck.
+- B8 [x] Settlement liveness: realm test `TestVoidExpiredNoProposal` covers it (refund to every bettor after seven days, creator bond forfeited to the treasury), and the runbook states both endings correctly.
 
 ### Track A: the bot, made excellent
 - A1 [x] Evidence files: one JSON per market with a probability estimate, the reasoning and the sources; the bot trades only where a belief exists.
