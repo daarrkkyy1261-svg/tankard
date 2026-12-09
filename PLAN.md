@@ -193,3 +193,10 @@ Plan v3 (realm3, package tankardv3, new path, needs organizer enable again, v2 s
 - [x] V3 admin cannot bet.
 - [x] V4 tests for each (escalation chain, cap, admin ban, payouts balance) + gnodev/onyx-1 run.
 - [x] V5 web: escalation UI (claim chain on the market page), docs, video re-cut, Q&A enable request (exact words go to parent first).
+
+## Hardening pass (Dec 10 12:40 AM IST)
+- [x] Secret audit of the repo and its full history: no mnemonics, private keys, tokens or .env files ever committed; key material moved outside the tree; `scripts/check-secrets.sh` added and passing.
+- [x] Payout invariant tests in `pm/invariant_test.gno`: 343 stake combinations x 3 winning outcomes, asserting payouts + fee never exceed the pot and that the winning side always gets its stake back.
+- [ ] Remaining technical hardening: fuzz the realm's claim accounting against the bank balance, and a gas-cost note for the README.
+- [ ] Appeal: a share card per market (OG tags with the question and odds) so links preview properly.
+- [ ] Demo: re-cut the video around the escalation once the parent supplies new voice clips.

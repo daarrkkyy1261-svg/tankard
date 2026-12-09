@@ -61,6 +61,12 @@ Deeper notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Honest limits and at
 - Demo video (v2, 100s): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.2-demo/tankard_demo_v2.mp4
 - Demo video (v1 classic): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.1-demo/tankard_demo.mp4
 
+## Security and keys
+
+No key material lives in this repository or its history: no mnemonics, no private keys, no tokens, no `.env` files. The scripts that talk to onyx-1 read a password from a file outside the tree, and the local `gnokey` keys sit in the user's home directory. `./scripts/check-secrets.sh` re-checks the working tree and every commit for secret-shaped content and exits non-zero if it finds any.
+
+The realm holds user funds, so the money paths are tested as invariants, not just happy paths: `pm/invariant_test.gno` walks a grid of stake combinations and every winning outcome and asserts that the payouts the realm promises plus the fee it keeps never exceed the pot, and that a winning stake always comes back whole.
+
 ## Running locally
 
 ```sh
