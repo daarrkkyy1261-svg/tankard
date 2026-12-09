@@ -216,9 +216,9 @@ Technical (40):
 - T4 [ ] Accessibility: focus rings, labelled bet form, keyboard-reachable claim and counter, contrast on the odds bars.
 - T5 [ ] Performance: split the bundle, prefetch the board, short read cache.
 Appeal (20):
-- A1 [ ] Real market content: take the two demo markets off the default board and seed the open markets so odds are not 0% everywhere.
-- A2 [ ] First-run onboarding for a visitor with no wallet: what this is, how odds work, and a three-step Adena setup (install, add onyx-1, faucet).
-- A3 [ ] Mobile: board cards, bet sheet and market page at 390px.
+- A1 [x] Real market content: take the two demo markets off the default board and seed the open markets so odds are not 0% everywhere.
+- A2 [x] First-run onboarding for a visitor with no wallet: what this is, how odds work, and a three-step Adena setup (install, add onyx-1, faucet).
+- A3 [x] Mobile: board cards, bet sheet and market page at 390px.
 Creativity (20):
 - C1 [ ] Make the court legible: a claim chain timeline with bonds and deadlines, and a "what happens next" line at every phase.
 Docs and demo (20):
@@ -251,7 +251,7 @@ Two tracks. Track B exists because the user's last project died when its test mo
 ### Track A: the bot, made excellent
 - A1 [x] Evidence files: one JSON per market with a probability estimate, the reasoning and the sources; the bot trades only where a belief exists.
 - A2 [x] Edge and sizing: bet only when belief minus implied probability clears a threshold; size with fractional Kelly, capped by bankroll share, pool share and a hard maximum.
-- A3 [~] Decisions: trade, skip, propose and dispute are implemented and unit tested. Live: the agent proposed a real result on market 14 (bond 1 GNOT, tx B8QL2g4jEBWhm+S9RAua8cLWM5PLzqK3Vsk74w6j+7Y=) and then correctly refused to dispute a 2 GNOT counter because the doubled bond would have been 4 GNOT against a 3 GNOT daily bond budget. Still to show: the agent actually disputing, which needs a first claim of 1 GNOT (market 13, next run). trade, skip (with a logged reason), propose when the evidence file carries a verdict and a source, dispute a proposal that contradicts the verdict when the bond fits the budget, claim everything claimable.
+- A3 [x] Decisions proven live end to end on market 13: a second key proposed the wrong outcome (1 GNOT), the agent disputed it with 2 GNOT (tx 4DRK/PumbdYu5RWfmS0ay+4k3fB16Q8S0KbCWH6Btu8=), a third key finalised after the window (tx ZLwVsFZxPYVIWxqg5eJi08JIt4hID75YOoaJca42PjU=), and the agent claimed 0.476 GNOT (tx qi/X5Z5XT/pTKBQUIZROLIHFo6dIRmjegz599clpaA8=). Earlier, on market 14, it proposed (bond 1 GNOT) and correctly refused a 4 GNOT counter-dispute because that would exceed the daily bond budget. trade, skip (with a logged reason), propose when the evidence file carries a verdict and a source, dispute a proposal that contradicts the verdict when the bond fits the budget, claim everything claimable.
 - A4 [ ] Risk limits: exposure per market, per day and in total; a bond budget; a kill switch file; refusal instead of a failed transaction.
 - A5 [x] Rationale log: JSONL with every decision, its inputs, the size and the transaction hash, committed as a sample under docs/agent-log/.
 - A6 [x] Tests: stdlib unittest for parsing, edge, sizing, caps, reserve guards and the decision table, wired into the repo's test script.
