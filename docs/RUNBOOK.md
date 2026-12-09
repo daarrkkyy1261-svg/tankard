@@ -71,6 +71,21 @@ then a fresh seed, then updating the two links in `docs/submission.md`.
 scheduled workflow ever gets disabled, that is GitHub pausing cron on inactive
 repos: any commit re-enables it.
 
+**Share previews go stale.** Every market has a share page at `/m/<id>/` with
+its own Open Graph card and image, so a pasted link previews the question and
+the odds. Those pages are static, which means they show the odds from the last
+time they were generated. Regenerate them before every deploy and after any
+market is created or settles:
+
+```sh
+python3 scripts/share-cards.py     # rewrites web/public/m/ and web/public/share/
+cd web && npm run build            # picks the fresh pages up into dist
+```
+
+`scripts/health.py` now fails if a market has no share page, or if the pages are
+more than three days old, so a stale preview shows up as a red check rather than
+as a wrong number in someone's timeline.
+
 ## Before judging (Dec 18)
 
 The court page is only as good as what is on the docket. Two or three days
@@ -85,6 +100,9 @@ mechanism live rather than described:
 3. After close, propose from one key and counter from another with double the
    bond. Leave one case in court for the barkeep to rule during judging.
 4. `python3 scripts/ops.py` to confirm the docket and the wallet floors.
+5. `python3 scripts/share-cards.py`, then rebuild and redeploy, so the newest
+   markets have live preview cards. Then `python3 scripts/health.py` and look for
+   every line green.
 
 Bonds come back when the case settles, so the cost is gas plus the creator bond
 while the market is open. Do not start this below the deployer floor.

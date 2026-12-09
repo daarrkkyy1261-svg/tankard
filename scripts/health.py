@@ -7,7 +7,8 @@ Checks the things a judge would hit, plus the things that quietly rot:
   2. the realm's own JSON view answers over RPC, and how long it took
   3. enough open markets, enough of them with money, and no close date inside
      the next few days (an empty board is the failure mode we care about)
-  4. the app on GitHub Pages and its share image return 200
+  4. the app on GitHub Pages and its share image return 200, and every market
+     has a share page newer than a few days (they preview odds, so they rot)
   5. our keys are above their reserve floors
 
 Exit code 0 means every check passed, 1 means something needs a human, 2 means
@@ -31,6 +32,7 @@ MIN_OPEN_WITH_MONEY = 5
 JUDGING_END = 1797897599  # 2026-12-21T23:59:59Z, the last day of judging
 MIN_OPEN_THROUGH_JUDGING = 5
 RESERVES = {"deployer": 12_000_000, "agentbot": 1_500_000}
+SHARE_PAGE_MAX_AGE_H = 72  # share pages preview odds, so they go stale fast
 
 
 def http(url, timeout=20):
@@ -103,6 +105,24 @@ def main():
     status, ctype, body, secs = http(SITE + "og.png")
     check("share image answers", status == 200 and ctype.startswith("image/"),
           "status %s, %s" % (status, ctype))
+
+    # Share pages are static, so they rot in a way a live app does not: a page
+    # generated before the last bets previews odds that are no longer true.
+    pages = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                         "web", "public", "m")
+    ids = set(str(m["id"]) for m in board.get("markets", []))
+    have = set(d for d in os.listdir(pages) if os.path.isdir(os.path.join(pages, d))) if os.path.isdir(pages) else set()
+    missing = sorted(ids - have, key=int)
+    check("a share page per market", not missing,
+          "all %d markets" % len(ids) if not missing else "missing %s (run scripts/share-cards.py)" % ", ".join(missing))
+    newest = 0
+    for d in have:
+        path = os.path.join(pages, d, "index.html")
+        if os.path.exists(path):
+            newest = max(newest, os.path.getmtime(path))
+    age_h = (time.time() - newest) / 3600 if newest else 9999
+    check("share pages are fresh", age_h <= SHARE_PAGE_MAX_AGE_H,
+          "%.1f hours old, limit %d (run scripts/share-cards.py)" % (age_h, SHARE_PAGE_MAX_AGE_H))
 
     for key, floor in RESERVES.items():
         try:

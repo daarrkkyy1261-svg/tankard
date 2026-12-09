@@ -11,6 +11,7 @@ writes two things into web/public:
 Run it before a deploy:  python3 scripts/share-cards.py
 It reads the board over RPC, so it needs the same access as the bot.
 """
+import html
 import os
 import sys
 import textwrap
@@ -99,10 +100,10 @@ def card(m):
 
 
 def page(m):
-    yes = m["outcomes"][0]
-    title = m["question"]
-    desc = "%s at %.0f%% on Tankard. %.3f GNOT in the pot, settled in public on Gno.land." % (
-        yes["name"], yes["probBps"] / 100.0, m["totalPool"] / 1e6)
+    lead = max(m["outcomes"], key=lambda o: o["probBps"])
+    title = html.escape(m["question"])
+    desc = html.escape("%s leads at %.0f%% on Tankard. %.3f GNOT in the pot, settled in public on Gno.land." % (
+        lead["name"], lead["probBps"] / 100.0, m["totalPool"] / 1e6))
     return """<!doctype html>
 <html lang="en">
 <head>
@@ -132,6 +133,28 @@ def page(m):
        title, desc, SITE, m["id"], SITE, m["id"], SITE, m["id"], SITE, m["id"], title)
 
 
+def index_page(markets):
+    rows = "\n".join(
+        '<li><a href="%d/" style="color:#f6b140">%s</a> <span style="color:#9a8a72">%s</span></li>'
+        % (m["id"], html.escape(m["question"]),
+           "closed" if not m.get("acceptingBets") else "%s leads at %.0f%%" % (
+               max(m["outcomes"], key=lambda o: o["probBps"])["name"],
+               max(o["probBps"] for o in m["outcomes"]) / 100.0))
+        for m in sorted(markets, key=lambda m: -m["id"]))
+    return """<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Markets | Tankard</title>
+<meta name="description" content="Every Tankard market, each with its own share page and preview card." />
+<meta http-equiv="refresh" content="0; url=%s/#/" />
+<link rel="canonical" href="%s/#/" /></head>
+<body style="background:#171008;color:#f0e4cd;font-family:system-ui,sans-serif;padding:40px">
+<h1 style="font-size:20px">Tankard markets</h1>
+<ul style="line-height:1.8">%s</ul>
+<p><a style="color:#f6b140" href="%s/#/">Open the app</a></p>
+</body></html>
+""" % (SITE, SITE, rows, SITE)
+
+
 def main():
     os.makedirs(os.path.join(PUBLIC, "share"), exist_ok=True)
     board = bot.board()
@@ -144,6 +167,8 @@ def main():
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(page(m))
         made += 1
+    with open(os.path.join(PUBLIC, "m", "index.html"), "w") as f:
+        f.write(index_page(board["markets"]))
     print("wrote %d cards and share pages for %d markets" % (made, board["count"]))
 
 
