@@ -25,14 +25,21 @@ function Case({ m }: { m: Market }) {
       {claims.length > 0 ? (
         <ol className="mt-3 grid gap-2">
           {claims.map((c, i) => {
-            const held = i === claims.length - 1 && !closed
+            const lastOne = i === claims.length - 1
+            const held = lastOne && !closed
+            // In court nobody can counter any more and there is no clock left:
+            // the claim is simply waiting on the ruling.
+            const status = m.phase === 'court' && lastOne ? 'waiting on the ruling'
+              : m.phase === 'finalizable' && lastOne ? 'nobody countered'
+                : held ? `holds it, ${countdown(c.endsAt)} left`
+                  : 'countered'
             return (
               <li key={i} className="flex flex-wrap items-baseline gap-x-2 text-sm">
                 <span className="text-mute text-xs w-20 shrink-0">{i === 0 ? 'Proposal' : `Counter ${i}`}</span>
                 <b className={held ? 'text-glow' : ''}>{m.outcomes[c.outcome].name}</b>
                 <a className="underline" href={`#/profile/${c.by}`}>{shortAddr(c.by)}</a>
                 <span className="text-mute num">{gnot(c.bond)}</span>
-                <span className="text-xs text-mute">{held && !closed ? `holds it, ${countdown(c.endsAt)} left` : 'countered'}</span>
+                <span className="text-xs text-mute">{status}</span>
               </li>
             )
           })}
