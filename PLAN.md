@@ -212,7 +212,7 @@ Repo stays public. No public posts from the user's accounts without exact words 
 Technical (40):
 - T1 [ ] Loading, empty and failure states on every route, with retry and an explicit "node lagging" message instead of a blank board. The onyx-1 RPC is load balanced and some nodes lag.
 - T2 [ ] Per-market share pages with real OG previews: one static HTML per market, prerendered at deploy.
-- T3 [ ] Agent surface: docs/agent-api.md documenting every realm call, scripts/agent_bot.py that trades and can propose a result against onyx-1 with a throwaway key, and an agent badge on the leaderboard from a checked-in registry.
+- T3 [~] Agent surface: docs/agent-api.md written, scripts/agent_bot.py reads the realm and has placed real bets on onyx-1 from throwaway key g1lyeudy523n74vslvd25qmsqca6t6v0csua622k (tx eRrnnKMrx24BBkU8EVjOA+TsZI5KCYMnfUO89rFGVBg= and later), agent badge live on the leaderboard. Still to do: a live Propose from the bot, and a pytest-style smoke test for the bot.
 - T4 [ ] Accessibility: focus rings, labelled bet form, keyboard-reachable claim and counter, contrast on the odds bars.
 - T5 [ ] Performance: split the bundle, prefetch the board, short read cache.
 Appeal (20):
