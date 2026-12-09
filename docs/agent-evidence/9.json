@@ -1,0 +1,12 @@
+{
+  "market": 9,
+  "question": "Will the onyx-1 testnet still be producing blocks on July 1, 2027?",
+  "outcome": 0,
+  "belief": 0.6,
+  "rationale": "onyx-1 replaced the earlier testnets and is the current long-lived one. Testnets that host a hackathon and a public faucet usually stay up well past the event, and this one has a stated policy of announcing resets in advance. Seven months is long enough for a reset, but not long enough that it is the likely outcome.",
+  "sources": [
+    "https://testnets.gno.land/",
+    "https://gno.land/blog"
+  ],
+  "updated": "2026-12-10T00:55:00Z"
+}

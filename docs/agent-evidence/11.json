@@ -1,0 +1,12 @@
+{
+  "market": 11,
+  "question": "Will the next Gno.land testnet release ship before July 1, 2027?",
+  "outcome": 0,
+  "belief": 0.8,
+  "rationale": "The project ships releases continuously and has shipped several in the last months of 2026. Seven months without a release would be a break from its own cadence, so the likely answer is yes.",
+  "sources": [
+    "https://github.com/gnolang/gno/releases",
+    "https://testnets.gno.land/"
+  ],
+  "updated": "2026-12-10T00:55:00Z"
+}

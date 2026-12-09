@@ -31,12 +31,21 @@ Environment
 
 import argparse
 import base64
+import datetime
 import json
 import os
 import subprocess
 import sys
 import time
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import agent_core as core
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+EVIDENCE_DIR = os.path.join(REPO, "docs", "agent-evidence")
+LOG_PATH = os.path.join(REPO, "docs", "agent-log", "decisions.jsonl")
+STOP_PATH = os.path.join(REPO, "docs", "agent-STOP")
 
 REALM = "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
 RPC = "https://rpc.onyx.testnets.gno.land:443"
@@ -127,6 +136,41 @@ def key_address(key):
     raise SystemExit("no local gnokey key named %r; create one with: gnokey add %s" % (key, key))
 
 
+def key_balance(addr):
+    out = subprocess.run(["gnokey", "query", "bank/balances/" + addr, "--remote", RPC],
+                         capture_output=True, text=True).stdout
+    for line in out.splitlines():
+        if "ugnot" in line:
+            return int(line.split('"')[1].replace("ugnot", ""))
+    raise SystemExit("could not read a balance for %s" % addr)
+
+
+def today():
+    return datetime.datetime.utcnow().strftime("%Y-%m-%d")
+
+
+def spent_today():
+    """Fees and stakes we have already spent today, from our own log."""
+    total = 0
+    if not os.path.exists(LOG_PATH):
+        return 0
+    with open(LOG_PATH) as f:
+        for line in f:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if row.get("ts", "").startswith(today()) and row.get("executed"):
+                total += row.get("cost", 0)
+    return total
+
+
+def log_decision(row):
+    os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
+    with open(LOG_PATH, "a") as f:
+        f.write(json.dumps(row, sort_keys=True) + "\n")
+
+
 def call(key, func, args, send_ugnot=0, gas_wanted=30_000_000, dry_run=False):
     pw_file = os.environ.get("TANKARD_PW_FILE", os.path.expanduser("~/.tankard_keybase_pw"))
     cmd = ["gnokey", "maketx", "call", "-insecure-password-stdin",
@@ -158,6 +202,88 @@ def call(key, func, args, send_ugnot=0, gas_wanted=30_000_000, dry_run=False):
 
 def fmt_gnot(ugnot):
     return "%.3f GNOT" % (ugnot / UGNOT)
+
+
+def cmd_run(args):
+    if os.path.exists(STOP_PATH):
+        print("kill switch present at %s, doing nothing" % STOP_PATH)
+        return
+    addr = key_address(args.key)
+    bankroll = key_balance(addr)
+    b = board()
+    markets = [market(m["id"], addr) for m in b["markets"]]
+    ev = core.load_evidence(EVIDENCE_DIR)
+    left = max(0, core.DAILY_CAP - spent_today())
+    decisions = core.decide(markets, ev, int(time.time()), bankroll, left, core.BOND_BUDGET)
+
+    print("%s holds %.3f GNOT, daily budget left %.3f GNOT, %d evidence files"
+          % (addr, bankroll / 1e6, left / 1e6, len([e for e in ev.values() if not e.get("error")])))
+    acts = 0
+    for d in decisions:
+        tag = d["kind"].upper()
+        line = "%-8s market %-3d %-9s %s" % (tag, d["market"], ("%.3f GNOT" % (d["amount"] / 1e6)) if d["amount"] else "", d["reason"])
+        if d["kind"] == "skip":
+            print(line)
+            continue
+        acts += 1
+        print(line)
+        if args.dry_run:
+            continue
+        out = ""
+        cost = d["amount"] + core.TX_COST
+        if d["kind"] == "bet":
+            out = call(args.key, "Bet", [d["market"], d["outcome"]], send_ugnot=d["amount"]) or ""
+        elif d["kind"] == "claim":
+            out = call(args.key, "Claim", [d["market"]]) or ""
+            cost = core.TX_COST
+        elif d["kind"] == "propose":
+            out = call(args.key, "Propose", [d["market"], d["outcome"], args.evidence_note],
+                       send_ugnot=d["amount"]) or ""
+        elif d["kind"] == "dispute":
+            out = call(args.key, "Dispute", [d["market"], d["outcome"], args.evidence_note],
+                       send_ugnot=d["amount"]) or ""
+        tx = ""
+        for l in out.splitlines():
+            if "TX HASH" in l:
+                tx = l.split("TX HASH:")[-1].strip()
+        log_decision({"ts": datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z",
+                      "key": args.key, "action": d["kind"], "market": d["market"],
+                      "outcome": d["outcome"], "amount": d["amount"], "cost": cost,
+                      "reason": d["reason"], "tx": tx, "executed": True})
+    if not args.dry_run:
+        print("\n%d action(s) executed, log at %s" % (acts, LOG_PATH))
+
+
+def cmd_explain(args):
+    addr = key_address(args.key)
+    m = market(args.market, addr)
+    if "error" in m:
+        raise SystemExit("no such market")
+    ev = core.load_evidence(EVIDENCE_DIR).get(args.market)
+    probs = core.implied_probs(m)
+    print("market %d: %s" % (m["id"], m["question"]))
+    print("phase %s, accepting bets %s, pool %.3f GNOT, closes %s"
+          % (m["phase"], m["acceptingBets"], m["totalPool"] / 1e6,
+             datetime.datetime.utcfromtimestamp(m["closeTime"]).strftime("%Y-%m-%d %H:%M UTC")))
+    for i, o in enumerate(m["outcomes"]):
+        print("  %-6s %6.2f%% implied, %s per GNOT, pool %.3f GNOT%s"
+              % (o["name"], probs[i] * 100, o["multiplier"], o["pool"] / 1e6,
+                 ", our stake %.3f" % (o["myStake"] / 1e6) if o.get("myStake") else ""))
+    if not ev:
+        print("\nno evidence file: the agent will skip this market")
+        return
+    if ev.get("error"):
+        print("\nevidence rejected: %s" % ev["error"])
+        return
+    e = core.edge(ev["belief"], probs[ev["outcome"]])
+    print("\nbelief %.2f on %s, implied %.2f, edge %+.2f" % (ev["belief"], m["outcomes"][ev["outcome"]]["name"], probs[ev["outcome"]], e))
+    stake, why = core.size_bet(ev["belief"], m, ev["outcome"], key_balance(addr))
+    print("sizing: %s%s" % (("%.3f GNOT, " % (stake / 1e6)) if stake else "", why))
+    print("rationale: %s" % ev["rationale"])
+    for src in ev["sources"]:
+        print("  source: %s" % src)
+    if ev.get("resolution"):
+        print("resolution verdict: %d (%s)" % (ev["resolution"]["verdict"], ev["resolution"].get("source", "")))
 
 
 def cmd_board(args):
@@ -287,6 +413,13 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     sub.add_parser("board").set_defaults(fn=cmd_board)
+    r = sub.add_parser("run")
+    r.add_argument("--evidence-note", default="checked the source listed in the market",
+                   help="note stored with a proposal or dispute")
+    r.set_defaults(fn=cmd_run)
+    x = sub.add_parser("explain")
+    x.add_argument("--market", type=int, required=True)
+    x.set_defaults(fn=cmd_explain)
 
     t = sub.add_parser("trade")
     t.add_argument("--rule", choices=["fade", "seed"], default="fade")

@@ -239,22 +239,22 @@ Two tracks. Track B exists because the user's last project died when its test mo
 - Liveness hole found: the newest market closes Dec 16 and the oldest open one closes today. By the judging window every market is closed, so the board would be empty exactly when it matters.
 
 ### Track B: durability (highest stakes, do first)
-- B1 [ ] Evergreen markets: open six long-dated markets that stay open through judging and into 2027, each seeded so it has real odds.
-- B2 [ ] Keeper: scripts/keeper.py keeps at least five open markets with liquidity, seeding empty ones within a fixed budget. Runs from the agent wakes and from a documented cron.
-- B3 [ ] Money guards: hard reserves (deployer never spends below 15 GNOT, bot never below 2 GNOT), a per-run and per-day spend cap, and a refusal path with a logged reason instead of a failed transaction.
-- B4 [ ] Health check: scripts/health.py verifies gnoweb renders the realm, BoardJSON answers, open markets exist with liquidity, balances sit above reserve, the Pages site and the share image return 200, and the RPC responds; JSON output plus a non-zero exit on trouble.
-- B5 [ ] Runbook: docs/RUNBOOK.md with what runs, what to do when a balance is low, when a market needs a proposal, when a node lags, when the testnet resets, and the exact redeploy path.
+- B1 [x] Evergreen markets: open six long-dated markets that stay open through judging and into 2027, each seeded so it has real odds.
+- B2 [x] Keeper: scripts/keeper.py keeps at least five open markets with liquidity, seeding empty ones within a fixed budget. Runs from the agent wakes and from a documented cron.
+- B3 [x] Money guards: hard reserves (deployer never spends below 15 GNOT, bot never below 2 GNOT), a per-run and per-day spend cap, and a refusal path with a logged reason instead of a failed transaction.
+- B4 [x] Health check: scripts/health.py verifies gnoweb renders the realm, BoardJSON answers, open markets exist with liquidity, balances sit above reserve, the Pages site and the share image return 200, and the RPC responds; JSON output plus a non-zero exit on trouble.
+- B5 [x] Runbook: docs/RUNBOOK.md with what runs, what to do when a balance is low, when a market needs a proposal, when a node lags, when the testnet resets, and the exact redeploy path.
 - B6 [ ] Graceful fallback in the app: when the realm read fails, show the reason, a retry button and the gnoweb link, never a blank board.
 - B7 [ ] Testnet reset drill: scripts/redeploy.sh reproduces the deployment (pm, realm, enable check, seed markets) in one command, tested on a throwaway realm path.
 - B8 [ ] Settlement liveness: document and test that a closed market nobody settles voids after seven days with every stake refundable, so no funds are ever stuck.
 
 ### Track A: the bot, made excellent
-- A1 [ ] Evidence files: one JSON per market with a probability estimate, the reasoning and the sources; the bot trades only where a belief exists.
-- A2 [ ] Edge and sizing: bet only when belief minus implied probability clears a threshold; size with fractional Kelly, capped by bankroll share, pool share and a hard maximum.
-- A3 [ ] Decisions: trade, skip (with a logged reason), propose when the evidence file carries a verdict and a source, dispute a proposal that contradicts the verdict when the bond fits the budget, claim everything claimable.
+- A1 [x] Evidence files: one JSON per market with a probability estimate, the reasoning and the sources; the bot trades only where a belief exists.
+- A2 [x] Edge and sizing: bet only when belief minus implied probability clears a threshold; size with fractional Kelly, capped by bankroll share, pool share and a hard maximum.
+- A3 [~] Decisions: trade, skip, propose and dispute are implemented in the decision table and unit tested; a live propose and a live dispute still need a market that closes during a run. trade, skip (with a logged reason), propose when the evidence file carries a verdict and a source, dispute a proposal that contradicts the verdict when the bond fits the budget, claim everything claimable.
 - A4 [ ] Risk limits: exposure per market, per day and in total; a bond budget; a kill switch file; refusal instead of a failed transaction.
-- A5 [ ] Rationale log: JSONL with every decision, its inputs, the size and the transaction hash, committed as a sample under docs/agent-log/.
-- A6 [ ] Tests: stdlib unittest for parsing, edge, sizing, caps, reserve guards and the decision table, wired into the repo's test script.
+- A5 [x] Rationale log: JSONL with every decision, its inputs, the size and the transaction hash, committed as a sample under docs/agent-log/.
+- A6 [x] Tests: stdlib unittest for parsing, edge, sizing, caps, reserve guards and the decision table, wired into the repo's test script.
 - A7 [ ] Operator surface: `status`, `explain <market>`, `--json`, `--once` for cron, and idempotency so a rerun never double-bets the same market.
 - A8 [ ] Docs: agent-api.md and README updated to match what the bot actually does.
 

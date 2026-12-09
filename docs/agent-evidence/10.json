@@ -1,0 +1,12 @@
+{
+  "market": 10,
+  "question": "Will more than 1,000 realms be live on Gno.land mainnet by July 1, 2027?",
+  "outcome": 1,
+  "belief": 0.8,
+  "rationale": "This needs mainnet first, and then a thousand live realms. The Gnome Tavern hackathon drew about a dozen entries, which is the best public signal for builder volume, so a four-figure realm count within months of a launch is unlikely.",
+  "sources": [
+    "https://dorahacks.io/hackathon/gnome-tavern",
+    "https://gno.land/"
+  ],
+  "updated": "2026-12-10T00:55:00Z"
+}

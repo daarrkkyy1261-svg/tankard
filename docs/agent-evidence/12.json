@@ -1,0 +1,12 @@
+{
+  "market": 12,
+  "question": "Will the Gnome Tavern hackathon winner have a live mainnet deployment by July 1, 2027?",
+  "outcome": 1,
+  "belief": 0.85,
+  "rationale": "A mainnet deployment requires mainnet to exist and the winner to redeploy there. Winners of ecosystem hackathons usually keep their testnet deployment and move on. Both conditions are unlikely together.",
+  "sources": [
+    "https://dorahacks.io/hackathon/gnome-tavern",
+    "https://gno.land/"
+  ],
+  "updated": "2026-12-10T00:55:00Z"
+}

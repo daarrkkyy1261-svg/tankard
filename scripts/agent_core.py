@@ -1,0 +1,203 @@
+"""agent_core.py - the decision layer of the Tankard agent, with no network in it.
+
+Everything here is a pure function over plain dicts, so the rules can be tested
+without a chain: how a belief becomes an edge, how an edge becomes a stake, and
+which action a market deserves.
+
+The agent's beliefs live in evidence files (docs/agent-evidence/<market>.json):
+
+    {
+      "market": 9,
+      "belief": 0.62,                     // probability the chosen outcome happens
+      "outcome": 0,                        // which outcome the belief is about
+      "rationale": "why, in one paragraph",
+      "sources": ["https://..."],
+      "updated": "2026-12-10T00:10:00Z",
+      "resolution": {"verdict": 0, "source": "https://...", "checked": "..."}
+    }
+
+A belief without a source is not evidence, so the loader rejects it.
+"""
+import glob
+import json
+import os
+
+# Risk limits. Every one of these is enforced before a transaction is built.
+MIN_EDGE = 0.05            # 5 points of probability over the market price
+KELLY_FRACTION = 0.25      # quarter Kelly, because our beliefs are rough
+MAX_BANKROLL_PCT = 10      # never more than 10% of the trading balance on one bet
+MAX_POOL_PCT = 20          # never own more than 20% of a market's pool
+MAX_BET = 2_000_000        # 2 GNOT absolute cap on a single bet
+TX_COST = 500_000          # what one transaction costs us in fee and storage
+RESERVE = 1_500_000        # the balance we never spend below
+DAILY_CAP = 5_000_000      # total spend per day, fees included
+BOND_BUDGET = 3_000_000    # what we will put behind proposals and disputes today
+
+
+def implied_probs(market):
+    """Parimutuel implied probabilities, from the realm's own basis points."""
+    total = sum(o.get("pool", 0) for o in market["outcomes"])
+    if total <= 0:
+        return [0.0 for _ in market["outcomes"]]
+    return [o.get("probBps", 0) / 10000.0 for o in market["outcomes"]]
+
+
+def edge(belief, implied):
+    return belief - implied
+
+
+def kelly_fraction(p, multiplier):
+    """Fraction of bankroll Kelly would stake. multiplier is payout per unit
+    staked on a win (the realm's multiplier string, parsed)."""
+    if multiplier is None:
+        return 0.0
+    b = float(multiplier) - 1.0
+    if b <= 0:
+        return 0.0
+    f = (p * (b + 1.0) - 1.0) / b
+    return max(0.0, min(1.0, f))
+
+
+def size_bet(belief, market, outcome, bankroll, limits=None):
+    """The stake in ugnot for one bet, or 0 if the limits say no."""
+    lim = dict(
+        min_edge=MIN_EDGE, kelly=KELLY_FRACTION, max_bankroll_pct=MAX_BANKROLL_PCT,
+        max_pool_pct=MAX_POOL_PCT, max_bet=MAX_BET, reserve=RESERVE, tx_cost=TX_COST,
+    )
+    lim.update(limits or {})
+    probs = implied_probs(market)
+    e = edge(belief, probs[outcome])
+    if e < lim["min_edge"]:
+        return 0, "edge %.3f is below the %.3f threshold" % (e, lim["min_edge"])
+    raw = market["outcomes"][outcome].get("multiplier")
+    try:
+        # the realm renders the payout as "x1.98"; "-" means the side is empty
+        mult = float(str(raw).lstrip("x"))
+    except (TypeError, ValueError):
+        return 0, "market has no usable multiplier"
+    f = kelly_fraction(belief, mult) * lim["kelly"]
+    if f <= 0:
+        return 0, "kelly says no at this price"
+    stake = int(bankroll * f)
+    stake = min(stake, int(bankroll * lim["max_bankroll_pct"] / 100))
+    pool = sum(o.get("pool", 0) for o in market["outcomes"])
+    if pool > 0:
+        stake = min(stake, int(pool * lim["max_pool_pct"] / 100))
+    stake = min(stake, lim["max_bet"])
+    spendable = bankroll - lim["reserve"] - lim["tx_cost"]
+    stake = min(stake, max(0, spendable))
+    if stake < market.get("minBet", 1000):
+        return 0, "sized stake %d is under the market minimum" % stake
+    return stake, "edge %.3f, kelly %.3f of bankroll, capped by limits" % (e, f)
+
+
+def load_evidence(directory):
+    """Every valid evidence file, keyed by market id. Invalid ones are kept
+    with an 'error' so the run can log why a belief was ignored."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(directory, "*.json"))):
+        name = os.path.basename(path)
+        try:
+            with open(path) as f:
+                ev = json.load(f)
+            mid = int(ev.get("market", name.replace(".json", "")))
+            problems = []
+            if not isinstance(ev.get("belief"), (int, float)) or not 0 < ev["belief"] < 1:
+                problems.append("belief must be between 0 and 1")
+            if not ev.get("sources"):
+                problems.append("no source")
+            if not ev.get("rationale"):
+                problems.append("no rationale")
+            if ev.get("resolution") and "verdict" not in ev["resolution"]:
+                problems.append("resolution needs a verdict")
+            if problems:
+                out[mid] = {"market": mid, "error": "; ".join(problems)}
+            else:
+                ev["market"] = mid
+                out[mid] = ev
+        except Exception as exc:  # a broken file must never stop a run
+            out[-1] = {"market": -1, "error": "could not read %s: %s" % (name, exc)}
+    return out
+
+
+def _bond_ok(amount, budget_left):
+    return amount + TX_COST <= budget_left
+
+
+def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None):
+    """The whole decision table. Returns a list of decisions, each with a
+    reason, whether it acts or skips."""
+    lim = dict(min_edge=MIN_EDGE, kelly=KELLY_FRACTION, max_bankroll_pct=MAX_BANKROLL_PCT,
+               max_pool_pct=MAX_POOL_PCT, max_bet=MAX_BET, reserve=RESERVE,
+               tx_cost=TX_COST, daily_cap=DAILY_CAP, bond_budget=BOND_BUDGET)
+    lim.update(limits or {})
+    decisions = []
+
+    def add(kind, market, reason, outcome=None, amount=0):
+        decisions.append({"kind": kind, "market": market["id"], "question": market["question"],
+                          "outcome": outcome, "amount": amount, "reason": reason})
+
+    for m in markets:
+        ev = evidence.get(m["id"])
+        if ev and ev.get("error"):
+            add("skip", m, "evidence rejected: " + ev["error"])
+            continue
+
+        # 1. money we can already take
+        claimable = m.get("claimable", 0)
+        if claimable and not m.get("claimed"):
+            add("claim", m, "claimable %d ugnot is sitting unclaimed" % claimable, amount=claimable)
+            continue
+
+        # 2. a result we can propose, with our bond behind it
+        if (not m["acceptingBets"] and m["phase"] == "betting" and ev and ev.get("resolution")):
+            bond = 1_000_000
+            if not _bond_ok(bond, bond_left):
+                add("skip", m, "wanted to propose but the bond budget is spent")
+                continue
+            add("propose", m, "closed and unsettled, evidence verdict %d from %s"
+                % (ev["resolution"]["verdict"], ev["resolution"].get("source", "unstated")),
+                outcome=ev["resolution"]["verdict"], amount=bond)
+            bond_left -= bond + TX_COST
+            continue
+
+        # 3. a claim we think is wrong
+        if m["phase"] == "claims" and m.get("claims") and ev and ev.get("resolution"):
+            last = m["claims"][-1]
+            if now >= last["endsAt"]:
+                add("skip", m, "challenge window closed %d seconds ago" % (now - last["endsAt"]))
+                continue
+            if last["outcome"] == ev["resolution"]["verdict"]:
+                add("skip", m, "the standing claim matches our verdict")
+                continue
+            need = m.get("nextBond", 2 * last["bond"])
+            if not _bond_ok(need, bond_left):
+                add("skip", m, "dispute would cost %d and the bond budget is %d" % (need, bond_left))
+                continue
+            add("dispute", m, "standing claim %d contradicts our verdict %d"
+                % (last["outcome"], ev["resolution"]["verdict"]),
+                outcome=ev["resolution"]["verdict"], amount=need)
+            bond_left -= need + TX_COST
+            continue
+
+        # 4. a trade where our belief beats the price
+        if m["acceptingBets"] and ev:
+            stake, why = size_bet(ev["belief"], m, ev["outcome"], bankroll, lim)
+            if stake and stake + lim["tx_cost"] <= daily_left:
+                add("bet", m, why, outcome=ev["outcome"], amount=stake)
+                bankroll -= stake + lim["tx_cost"]
+                daily_left -= stake + lim["tx_cost"]
+            elif stake:
+                add("skip", m, "wanted %d but the daily cap has %d left" % (stake, daily_left))
+            else:
+                add("skip", m, why)
+            continue
+
+        if m["acceptingBets"] and not ev:
+            add("skip", m, "open, but we have no evidence file for it")
+        elif not m["acceptingBets"]:
+            add("skip", m, "closed, nothing for us to do in phase %s" % m["phase"])
+        else:
+            add("skip", m, "no action")
+
+    return decisions

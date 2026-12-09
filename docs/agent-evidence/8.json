@@ -1,0 +1,13 @@
+{
+  "market": 8,
+  "question": "Will Gno.land mainnet be live before April 1, 2027?",
+  "outcome": 1,
+  "belief": 0.65,
+  "rationale": "Gno.land is still on the onyx testnet with no published mainnet date. Testnets of this shape have run for years before a launch, and nothing on the project's blog commits to a Q1 2027 date. The base rate for a chain with no announced date shipping inside four months is low.",
+  "sources": [
+    "https://gno.land/",
+    "https://testnets.gno.land/",
+    "https://github.com/gnolang/gno/releases"
+  ],
+  "updated": "2026-12-10T00:55:00Z"
+}
