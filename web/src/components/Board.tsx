@@ -44,8 +44,13 @@ export default function Board({ addr }: { addr: string | null }) {
   }
   useEffect(() => { load(); const t = setInterval(load, 15_000); return () => clearInterval(t) }, [])
 
-  const cats = useMemo(() => ['all', ...Array.from(new Set((board?.markets ?? []).map((m) => m.category)))], [board])
-  const shown = (board?.markets ?? []).filter((m) => (cat === 'all' || m.category === cat) && m.question.toLowerCase().includes(q.toLowerCase()))
+  const cats = useMemo(() => ['all', ...Array.from(new Set((board?.markets ?? []).map((m) => m.category)))].filter((c) => c !== 'demo'), [board])
+  // Practice markets exist so the agent and the court have something to chew on.
+  // They are real chain state, but they are not what a visitor came to see, so
+  // they stay behind their own tab instead of padding the board.
+  const inCat = (m: { category: string }) => (cat === 'all' ? m.category !== 'demo' : m.category === cat)
+  const shown = (board?.markets ?? []).filter((m) => inCat(m) && m.question.toLowerCase().includes(q.toLowerCase()))
+  const hidden = (board?.markets ?? []).filter((m) => m.category === 'demo').length
   const live = shown.filter((m) => m.phase !== 'resolved' && m.phase !== 'void')
   const done = shown.filter((m) => m.phase === 'resolved' || m.phase === 'void')
   const staked = (board?.markets ?? []).reduce((a, m) => a + m.totalPool, 0)
@@ -70,11 +75,16 @@ export default function Board({ addr }: { addr: string | null }) {
       <div className="grid lg:grid-cols-[1fr_280px] gap-6">
         <div>
           <div className="flex flex-wrap gap-2 items-center mb-4">
-            {cats.map((c) => (
+            {[...cats, 'demo'].map((c) => (
               <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1.5 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute hover:text-cream'}`}>{c}</button>
             ))}
             <input className="!w-full sm:!w-44 !py-1.5 !text-sm sm:ml-auto" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
+          {cat === 'all' && hidden > 0 && (
+            <p className="text-xs text-mute mb-3">
+              {hidden} practice market{hidden > 1 ? 's' : ''} hidden from the board. They are real chain state used to exercise the court and the agent, kept under the demo tab.
+            </p>
+          )}
           {err && <ErrorBox message={err} retry={load} />}
           {!board && !err && <div className="grid sm:grid-cols-2 gap-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-56" />)}</div>}
           {board && live.length === 0 && <Empty title="No live markets match" hint={addr ? 'Open one yourself.' : 'Connect a wallet and open the first.'} />}
