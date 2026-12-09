@@ -278,6 +278,8 @@ Fixed this pass:
 - T14 [x] Route code-splitting with hover prefetch, a read cache with in-flight dedupe and one retry on transient RPC errors, cache busting after every write.
 - T15 [x] Accessibility sweep: labelled radio group for bet outcomes, labels on every input, live regions for payout preview / toasts / errors, skip link, aria-pressed filters, chart aria-labels, screen-reader loading text.
 
+- T18 [x] Share links now really unfurl: every market has a static page at `/m/<id>/` with its own Open Graph card and a 1200x630 image, both generated from live chain state, plus `/m/` as an index. The pages had gone stale (they described odds from before the last bets), so `scripts/share-cards.py` now names the leading outcome, escapes the question, writes the index, and `scripts/health.py` fails if a market has no page or the pages are more than three days old. RUNBOOK says to regenerate before every deploy and in the pre-judging checklist.
+- T19 [x] Claimable winnings are now a notification rather than a banner you might scroll past: one shared read (`useClaimable`) feeds a header badge ("1.24 GNOT ready") for the connected wallet and the board banner, polled once a minute. Verified in a mock-mode screenshot with a connected address.
 - T17 [x] A visitor with no wallet now reads "betting needs a wallet, here is Adena, you can read every market without one" instead of hitting an error toast, and the payout preview rounds to 0.001 GNOT like every other amount.
 - T16 [x] A judging path inside the app: the "How it works" page now ends with a three-minute route through the court docket, the agent page and a settled market, plus links to the source, the 88-second demo and gnoweb. The footer carries the demo link. Verified at 1440px and 390px.
 
