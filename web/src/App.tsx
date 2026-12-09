@@ -32,7 +32,7 @@ export default function App() {
   const mkt = hash.match(/^#\/market\/(\d+)/)
   const prof = hash.match(/^#\/profile\/(g1[a-z0-9]+)/)
   if (mkt) page = <MarketPage id={Number(mkt[1])} addr={addr} />
-  else if (prof) page = <ProfilePage who={prof[1]} />
+  else if (prof) page = <ProfilePage who={prof[1]} addr={addr} />
   else if (hash.startsWith('#/create')) page = <Create addr={addr} />
   else if (hash.startsWith('#/court')) page = <Court addr={addr} />
   else if (hash.startsWith('#/leaders')) page = <Leaders />
