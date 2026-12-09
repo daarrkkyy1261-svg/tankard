@@ -62,15 +62,25 @@ house half of the fee plus rounding dust, a loser's claim is refused without
 moving a coin, and a second claim aborts instead of paying twice. The generator
 is seeded (20261218) so any failure replays exactly.
 
+Beyond unit tests, `scripts/e2e_local.py` runs the whole thing on a real chain:
+it boots a local Gno node with `gnodev`, signs real transactions with real keys,
+and walks a market from the creator bond through bets on both sides, a proposal,
+a counter-claim, finalize and claims. Every number is read back from the chain
+with an ABCI query, so it checks the money, not just the code path: the winner is
+paid more than their stake and less than the pot, the loser's claim is refused
+with no coins moved, a second claim aborts, and the treasury keeps a fee. About
+six minutes, five of which are the realm's real 300-second challenge window. See
+[docs/E2E.md](docs/E2E.md).
+
 ## Architecture
 
 ```
 gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (9 tests, one a 343-case grid)
-gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (13 tests)
+gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (14 tests)
 gno.land/r/.../tankardv2    the two-claim court, kept live as the previous version (8 tests)
 gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
 web/                        Vite + React + TypeScript app (Adena wallet), 4 vitest tests
-scripts/                    agent bot, keeper, health check, operator view, share cards, deploy
+scripts/                    agent bot, keeper, health check, operator view, share cards, deploy, local-chain e2e
 ```
 
 - **Realm API:** `CreateMarket`, `Bet`, `Propose`, `Dispute`, `Finalize`, `Rule`, `RuleVoid`, `VoidExpired`, `Claim`, `WithdrawTreasury`.

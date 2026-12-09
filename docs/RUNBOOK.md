@@ -107,6 +107,11 @@ mechanism live rather than described:
 Bonds come back when the case settles, so the cost is gas plus the creator bond
 while the market is open. Do not start this below the deployer floor.
 
+If you want to rehearse the whole lifecycle without touching testnet money or the
+deployer key, run `./scripts/e2e_local.py`: it boots a local node, signs real
+transactions, and walks two markets through bets, a proposal, a counter-claim,
+finalize and claims in about six minutes. Details in `docs/E2E.md`.
+
 ## Redeploy from scratch
 
 ```
