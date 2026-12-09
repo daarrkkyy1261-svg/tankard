@@ -13,6 +13,7 @@ const Create = lazy(() => import('./components/Create'))
 const Court = lazy(() => import('./components/Court'))
 const Leaders = lazy(() => import('./components/Leaders'))
 const HowItWorks = lazy(() => import('./components/HowItWorks'))
+const AgentPage = lazy(() => import('./components/AgentPage'))
 
 function RouteFallback() {
   return (
@@ -50,6 +51,7 @@ export default function App() {
   else if (hash.startsWith('#/court')) page = <Court addr={addr} />
   else if (hash.startsWith('#/leaders')) page = <Leaders />
   else if (hash.startsWith('#/how')) page = <HowItWorks />
+  else if (hash.startsWith('#/agent')) page = <AgentPage />
   else page = <Board addr={addr} />
 
   return (

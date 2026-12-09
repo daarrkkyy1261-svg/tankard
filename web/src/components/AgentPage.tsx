@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react'
+import { gnot, shortAddr } from '../lib/gno'
+import { ErrorBox, Skeleton } from './ui'
+
+type Row = {
+  market: number; question: string; phase: string; outcome: string; belief: number; implied: number
+  edge: number; would_bet: boolean; settled: boolean; correct: boolean | null
+  paper_gnot_per_gnot: number | null; rationale: string; sources: string[]
+}
+type Decision = { action: string; market: number; amount: number | null; reason: string; executed: boolean; ts: string; tx?: string }
+type Summary = {
+  generated_at: number; address: string; realm: string
+  strategy: { name: string; value: string; why: string }[]
+  actions: Record<string, number>
+  replay: Row[]
+  replay_summary: { markets: number; settled: number; correct: number; would_bet: number }
+  decisions: Decision[]
+}
+
+const pct = (x: number) => `${(x * 100).toFixed(0)}%`
+
+export default function AgentPage() {
+  const [d, setD] = useState<Summary | null>(null)
+  const [err, setErr] = useState('')
+  const load = () => {
+    setErr('')
+    fetch('agent/summary.json')
+      .then((r) => { if (!r.ok) throw new Error(`Could not load the agent data (${r.status}).`); return r.json() })
+      .then(setD)
+      .catch((e) => setErr(String(e?.message ?? e)))
+  }
+  useEffect(load, [])
+  if (err) return <div className="mt-10"><ErrorBox message={err} retry={load} /></div>
+  if (!d) return <div className="grid gap-4 mt-10"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
+
+  const s = d.replay_summary
+  return (
+    <div className="pt-10">
+      <h1 className="font-display text-4xl">The tavern agent</h1>
+      <p className="text-cream/70 max-w-2xl mt-2">
+        The realm cannot tell a person from a program, and it does not try: an agent uses the same
+        <code className="mx-1 text-cream/90">Bet</code>, <code className="mx-1 text-cream/90">Propose</code>,
+        <code className="mx-1 text-cream/90">Dispute</code> and <code className="mx-1 text-cream/90">Claim</code> calls
+        anyone else does. This one trades from <span className="num">{shortAddr(d.address)}</span>, writes down a belief
+        and sources before it acts, and logs every decision with its reason.
+      </p>
+
+      <h2 className="font-display text-2xl mt-8 mb-3">How it decides</h2>
+      <div className="grid sm:grid-cols-2 gap-3">
+        {d.strategy.map((x) => (
+          <div key={x.name} className="card p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-display text-lg">{x.name}</span>
+              <span className="text-glow text-sm num">{x.value}</span>
+            </div>
+            <p className="text-xs text-mute mt-1">{x.why}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 className="font-display text-2xl mt-8 mb-1">What it made of the markets</h2>
+      <p className="text-sm text-mute mb-3">
+        Each row is a market the agent wrote a belief about: its probability, the market price at the
+        last read, and the gap between them. {s.would_bet} of {s.markets} clear the 5 point edge rule.
+        {s.settled > 0 && ` Of the ${s.settled} that have settled, ${s.correct} went its way.`}
+      </p>
+      <div className="card overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-left text-xs text-mute border-b border-edge">
+              <th className="px-4 py-2 font-normal">Market</th>
+              <th className="px-3 py-2 font-normal">Its call</th>
+              <th className="px-3 py-2 font-normal text-right">Belief</th>
+              <th className="px-3 py-2 font-normal text-right">Price</th>
+              <th className="px-3 py-2 font-normal text-right">Edge</th>
+              <th className="px-3 py-2 font-normal">Rule</th>
+              <th className="px-3 py-2 font-normal text-right">Paper</th>
+            </tr>
+          </thead>
+          <tbody>
+            {d.replay.map((r) => (
+              <tr key={r.market} className="border-b border-edge/60 last:border-0">
+                <td className="px-4 py-2"><a className="hover:text-glow" href={`#/market/${r.market}`}>#{r.market} {r.question}</a></td>
+                <td className="px-3 py-2">{r.outcome}</td>
+                <td className="px-3 py-2 text-right num">{pct(r.belief)}</td>
+                <td className="px-3 py-2 text-right num text-mute">{pct(r.implied)}</td>
+                <td className={`px-3 py-2 text-right num ${r.edge >= 0.05 ? 'text-good' : 'text-mute'}`}>{r.edge > 0 ? '+' : ''}{pct(r.edge)}</td>
+                <td className="px-3 py-2 text-xs">{r.would_bet ? <span className="text-glow">bet</span> : <span className="text-mute">skip</span>}</td>
+                <td className="px-3 py-2 text-right num text-xs">
+                  {r.paper_gnot_per_gnot === null ? <span className="text-mute">open</span>
+                    : <span className={r.paper_gnot_per_gnot >= 0 ? 'text-good' : 'text-bad'}>
+                      {r.paper_gnot_per_gnot >= 0 ? '+' : ''}{r.paper_gnot_per_gnot.toFixed(2)} per GNOT
+                    </span>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-xs text-mute mt-2">
+        Paper means one GNOT staked at the market's final odds and settled against the result the barkeep
+        recorded. It is a replay of the rules against markets that have already settled, not a live
+        backtest: we do not keep a tick history, so it cannot say what the price was when the agent acted.
+      </p>
+
+      <h2 className="font-display text-2xl mt-8 mb-3">Its last decisions</h2>
+      <div className="card divide-y divide-edge">
+        {d.decisions.slice().reverse().map((x, i) => (
+          <div key={i} className="px-4 py-3 text-sm flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="text-xs text-mute num w-32 shrink-0">{new Date(x.ts).toLocaleString()}</span>
+            <span className="font-display">{x.action}</span>
+            <a href={`#/market/${x.market}`} className="text-mute hover:text-glow">#{x.market}</a>
+            {x.amount ? <span className="num text-glow">{gnot(x.amount)}</span> : null}
+            <span className={`text-xs ${x.executed ? 'text-good' : 'text-bad'}`}>{x.executed ? 'sent' : 'refused'}</span>
+            <span className="text-xs text-mute w-full sm:w-auto sm:flex-1">{x.reason}</span>
+          </div>
+        ))}
+      </div>
+      <p className="text-xs text-mute mt-2">
+        Generated {new Date(d.generated_at * 1000).toLocaleString()} by
+        <code className="mx-1">scripts/publish_agent.py</code> from the decision log in the repository.
+      </p>
+    </div>
+  )
+}

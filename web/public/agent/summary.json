@@ -1,0 +1,341 @@
+{
+ "generated_at": 1796850631,
+ "address": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k",
+ "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
+ "strategy": [
+  {
+   "name": "Minimum edge",
+   "value": "5 points over the market price",
+   "why": "No bet without a real disagreement with the price."
+  },
+  {
+   "name": "Sizing",
+   "value": "quarter Kelly",
+   "why": "Beliefs are rough estimates, so the bet is a quarter of what full Kelly would stake."
+  },
+  {
+   "name": "Per-bet caps",
+   "value": "10% of bankroll, 20% of the pool, 2.0 GNOT absolute",
+   "why": "Three caps, whichever binds first."
+  },
+  {
+   "name": "Reserve",
+   "value": "1.5 GNOT",
+   "why": "The agent never trades below this balance."
+  },
+  {
+   "name": "Daily cap",
+   "value": "5.0 GNOT including fees",
+   "why": "A bad day cannot become a bad week."
+  },
+  {
+   "name": "Bond budget",
+   "value": "3.0 GNOT",
+   "why": "Proposals and disputes share one budget; it refuses a bond that breaks it."
+  },
+  {
+   "name": "Transaction cost",
+   "value": "0.5 GNOT",
+   "why": "Counted against every candidate bet, so small edges are skipped."
+  }
+ ],
+ "actions": {
+  "bet": 9,
+  "propose": 1,
+  "dispute": 1,
+  "claim": 2
+ },
+ "replay": [
+  {
+   "market": 8,
+   "question": "Will Gno.land mainnet be live before April 1, 2027?",
+   "phase": "betting",
+   "outcome": "No",
+   "belief": 0.65,
+   "implied": 0.583,
+   "edge": 0.067,
+   "would_bet": true,
+   "settled": false,
+   "correct": null,
+   "paper_gnot_per_gnot": null,
+   "rationale": "Gno.land is still on the onyx testnet with no published mainnet date. Testnets of this shape have run for years before a launch, and nothing on the project's blog commits to a Q1 2027 date. The base rate for a chain with no announced date shipping inside four months is low.",
+   "sources": [
+    "https://gno.land/",
+    "https://testnets.gno.land/",
+    "https://github.com/gnolang/gno/releases"
+   ]
+  },
+  {
+   "market": 9,
+   "question": "Will the onyx-1 testnet still be producing blocks on July 1, 2027?",
+   "phase": "betting",
+   "outcome": "Yes",
+   "belief": 0.6,
+   "implied": 0.583,
+   "edge": 0.017,
+   "would_bet": false,
+   "settled": false,
+   "correct": null,
+   "paper_gnot_per_gnot": null,
+   "rationale": "onyx-1 replaced the earlier testnets and is the current long-lived one. Testnets that host a hackathon and a public faucet usually stay up well past the event, and this one has a stated policy of announcing resets in advance. Seven months is long enough for a reset, but not long enough that it is the likely outcome.",
+   "sources": [
+    "https://testnets.gno.land/",
+    "https://gno.land/blog"
+   ]
+  },
+  {
+   "market": 10,
+   "question": "Will more than 1,000 realms be live on Gno.land mainnet by July 1, 2027?",
+   "phase": "betting",
+   "outcome": "No",
+   "belief": 0.8,
+   "implied": 0.653,
+   "edge": 0.147,
+   "would_bet": true,
+   "settled": false,
+   "correct": null,
+   "paper_gnot_per_gnot": null,
+   "rationale": "This needs mainnet first, and then a thousand live realms. The Gnome Tavern hackathon drew about a dozen entries, which is the best public signal for builder volume, so a four-figure realm count within months of a launch is unlikely.",
+   "sources": [
+    "https://dorahacks.io/hackathon/gnome-tavern",
+    "https://gno.land/"
+   ]
+  },
+  {
+   "market": 11,
+   "question": "Will the next Gno.land testnet release ship before July 1, 2027?",
+   "phase": "betting",
+   "outcome": "Yes",
+   "belief": 0.8,
+   "implied": 0.653,
+   "edge": 0.147,
+   "would_bet": true,
+   "settled": false,
+   "correct": null,
+   "paper_gnot_per_gnot": null,
+   "rationale": "The project ships releases continuously and has shipped several in the last months of 2026. Seven months without a release would be a break from its own cadence, so the likely answer is yes.",
+   "sources": [
+    "https://github.com/gnolang/gno/releases",
+    "https://testnets.gno.land/"
+   ]
+  },
+  {
+   "market": 12,
+   "question": "Will the Gnome Tavern hackathon winner have a live mainnet deployment by July 1, 2027?",
+   "phase": "betting",
+   "outcome": "No",
+   "belief": 0.85,
+   "implied": 0.653,
+   "edge": 0.197,
+   "would_bet": true,
+   "settled": false,
+   "correct": null,
+   "paper_gnot_per_gnot": null,
+   "rationale": "A mainnet deployment requires mainnet to exist and the winner to redeploy there. Winners of ecosystem hackathons usually keep their testnet deployment and move on. Both conditions are unlikely together.",
+   "sources": [
+    "https://dorahacks.io/hackathon/gnome-tavern",
+    "https://gno.land/"
+   ]
+  },
+  {
+   "market": 13,
+   "question": "Will the Tankard agent settle this practice market before the tavern closes tonight?",
+   "phase": "resolved",
+   "outcome": "Yes",
+   "belief": 0.9,
+   "implied": 0.583,
+   "edge": 0.317,
+   "would_bet": true,
+   "settled": true,
+   "correct": true,
+   "paper_gnot_per_gnot": 0.7,
+   "rationale": "This market exists to exercise the agent's propose and dispute path. The question is whether the agent settles it tonight, and the agent is the one running this run, so yes is the intended and expected outcome. The belief is high because the actor is the oracle here.",
+   "sources": [
+    "https://daarrkkyy1261-svg.github.io/tankard/",
+    "docs/agent-api.md"
+   ]
+  },
+  {
+   "market": 14,
+   "question": "Did the Tankard agent place a real bet before this market closed?",
+   "phase": "resolved",
+   "outcome": "Yes",
+   "belief": 0.95,
+   "implied": 0.5,
+   "edge": 0.45,
+   "would_bet": true,
+   "settled": true,
+   "correct": false,
+   "paper_gnot_per_gnot": -1.0,
+   "rationale": "The agent placed two bets on this market minutes before it closed, and the transactions are on chain. Yes is the answer the chain itself records.",
+   "sources": [
+    "https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
+    "docs/agent-log/decisions.jsonl"
+   ]
+  }
+ ],
+ "replay_summary": {
+  "markets": 7,
+  "settled": 2,
+  "correct": 1,
+  "would_bet": 6
+ },
+ "decisions": [
+  {
+   "action": "bet",
+   "amount": 40000,
+   "cost": 540000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 12,
+   "outcome": 1,
+   "reason": "edge 0.350, kelly 0.174 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:26:04Z",
+   "tx": "zzk2Uj3ozbnbf6PsZ6AWRbcjXrnrSOGtk15EXbYJ6Bg="
+  },
+  {
+   "action": "bet",
+   "amount": 40000,
+   "cost": 540000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 11,
+   "outcome": 0,
+   "reason": "edge 0.300, kelly 0.149 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:26:08Z",
+   "tx": "paufKvC995/Q6UjM5dZ8owL2GkUNsE9wF+l9eac3MFM="
+  },
+  {
+   "action": "bet",
+   "amount": 40000,
+   "cost": 540000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 10,
+   "outcome": 1,
+   "reason": "edge 0.300, kelly 0.149 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:26:11Z",
+   "tx": "8DkFJOqyM9+HsZB3+DQ9t8g48Yxi6BanE85t2ACSejU="
+  },
+  {
+   "action": "bet",
+   "amount": 40000,
+   "cost": 540000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 9,
+   "outcome": 0,
+   "reason": "edge 0.100, kelly 0.048 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:26:14Z",
+   "tx": "AbMkvY3BmwdwsdvuZjcL8YxkFWmskDSFiwzN3VbUKs8="
+  },
+  {
+   "action": "bet",
+   "amount": 40000,
+   "cost": 540000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 8,
+   "outcome": 1,
+   "reason": "edge 0.150, kelly 0.073 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:26:18Z",
+   "tx": "DLmYnE+q3WoaAoecY/2fX2GQMf9AliRO5eUYMCPKbxo="
+  },
+  {
+   "action": "propose",
+   "amount": 1000000,
+   "cost": 1500000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 14,
+   "outcome": 0,
+   "reason": "closed and unsettled, evidence verdict 0 from the two Bet transactions from g1lyeudy523n74vslvd25qmsqca6t6v0csua622k",
+   "ts": "2026-12-09T19:33:39Z",
+   "tx": "B8QL2g4jEBWhm+S9RAua8cLWM5PLzqK3Vsk74w6j+7Y="
+  },
+  {
+   "action": "bet",
+   "amount": 80000,
+   "cost": 580000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 13,
+   "outcome": 0,
+   "reason": "edge 0.400, kelly 0.199 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:33:42Z",
+   "tx": "YjVfKLGY+WyTDxfawH0lPpfq5gditQbNENwOZuG8YZU="
+  },
+  {
+   "action": "bet",
+   "amount": 48000,
+   "cost": 548000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 12,
+   "outcome": 1,
+   "reason": "edge 0.267, kelly 0.159 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:33:46Z",
+   "tx": "WjGqqBw5YkQ5pF4RIwPaEgj6se9e3SGCVGOUWA3e5bY="
+  },
+  {
+   "action": "bet",
+   "amount": 48000,
+   "cost": 548000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 11,
+   "outcome": 0,
+   "reason": "edge 0.217, kelly 0.129 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:33:49Z",
+   "tx": "FgA4NcO4ahKBOfofU55w2J/todzJJj4v77LWg80i7vo="
+  },
+  {
+   "action": "bet",
+   "amount": 48000,
+   "cost": 548000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 10,
+   "outcome": 1,
+   "reason": "edge 0.217, kelly 0.129 of bankroll, capped by limits",
+   "ts": "2026-12-09T19:33:52Z",
+   "tx": "I3vgibC9buYN9j7aV7N0rB9kBd3jhSkTdOV5fMzZq00="
+  },
+  {
+   "action": "dispute",
+   "amount": 2000000,
+   "cost": 2500000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 13,
+   "outcome": 0,
+   "reason": "standing claim 1 contradicts our verdict 0",
+   "ts": "2026-12-09T20:08:40Z",
+   "tx": "4DRK/PumbdYu5RWfmS0ay+4k3fB16Q8S0KbCWH6Btu8="
+  },
+  {
+   "action": "claim",
+   "amount": 297000,
+   "cost": 500000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 14,
+   "outcome": null,
+   "reason": "claimable 297000 ugnot is sitting unclaimed",
+   "ts": "2026-12-09T20:12:12Z",
+   "tx": "za5vP4eVnZRBI3nmNCKIzkb0lQ9Spc5KuBZclnz3wpI="
+  },
+  {
+   "action": "claim",
+   "amount": 476000,
+   "cost": 500000,
+   "executed": true,
+   "key": "agentbot",
+   "market": 13,
+   "outcome": null,
+   "reason": "claimable 476000 ugnot is sitting unclaimed",
+   "ts": "2026-12-09T20:18:57Z",
+   "tx": "qi/X5Z5XT/pTKBQUIZROLIHFo6dIRmjegz599clpaA8="
+  }
+ ]
+}

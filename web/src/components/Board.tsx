@@ -2,6 +2,20 @@ import { prefetchMarket } from '../lib/prefetch'
 import { useEffect, useMemo, useState } from 'react'
 import { fetchBoard, fetchActivity, gnot, countdown, ago, shortAddr, type Board as BoardT, type Market, type FeedEvent } from '../lib/gno'
 import { Pill, Spark, Skeleton, Empty, ErrorBox, Avatar, outcomeColor } from './ui'
+import ClaimNotice from './ClaimNotice'
+
+/** What a market past betting is doing, in one line, instead of a stale odds figure. */
+function caseLine(m: Market): string {
+  const bonds = m.claims.reduce((a, c) => a + c.bond, 0)
+  switch (m.phase) {
+    case 'awaiting': return 'Betting closed, waiting for a result'
+    case 'proposed': return `A result is proposed, ${gnot(bonds)} bonded`
+    case 'disputed': return `Claim on the table, ${gnot(bonds)} in bonds`
+    case 'finalizable': return `Ready to finalize, ${gnot(bonds)} bonded`
+    case 'court': return `In court, ${gnot(bonds)} in bonds`
+    default: return `${m.outcomes[m.winningOutcome]?.name ?? 'settled'} won`
+  }
+}
 
 function Card({ m }: { m: Market }) {
   const lead = m.outcomes.reduce((b, o, i) => (o.probBps > m.outcomes[b].probBps ? i : b), 0)
@@ -12,19 +26,25 @@ function Card({ m }: { m: Market }) {
         <span className="text-xs text-mute num">{m.phase === 'betting' ? `closes in ${countdown(m.closeTime)}` : m.category}</span>
       </div>
       <h3 className="font-display text-xl leading-snug mb-4 min-h-[3.2rem]">{m.question}</h3>
-      <div className="flex items-end justify-between gap-4">
-        <div>
-          <div className="text-xs text-mute">{m.outcomes[lead].name} leads</div>
-          <div className="font-display text-3xl num" style={{ color: outcomeColor(lead) }}>{(m.outcomes[lead].probBps / 100).toFixed(0)}%</div>
-        </div>
-        <Spark history={m.history ?? undefined} outcome={lead} />
-      </div>
-      <div className="bar-track h-1.5 mt-4 flex">
-        {m.outcomes.map((o, i) => <div key={i} style={{ width: `${o.probBps / 100}%`, background: outcomeColor(i) }} />)}
-      </div>
+      {m.phase === 'betting' ? (
+        <>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <div className="text-xs text-mute">{m.outcomes[lead].name} leads</div>
+              <div className="font-display text-3xl num" style={{ color: outcomeColor(lead) }}>{(m.outcomes[lead].probBps / 100).toFixed(0)}%</div>
+            </div>
+            <Spark history={m.history ?? undefined} outcome={lead} />
+          </div>
+          <div className="bar-track h-1.5 mt-4 flex">
+            {m.outcomes.map((o, i) => <div key={i} style={{ width: `${o.probBps / 100}%`, background: outcomeColor(i) }} />)}
+          </div>
+        </>
+      ) : (
+        <div className="rounded-lg border border-edge px-3 py-2 text-sm text-cream/85">{caseLine(m)}</div>
+      )}
       <div className="flex justify-between mt-3 text-xs text-mute num">
         <span>{gnot(m.totalPool)} in the pot</span>
-        <span>{m.bettors} at the bar</span>
+        <span>{m.bettors} {m.bettors === 1 ? 'bettor' : 'bettors'}</span>
       </div>
     </a>
   )
@@ -72,6 +92,8 @@ export default function Board({ addr }: { addr: string | null }) {
           ))}
         </div>
       </section>
+
+      <ClaimNotice addr={addr} />
 
       <div className="grid lg:grid-cols-[1fr_280px] gap-6">
         <div>
