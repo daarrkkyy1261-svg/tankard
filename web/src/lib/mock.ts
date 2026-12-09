@@ -46,7 +46,7 @@ const markets: Market[] = [
     proposal: { by: B, outcome: 1, at: now() - 7200, endsAt: now() - 3600, bond: 1_000_000, note: 'No announcement by Dec 31.' },
     dispute: { by: C, outcome: 0, at: now() - 5400, bond: 1_000_000, note: 'Launch announced Dec 12 on the official blog.', ruling: '' },
   }),
-  mk(1, 'Will the demo sunrise be before 6:40?', 'demo', 'resolved', [4_000_000, 1_500_000], ['Yes', 'No'], { resolutionNote: 'Sunrise 6:34 per timeanddate.com.', winningOutcome: 0 }),
+  mk(1, 'Will the demo sunrise be before 6:40?', 'demo', 'resolved', [4_000_000, 1_500_000], ['Yes', 'No'], { resolutionNote: 'Sunrise 6:34 per timeanddate.com.', winningOutcome: 0, claimable: 1_240_000, claimed: false }),
 ]
 
 export const mockBoard = async (): Promise<Board> => ({ markets, count: markets.length, treasury: 120000, bettors: 23, creatorBond: 1_000_000, proposeBond: 1_000_000, admin: A })

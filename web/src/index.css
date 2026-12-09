@@ -54,6 +54,7 @@ body {
 .pill-court { color: #e07a62; border-color: rgba(193,83,63,.5); }
 .pill-resolved { color: #9cc4f0; border-color: rgba(156,196,240,.35); }
 .pill-void { color: var(--color-mute); }
+.claim-badge { color: var(--color-good); border: 1px solid rgba(127,176,105,.45); border-radius: 999px; padding: 1px 7px; font-size: 10px; font-weight: 600; white-space: nowrap; }
 
 .bar-track { background: #120b05; border-radius: 9999px; overflow: hidden; }
 .bar-fill { background: linear-gradient(90deg, var(--color-deep), var(--color-glow)); height: 100%; transition: width .4s ease; }

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { fetchBoard, fetchActivity, gnot, countdown, ago, shortAddr, type Board as BoardT, type Market, type FeedEvent } from '../lib/gno'
 import { Pill, Spark, Skeleton, Empty, ErrorBox, Avatar, outcomeColor } from './ui'
 import ClaimNotice from './ClaimNotice'
+import type { Claimable } from '../lib/claimable'
 
 /** What a market past betting is doing, in one line, instead of a stale odds figure. */
 function caseLine(m: Market): string {
@@ -52,7 +53,7 @@ function Card({ m }: { m: Market }) {
 
 const VERB: Record<string, string> = { bet: 'backed', created: 'opened', proposed: 'proposed', disputed: 'disputed with', resolved: 'settled on', void: 'voided', claim: 'claimed' }
 
-export default function Board({ addr }: { addr: string | null }) {
+export default function Board({ addr, claim }: { addr: string | null; claim: Claimable | null }) {
   const [board, setBoard] = useState<BoardT | null>(null)
   const [feed, setFeed] = useState<FeedEvent[]>([])
   const [err, setErr] = useState('')
@@ -93,7 +94,7 @@ export default function Board({ addr }: { addr: string | null }) {
         </div>
       </section>
 
-      <ClaimNotice addr={addr} />
+      <ClaimNotice addr={addr} sum={claim} />
 
       <div className="grid lg:grid-cols-[1fr_280px] gap-6">
         <div>

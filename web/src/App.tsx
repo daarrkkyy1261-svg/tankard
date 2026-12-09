@@ -4,6 +4,7 @@ import Board from './components/Board'
 import { Skeleton, ToastProvider } from './components/ui'
 import { isMock } from './lib/mock'
 import { GNOWEB, REALM_PATH, initRealm } from './lib/gno'
+import { useClaimable } from './lib/claimable'
 
 // The board is the landing page and ships in the main bundle. Every other
 // route loads on demand, so a first visit downloads what it renders.
@@ -37,8 +38,11 @@ function useHashRoute() {
 
 export default function App() {
   const hash = useHashRoute()
-  const [addr, setAddr] = useState<string | null>(null)
+  // ?mock=1&addr=g1... previews the connected state for design review.
+  const [addr, setAddr] = useState<string | null>(
+    isMock() ? new URLSearchParams(window.location.search).get('addr') : null)
   const [ready, setReady] = useState(false)
+  const claim = useClaimable(addr)
   useEffect(() => { initRealm().finally(() => setReady(true)) }, [])
 
   if (!ready) return <div className="min-h-screen grid place-items-center text-mute">Pouring the first pint...</div>
@@ -52,14 +56,14 @@ export default function App() {
   else if (hash.startsWith('#/leaders')) page = <Leaders />
   else if (hash.startsWith('#/how')) page = <HowItWorks />
   else if (hash.startsWith('#/agent')) page = <AgentPage />
-  else page = <Board addr={addr} />
+  else page = <Board addr={addr} claim={claim} />
 
   return (
     <ToastProvider>
       <div className="px-4">
         <a className="skip-link" href="#markets">Skip to markets</a>
         {isMock() && <div className="text-center text-xs bg-[#3a2c1a] text-glow py-1 -mx-4">Preview data for design review. Not live chain state.</div>}
-        <Header addr={addr} onConnect={setAddr} hash={hash} />
+        <Header addr={addr} onConnect={setAddr} hash={hash} claimable={claim?.total ?? 0} />
         <main id="markets" className="max-w-5xl mx-auto pb-20 fade-in" key={hash}>
           <Suspense fallback={<RouteFallback />}>{page}</Suspense>
         </main>
