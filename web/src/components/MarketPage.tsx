@@ -177,6 +177,12 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
       <a href="#/" className="text-mute text-sm hover:text-glow">&larr; all markets</a>
       <div className="flex flex-wrap items-center gap-3 mt-3"><Pill phase={m.phase} /><span className="text-xs text-mute">#{m.id} · {m.category}</span></div>
       <h1 className="font-display text-3xl sm:text-4xl mt-2 leading-tight">{m.question}</h1>
+      <div className="flex items-center gap-3 mt-2">
+        <button className="text-xs text-mute hover:text-glow underline" onClick={() => {
+          const url = `https://daarrkkyy1261-svg.github.io/tankard/m/${m.id}/`
+          navigator.clipboard?.writeText(url).then(() => toast('ok', 'Link copied. It unfurls with this market\'s odds.'), () => toast('err', url))
+        }}>Share this market</button>
+      </div>
       <p className="text-sm text-mute mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5"><Avatar addr={m.creator} size={16} /> opened by <a className="underline" href={`#/profile/${m.creator}`}>{shortAddr(m.creator)}</a></span>
         <span>resolves on {m.source || 'agreed sources'}</span>
