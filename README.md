@@ -62,6 +62,12 @@ house half of the fee plus rounding dust, a loser's claim is refused without
 moving a coin, and a second claim aborts instead of paying twice. The generator
 is seeded (20261218) so any failure replays exactly.
 
+The realm's books are reconciled against the chain on every health check:
+`scripts/reconcile.py` adds up what the realm owes (treasury, open pots and bonds,
+unclaimed winnings) and compares it with the balance it actually sits on. On
+Dec 10, 2026 that was 36,650,000 ugnot against 36,650,000 owed, a difference of
+zero. Written up in [docs/RECONCILIATION.md](docs/RECONCILIATION.md).
+
 Beyond unit tests, `scripts/e2e_local.py` runs the whole thing on a real chain:
 it boots a local Gno node with `gnodev`, signs real transactions with real keys,
 and walks a market from the creator bond through bets on both sides, a proposal,

@@ -107,6 +107,12 @@ mechanism live rather than described:
 Bonds come back when the case settles, so the cost is gas plus the creator bond
 while the market is open. Do not start this below the deployer floor.
 
+If `health.py` says the realm's books do not balance, run
+`./scripts/reconcile.py` on its own: it prints what the realm holds per market
+against what it owes. A difference under one ugnot per settled market is the
+parimutuel split's rounding dust. Anything larger means a claim or a bond did not
+pay out, and that is a v4 fix, not a restart.
+
 If you want to rehearse the whole lifecycle without touching testnet money or the
 deployer key, run `./scripts/e2e_local.py`: it boots a local node, signs real
 transactions, and walks two markets through bets, a proposal, a counter-claim,

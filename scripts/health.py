@@ -10,6 +10,7 @@ Checks the things a judge would hit, plus the things that quietly rot:
   4. the app on GitHub Pages and its share image return 200, and every market
      has a share page newer than a few days (they preview odds, so they rot)
   5. our keys are above their reserve floors
+  6. the realm's books balance: its bank balance equals what it owes
 
 Exit code 0 means every check passed, 1 means something needs a human, 2 means
 the chain could not be read at all. --json prints the same result as JSON.
@@ -123,6 +124,20 @@ def main():
     age_h = (time.time() - newest) / 3600 if newest else 9999
     check("share pages are fresh", age_h <= SHARE_PAGE_MAX_AGE_H,
           "%.1f hours old, limit %d (run scripts/share-cards.py)" % (age_h, SHARE_PAGE_MAX_AGE_H))
+
+    # The books. The realm holds other people's money, so the balance it sits on
+    # has to equal exactly what its own views say it owes. scripts/reconcile.py
+    # reads every term from the realm; a non-zero exit means something is off.
+    try:
+        rec = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                           "reconcile.py"), "--json"],
+                             capture_output=True, text=True, timeout=240)
+        data = json.loads(rec.stdout) if rec.stdout.strip() else {}
+        check("realm books balance", rec.returncode == 0 and data.get("ok") is True,
+              "holds %s ugnot, owes %s, difference %s" %
+              (data.get("actual"), data.get("expected"), data.get("diff")))
+    except Exception as e:
+        check("realm books balance", False, "reconcile could not run: %s" % e)
 
     for key, floor in RESERVES.items():
         try:
