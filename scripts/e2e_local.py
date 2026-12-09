@@ -325,6 +325,9 @@ def main():
         check("claiming before settlement is refused", not early)
 
         print("\n== finalize ==", flush=True)
+        # Bonds are paid out at finalize, not at claim time, so the wallet window
+        # that proves the bond came back has to start before this call.
+        before_finalize = {k: balance(port, v) for k, v in A.items()}
         f1, _, _ = tx(home, port, "carol", "Finalize", (ma,))
         f2, _, _ = tx(home, port, "carol", "Finalize", (mb,))
         check("anyone can finalize both markets", f1 and f2)
@@ -338,14 +341,13 @@ def main():
               f"status={mb_state['status']} winner={mb_state['winningOutcome']}")
 
         print("\n== claims ==", flush=True)
-        before_bob = balance(port, A["bob"])
         c1, _, paid = tx(home, port, "bob", "Claim", (ma,))
-        after_bob = balance(port, A["bob"])
         check("the winning bettor claims on market A", c1)
         check("payout beats the stake", (paid or 0) > 300_000, f"paid={paid} for a 300000 stake")
         check("payout never exceeds the pot", (paid or 0) <= 800_000, f"paid={paid} of an 800000 pot")
-        check("the coins really arrived, bond included", after_bob - before_bob > 0,
-              f"balance moved {after_bob - before_bob} after gas")
+        bond_back = balance(port, A["bob"]) - before_finalize["bob"]
+        check("the winning claimer got the bond back at finalize, plus the payout",
+              bond_back >= (paid or 0), f"balance moved {bond_back} across finalize and claim")
 
         before_carol = balance(port, A["carol"])
         c2, _, paid_b = tx(home, port, "carol", "Claim", (mb,))

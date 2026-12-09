@@ -37,6 +37,14 @@ Exit code 0 means every check passed. The script prints a PASS/FAIL line per
 check and a summary, and cleans up its temporary node home unless `--keep` is
 set.
 
+## Where bonds are paid
+
+A claim's bond comes back inside `Finalize`, not inside `Claim`: `settleClaims`
+pays every claim on the winning outcome `bond + share of the losing bonds`, and
+`Claim` then pays the parimutuel payout. So a winning claimant is paid twice, in
+two transactions. The script measures the winning bettor's balance from before
+finalize through the claim for exactly that reason.
+
 ## What it does not cover
 
 - The barkeep-only paths (`Rule`, `RuleVoid`, `WithdrawTreasury`). The admin
