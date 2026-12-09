@@ -133,6 +133,12 @@ function norm(m: any): Market {
   }
   m.proposal = m.claims[0] ?? null
   m.dispute = m.claims[1] ?? null
+  // A snapshot with an empty side has no price: one side of a parimutuel pool at
+  // zero means "no market yet", and plotting it as 0% or 100% draws a spike that
+  // never happened. Keep only snapshots where both sides hold money.
+  if (Array.isArray(m.history)) {
+    m.history = m.history.filter((s: Snap) => Array.isArray(s.p) && s.p.length > 0 && s.p.every((x) => x > 0))
+  }
   return m as Market
 }
 
