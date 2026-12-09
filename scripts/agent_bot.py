@@ -204,6 +204,18 @@ def fmt_gnot(ugnot):
     return "%.3f GNOT" % (ugnot / UGNOT)
 
 
+def onchain_note(ev):
+    """What goes on chain with a proposal or a dispute: our reasoning, plus the
+    first source, trimmed to the realm's 280 character note limit."""
+    if not ev or ev.get("error"):
+        return "checked the sources listed in the market"
+    text = ev.get("rationale", "").strip()
+    src = (ev.get("sources") or [""])[0]
+    if src:
+        text = "%s (source: %s)" % (text, src)
+    return text[:277] + "..." if len(text) > 280 else text
+
+
 def cmd_run(args):
     if os.path.exists(STOP_PATH):
         print("kill switch present at %s, doing nothing" % STOP_PATH)
@@ -236,12 +248,10 @@ def cmd_run(args):
         elif d["kind"] == "claim":
             out = call(args.key, "Claim", [d["market"]]) or ""
             cost = core.TX_COST
-        elif d["kind"] == "propose":
-            out = call(args.key, "Propose", [d["market"], d["outcome"], args.evidence_note],
-                       send_ugnot=d["amount"]) or ""
-        elif d["kind"] == "dispute":
-            out = call(args.key, "Dispute", [d["market"], d["outcome"], args.evidence_note],
-                       send_ugnot=d["amount"]) or ""
+        elif d["kind"] in ("propose", "dispute"):
+            note = args.evidence_note or onchain_note(ev.get(d["market"]))
+            out = call(args.key, "Propose" if d["kind"] == "propose" else "Dispute",
+                       [d["market"], d["outcome"], note], send_ugnot=d["amount"]) or ""
         tx = ""
         for l in out.splitlines():
             if "TX HASH" in l:
@@ -414,7 +424,7 @@ def main():
 
     sub.add_parser("board").set_defaults(fn=cmd_board)
     r = sub.add_parser("run")
-    r.add_argument("--evidence-note", default="checked the source listed in the market",
+    r.add_argument("--evidence-note", default="",
                    help="note stored with a proposal or dispute")
     r.set_defaults(fn=cmd_run)
     x = sub.add_parser("explain")
