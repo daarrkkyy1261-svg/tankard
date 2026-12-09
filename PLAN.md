@@ -222,8 +222,8 @@ Appeal (20):
 Creativity (20):
 - C1 [x] Make the court legible: a claim chain timeline with bonds and deadlines, and a "what happens next" line at every phase.
 Docs and demo (20):
-- D1 [~] Re-cut the demo video: v3 script, shots and assemble script are ready in docs/video/v3/ (7 lines, one wav each, assembles to 1920x1080). Waiting on the parent for vo1-vo7.wav.
-- D4 [x] Court docket has live content: markets 15 (onyx-1 block production) and 16 (Tankard health check) opened Dec 10 with money on both sides; 15 goes through a challenge round, 16 to court. Runbook has the pre-judging recipe.
+- D1 [x] Demo video v3 published (88s, seven scenes, neural narration): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.3-demo/tankard_demo_v3.mp4 . If the parent wants the Gemini voice, drop vo1-vo7.wav into docs/video/v3 and run ./assemble.sh. v3 script, shots and assemble script are ready in docs/video/v3/ (7 lines, one wav each, assembles to 1920x1080). Waiting on the parent for vo1-vo7.wav.
+- D4 [x] Court docket has live content (market 15 finalizable, market 16 in court with 7 GNOT at stake, to be ruled Dec 18): markets 15 (onyx-1 block production) and 16 (Tankard health check) opened Dec 10 with money on both sides; 15 goes through a challenge round, 16 to court. Runbook has the pre-judging recipe.
 - D2 [x] README: product screenshots, architecture diagram, an agent section, and honest limits.
 
 Order of work: T1, A1, T3, T2, A2, A3, T4, T5, C1, D1, D2. Each item ships as its own tested commit.
