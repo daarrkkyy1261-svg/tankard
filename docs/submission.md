@@ -31,7 +31,7 @@ How it works. Anyone opens a market with a 1 GNOT creator bond. Bettors put GNOT
 
 Two guardrails make the court a game rather than a formality. The first bond is capped at 10 GNOT, so a rich proposer cannot price out challengers, and the barkeep cannot bet, propose or counter, so it never holds a position in a market it may rule.
 
-Proof on-chain. Market 4 on tankardv3 ran the full escalation with real transactions: a 1 GNOT proposal, a 2 GNOT counter, a 4 GNOT counter that sent it to court, and the ruling that paid the winning claims from the losing bonds. Market 3 shows the other ending, a counter nobody answered, finalized by a third party. Market 5 was driven entirely from the browser through the Adena wallet API, including a claim. The realm suite has 11 tests, the earlier v2 court 8, and the shared parimutuel package 17.
+Proof on-chain. Market 4 on tankardv3 ran the full escalation with real transactions: a 1 GNOT proposal, a 2 GNOT counter, a 4 GNOT counter that sent it to court, and the ruling that paid the winning claims from the losing bonds. Market 3 shows the other ending, a counter nobody answered, finalized by a third party. Market 5 was driven entirely from the browser through the Adena wallet API, including a claim. The realm suite has 13 tests, the earlier v2 court 8, and the shared parimutuel package 19.
 
 What is in the box. A pure pm package, the tankardv3 realm with a markdown Render for gnoweb and JSON views, and a React web app that reads the chain directly through RPC and writes through Adena. No backend. The web app has a market page with the odds chart, payout preview, the claim chain and the settlement timeline, a create-market wizard, a court page, profiles and a leaderboard.
 

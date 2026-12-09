@@ -25,15 +25,15 @@ Fee split on the 2% losing-pool fee: creator 1/4, solver 1/4, house 1/2.
 
 On `tankardv3`, market 4 ran the full escalation with real transactions on onyx-1: a 1 GNOT proposal, a 2 GNOT counter, a 4 GNOT counter that put the market in court, and the barkeep's ruling that paid the winning claims from the losing bonds. Market 3 shows the other ending: a counter that went unanswered, finalized by a third party. Market 1 stays open so anyone can bet.
 
-Earlier, markets 5, 6 and 7 on `tankardv2` ran the simpler two-claim paths: an undisputed settlement, a dispute with a ruling, and a dispute ended by a void with full refunds. The unit suite (11 tests in `realm3/court_test.gno`, 8 in `realm2/`, plus 17 in the shared `pm` package) covers all of them.
+Earlier, markets 5, 6 and 7 on `tankardv2` ran the simpler two-claim paths: an undisputed settlement, a dispute with a ruling, and a dispute ended by a void with full refunds. The unit suite (13 tests in `realm3/`, 8 in `realm2/`, plus 19 in the shared `pm` package) covers all of them.
 
 ![Market page](docs/screenshots/market_v2.png)
 
 ## Architecture
 
 ```
-gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (17 tests)
-gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (11 tests)
+gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (19 tests)
+gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (13 tests)
 gno.land/r/.../tankardv2    the two-claim court, kept live as the previous version (8 tests)
 gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
 web/                        Vite + React + TypeScript app (Adena wallet), 4 vitest tests
