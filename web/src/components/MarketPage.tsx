@@ -105,6 +105,12 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         <p className="text-sm mt-3 min-h-5" aria-live="polite">{preview > 0 && <>Wins about <b className="text-glow num">{gnot(preview)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></>}</p>
         <button className="btn btn-primary w-full mt-2" disabled={busy} aria-busy={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : `Bet on ${o?.name}`}</button>
         <p className="text-xs text-mute mt-3" id="stake-help">Min stake {gnot(m.minBet)}. 2% fee on the losing side only.</p>
+        {!addr && (
+          <p className="text-xs text-mute mt-2">
+            Betting needs a wallet. Install <a className="underline text-glow" href="https://www.adena.app/" target="_blank" rel="noreferrer">Adena</a>,
+            add onyx-1, then press <b className="text-cream/80">Get Adena</b> above. You can read every market without one.
+          </p>
+        )}
       </>
     )
   } else if (m.phase === 'awaiting') {
