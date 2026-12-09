@@ -29,6 +29,18 @@ Two guardrails make the court game rather than a formality: the first bond is ca
 
 Fee split on the 2% losing-pool fee: creator 1/4, solver 1/4, house 1/2.
 
+## Why Tankard
+
+Three things go wrong in a small prediction market, and each one is a design choice here.
+
+**Somebody has to decide the answer, and that somebody is usually the operator.** Tankard makes settlement a game with money behind it. Anyone can propose the result and post a bond, anyone can counter with exactly double, each counter restarts the window, and after three claims the market goes to court. The first bond is capped at 10 GNOT so a rich proposer cannot buy the outcome by posting something nobody can match, and the barkeep cannot bet, propose or counter, so it never holds a position in a market it may rule. Settlement is not a promise about the operator's character; it is a rule the operator cannot get around.
+
+**Funds get stuck.** Every payout is pull-based, so nothing is pushed to an address that may not exist. A market with no proposal 7 days after close voids and refunds every stake; a court case unruled for 14 days voids and returns every bond. The failure mode is a refund, not a locked pot.
+
+**Nobody can check the books.** This one is why the app has a receipts page. The realm holds other people's money, so `scripts/reconcile.py` adds up everything it owes (open pots, creator and claim bonds, unclaimed winnings, the treasury) and compares it with the balance it actually sits on. On Dec 10, 2026: 36,650,000 ugnot held, 36,650,000 owed, difference zero. That check runs on every health pass, not once before submission, and `proof.py` refuses to publish the receipts page if the books do not balance. The end-to-end script signs real transactions through a whole market on a local node and reads every number back from the chain, so the claim is checkable rather than rhetorical.
+
+What is deliberately not here: no token, no AMM curve (parimutuel is honest about a thin pool, where a curve would quote a price nobody could fill), no admin pause that can freeze a user's funds, and no backend that could quietly become the real system. One realm, and gnoweb renders it with no frontend at all.
+
 ## Proof it works on-chain
 
 Everything below is real chain state on onyx-1 that you can read yourself on the
@@ -50,9 +62,12 @@ market page or on gnoweb.
 
 ![A settled market, with its settlement trail](docs/screenshots/market_v3.png)
 
-The unit suite covers all of it: 15 tests in `realm3/`, 8 in `realm2/`, 9 in the
-shared `pm` package (one of them a 343-combination grid over stakes and winning
-outcomes), 28 in the trading agent's decision layer, 8 in the web helpers.
+The unit suite covers all of it: 15 tests in `realm3/`, 8 in `realm2/`, 10 in the
+shared `pm` package (one a 343-combination grid over stakes and winning outcomes,
+one a differential test that checks the integer payout against the float formula
+over 180 pool and stake pairs and bounds the rounding), 39 in the trading agent's
+decision layer, 8 in the web helpers. 80 in total, and the receipts page counts
+them by running them.
 
 One of the realm tests is a fuzz: `TestClaimAccountingFuzz` plays 60 randomised
 rounds with stakes from the 1000 ugnot minimum to millions, on both sides, and
@@ -93,11 +108,11 @@ six minutes, five of which are the realm's real 300-second challenge window. See
 ## Architecture
 
 ```
-gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (9 tests, one a 343-case grid)
+gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (10 tests: a 343-case grid, and a differential test against the float formula)
 gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (15 tests)
 gno.land/r/.../tankardv2    the two-claim court, kept live as the previous version (8 tests)
 gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
-web/                        Vite + React + TypeScript app (Adena wallet), 4 vitest tests
+web/                        Vite + React + TypeScript app (Adena wallet), 8 vitest tests
 scripts/                    agent bot, keeper, health check, operator view, share cards, deploy, local-chain e2e
 ```
 
