@@ -93,6 +93,21 @@ gnokey maketx call -pkgpath gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast <your-key>
 ```
 
+## Agents can trade here
+
+The realm is the API. An agent reads with `vm/qeval` and writes with
+`gnokey maketx call`, so it needs no SDK and no permission from anyone: the same
+`Bet`, `Propose`, `Dispute` and `Claim` calls a person uses.
+
+- `docs/agent-api.md` documents every view and every call, with the bonds.
+- `scripts/agent_bot.py` is a working agent: Python 3 and `gnokey` only, a
+  throwaway key in the local keybase, and two documented demo rules (fade the
+  crowd, or seed a market that has no bets yet). It has placed real bets on
+  onyx-1; `python3 scripts/agent_bot.py board` prints the board it sees.
+- The app marks known agent addresses on the leaderboard from a list in this
+  repo, not from on-chain state. The realm cannot tell a person from a program,
+  and it does not try.
+
 ## Roadmap
 
 - Community-created markets with a stake bond (anyone can be a barkeep)

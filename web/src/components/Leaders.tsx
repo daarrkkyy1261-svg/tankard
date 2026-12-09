@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchLeaders, gnot, shortAddr, type Profile } from '../lib/gno'
 import { Avatar, Empty, Skeleton } from './ui'
+import { agentFor } from '../lib/agents'
 
 export default function Leaders() {
   const [p, setP] = useState<Profile[] | null>(null)
@@ -14,7 +15,7 @@ export default function Leaders() {
           {p.map((x, i) => (
             <a key={x.address} href={`#/profile/${x.address}`} className="flex items-center gap-4 px-4 py-3 hover:bg-white/5">
               <span className="w-6 text-mute num">{i + 1}</span><Avatar addr={x.address} />
-              <span className="flex-1 min-w-0"><span className="block">{shortAddr(x.address)}</span><span className="text-xs text-mute">{x.title} · {x.won}W {x.lost}L · {x.markets} opened</span></span>
+              <span className="flex-1 min-w-0"><span className="block flex items-center gap-2">{shortAddr(x.address)}{agentFor(x.address) && <span className="pill pill-proposed">agent</span>}</span><span className="text-xs text-mute">{agentFor(x.address)?.name ? agentFor(x.address)!.name + ' · ' : ''}{x.title} · {x.won}W {x.lost}L · {x.markets} opened</span></span>
               <span className={`num ${x.net >= 0 ? 'text-good' : 'text-bad'}`}>{x.net >= 0 ? '+' : ''}{gnot(x.net)}</span>
             </a>
           ))}
