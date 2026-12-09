@@ -83,6 +83,12 @@ bot runs, so the page cannot drift from the bot.
 
 Deeper notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Honest limits and attack surface: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
+Measured, not asserted: a first visit downloads about 82 kB gzip and every route
+is a separate chunk; the rendered DOM of five routes has no unlabelled inputs, no
+images without alt text and no duplicate ids. The numbers, the method and the
+honest limits are in [docs/AUDIT.md](docs/AUDIT.md), and `python3 scripts/audit.py`
+reproduces them.
+
 ![The board on a phone](docs/screenshots/board_phone_v3.png)
 
 ## Live deployment (onyx-1 testnet)
