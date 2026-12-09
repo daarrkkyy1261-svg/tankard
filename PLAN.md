@@ -141,3 +141,4 @@ Status log (updated as work proceeds):
 - Dec 9 12:00 PM IST - Admin 'Barkeep's desk' page (#/admin, shown only to realm admin): create market with validation, resolve/void with on-chain evidence note. Backlog: mobile layout check, past-winner research, error boundary, bet-slip payout preview.
 - Dec 9 12:19 PM IST - bet-slip payout preview, React error boundary. Remaining backlog: mobile layout check, past-winner research.
 - Dec 9 12:50 PM IST - header nav wraps on narrow screens (static fix; no viewport resize available in cloud browser). Backlog: past-winner research.
+- Dec 9 1:20 PM IST - past-winner research: no public winner write-ups for earlier Gno events found beyond Game of Realms/grants posts; judging emphasis (live realm, Render, tests, docs) already covered. Remaining ideas: on-chain event log via chain.Emit, realm redeploy v2 only if clearly worth the risk.
