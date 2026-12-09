@@ -182,4 +182,4 @@ Anyone opens a market. Anyone can propose the result by posting a bond. A short 
 - D2 re-record demo video (story: the court), update README/ARCHITECTURE, point the web app to v2 (keep v1 link as "classic").
 - D3 submission copy rewrite. Entry stays held until Telegram + wallet arrive.
 ## Status
-- [ ] R1-R7  - [ ] W1-W6  - [ ] D1-D3
+- [x] R1-R7 realm2 written + 8 tests green (Dec 9 9:07 PM)  - [ ] W1-W6  - [ ] D1-D3
