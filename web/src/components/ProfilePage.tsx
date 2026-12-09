@@ -29,7 +29,8 @@ export default function ProfilePage({ who, addr }: { who: string; addr: string |
     ['Net', `${p.net >= 0 ? '+' : ''}${gnot(p.net)}`],
     ['Staked', gnot(p.staked)],
     ['Won / lost', `${p.won} / ${p.lost}`],
-    ['Hit rate', p.hitRate >= 0 ? `${(p.hitRate / 100).toFixed(0)}%` : 'no settled markets'],
+    // The realm sends a whole percent already; dividing it again showed 100% as 1%.
+    ['Hit rate', p.hitRate >= 0 ? `${p.hitRate}%` : 'no settled markets'],
     ['Open bets', String(p.open)],
     ['Markets opened', String(p.markets)],
   ]
