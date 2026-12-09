@@ -39,7 +39,7 @@ web/                        Vite + React + TypeScript app (Adena wallet), 4 vite
 - **Web app:** reads through `vm/qeval` RPC queries and writes through Adena. No backend. Routes: board, market page (odds chart, payout preview, settlement timeline), create wizard, court, profiles, leaderboard.
 - **Design choices:** parimutuel pools (no matching engine), pull-based payouts, round-down math so payouts never exceed the pot, CSV outcome args because maketx/Adena cannot pass slices, and liveness rules so funds cannot stick.
 
-Deeper notes are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Deeper notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Honest limits and attack surface: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 ![Market on a phone](docs/screenshots/market_phone_v2.png)
 
