@@ -1,0 +1,7 @@
+file 'seg/s1_av.mp4'
+file 'seg/s2_av.mp4'
+file 'seg/s3_av.mp4'
+file 'seg/s4_av.mp4'
+file 'seg/s5_av.mp4'
+file 'seg/s6_av.mp4'
+file 'seg/s7_av.mp4'

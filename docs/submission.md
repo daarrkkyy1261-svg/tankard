@@ -19,9 +19,9 @@ Links:
 - Live app: https://daarrkkyy1261-svg.github.io/tankard/
 - Repo: https://github.com/daarrkkyy1261-svg/tankard
 - Realm on gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv2
-- Demo video: https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.1-demo/tankard_demo.mp4
+- Demo video: https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.2-demo/tankard_demo_v2.mp4
 
-Demo video: to be replaced by the v2 video link once recorded (v1 link above is the fallback).
+Demo video: https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.2-demo/tankard_demo_v2.mp4
 
 Description (editor-friendly, short paragraphs, no tables):
 
