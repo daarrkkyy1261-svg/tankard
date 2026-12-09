@@ -102,7 +102,7 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         <input id="stake" type="number" inputMode="decimal" min="0" step="0.1" value={amount}
           aria-describedby="stake-help" onChange={(e) => setAmount(e.target.value)} />
         <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" aria-label={`Stake ${v} GNOT`} onClick={() => setAmount(v)}>{v}</button>)}</div>
-        <p className="text-sm mt-3 min-h-5" aria-live="polite">{preview > 0 && <>Wins about <b className="text-glow num">{gnot(preview)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></>}</p>
+        <p className="text-sm mt-3 min-h-5" aria-live="polite">{preview > 0 && <>Wins about <b className="text-glow num">{gnot(Math.round(preview / 1000) * 1000)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></>}</p>
         <button className="btn btn-primary w-full mt-2" disabled={busy} aria-busy={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : `Bet on ${o?.name}`}</button>
         <p className="text-xs text-mute mt-3" id="stake-help">Min stake {gnot(m.minBet)}. 2% fee on the losing side only.</p>
         {!addr && (
