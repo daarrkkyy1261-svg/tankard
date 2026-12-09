@@ -1,0 +1,17 @@
+{
+  "market": 14,
+  "question": "Did the Tankard agent place a real bet before this market closed?",
+  "outcome": 0,
+  "belief": 0.95,
+  "rationale": "The agent placed two bets on this market minutes before it closed, and the transactions are on chain. Yes is the answer the chain itself records.",
+  "sources": [
+    "https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
+    "docs/agent-log/decisions.jsonl"
+  ],
+  "updated": "2026-12-10T01:00:00Z",
+  "resolution": {
+    "verdict": 0,
+    "source": "the two Bet transactions from g1lyeudy523n74vslvd25qmsqca6t6v0csua622k",
+    "checked": "2026-12-10T01:00:00Z"
+  }
+}

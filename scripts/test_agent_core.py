@@ -126,6 +126,19 @@ class TestDecisions(unittest.TestCase):
         d = self.run_decide([m])
         self.assertEqual(d[0]["kind"], "claim")
 
+    def test_awaiting_market_is_proposed(self):
+        m = market(acceptingBets=False, phase="awaiting")
+        ev = {1: evidence(resolution={"verdict": 1, "source": "https://example.test/r"})}
+        d = self.run_decide([m], ev)
+        self.assertEqual(d[0]["kind"], "propose")
+
+    def test_propose_refused_below_the_balance_floor(self):
+        m = market(acceptingBets=False, phase="awaiting")
+        ev = {1: evidence(resolution={"verdict": 1, "source": "https://example.test/r"})}
+        d = self.run_decide([m], ev, bankroll=core.RESERVE + 200_000)
+        self.assertEqual(d[0]["kind"], "skip")
+        self.assertIn("floor", d[0]["reason"])
+
     def test_closed_market_with_a_verdict_is_proposed(self):
         m = market(acceptingBets=False, phase="betting")
         ev = {1: evidence(resolution={"verdict": 1, "source": "https://example.test/r"})}
@@ -141,7 +154,7 @@ class TestDecisions(unittest.TestCase):
         self.assertIn("bond budget", d[0]["reason"])
 
     def test_dispute_fires_only_against_a_contradicting_claim(self):
-        m = market(acceptingBets=False, phase="claims", nextBond=2_000_000,
+        m = market(acceptingBets=False, phase="proposed", nextBond=2_000_000,
                    claims=[{"by": "g1x", "outcome": 0, "at": 900, "endsAt": 2000,
                             "bond": 1_000_000, "note": ""}])
         ev = {1: evidence(resolution={"verdict": 1, "source": "https://example.test/r"})}
@@ -150,7 +163,7 @@ class TestDecisions(unittest.TestCase):
         self.assertEqual(d[0]["amount"], 2_000_000)
 
     def test_dispute_skips_when_the_claim_agrees(self):
-        m = market(acceptingBets=False, phase="claims", nextBond=2_000_000,
+        m = market(acceptingBets=False, phase="proposed", nextBond=2_000_000,
                    claims=[{"by": "g1x", "outcome": 1, "at": 900, "endsAt": 2000,
                             "bond": 1_000_000, "note": ""}])
         ev = {1: evidence(resolution={"verdict": 1, "source": "https://example.test/r"})}
@@ -159,7 +172,7 @@ class TestDecisions(unittest.TestCase):
         self.assertIn("matches", d[0]["reason"])
 
     def test_expired_challenge_window_is_not_disputed(self):
-        m = market(acceptingBets=False, phase="claims", nextBond=2_000_000,
+        m = market(acceptingBets=False, phase="proposed", nextBond=2_000_000,
                    claims=[{"by": "g1x", "outcome": 0, "at": 100, "endsAt": 500,
                             "bond": 1_000_000, "note": ""}])
         ev = {1: evidence(resolution={"verdict": 1, "source": "https://example.test/r"})}

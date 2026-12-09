@@ -150,10 +150,16 @@ def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None)
             continue
 
         # 2. a result we can propose, with our bond behind it
-        if (not m["acceptingBets"] and m["phase"] == "betting" and ev and ev.get("resolution")):
+        # "betting" means still taking bets; "awaiting" means closed and nobody
+        # has proposed yet, which is exactly when a proposal is useful.
+        if (not m["acceptingBets"] and m["phase"] in ("betting", "awaiting")
+                and not m.get("claims") and ev and ev.get("resolution")):
             bond = 1_000_000
             if not _bond_ok(bond, bond_left):
                 add("skip", m, "wanted to propose but the bond budget is spent")
+                continue
+            if bankroll - bond - lim["tx_cost"] < lim["reserve"]:
+                add("skip", m, "wanted to propose but that would cross the balance floor")
                 continue
             add("propose", m, "closed and unsettled, evidence verdict %d from %s"
                 % (ev["resolution"]["verdict"], ev["resolution"].get("source", "unstated")),
@@ -162,7 +168,9 @@ def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None)
             continue
 
         # 3. a claim we think is wrong
-        if m["phase"] == "claims" and m.get("claims") and ev and ev.get("resolution"):
+        # the realm names this phase "proposed" for one claim and "disputed"
+        # once there are more; both are disputable while the window is open.
+        if m["phase"] in ("proposed", "disputed") and m.get("claims") and ev and ev.get("resolution"):
             last = m["claims"][-1]
             if now >= last["endsAt"]:
                 add("skip", m, "challenge window closed %d seconds ago" % (now - last["endsAt"]))

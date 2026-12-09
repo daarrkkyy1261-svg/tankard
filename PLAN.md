@@ -211,7 +211,7 @@ Repo stays public. No public posts from the user's accounts without exact words 
 ### Gap list, prioritised by judging weight
 Technical (40):
 - T1 [ ] Loading, empty and failure states on every route, with retry and an explicit "node lagging" message instead of a blank board. The onyx-1 RPC is load balanced and some nodes lag.
-- T2 [ ] Per-market share pages with real OG previews: one static HTML per market, prerendered at deploy.
+- T2 [x] Per-market share pages with real OG previews: scripts/share-cards.py writes a 1200x630 card and an unfurl page per market into the build; the market page has a share button that copies it.
 - T3 [~] Agent surface: docs/agent-api.md written, scripts/agent_bot.py reads the realm and has placed real bets on onyx-1 from throwaway key g1lyeudy523n74vslvd25qmsqca6t6v0csua622k (tx eRrnnKMrx24BBkU8EVjOA+TsZI5KCYMnfUO89rFGVBg= and later), agent badge live on the leaderboard. Still to do: a live Propose from the bot, and a pytest-style smoke test for the bot.
 - T4 [ ] Accessibility: focus rings, labelled bet form, keyboard-reachable claim and counter, contrast on the odds bars.
 - T5 [ ] Performance: split the bundle, prefetch the board, short read cache.
@@ -251,7 +251,7 @@ Two tracks. Track B exists because the user's last project died when its test mo
 ### Track A: the bot, made excellent
 - A1 [x] Evidence files: one JSON per market with a probability estimate, the reasoning and the sources; the bot trades only where a belief exists.
 - A2 [x] Edge and sizing: bet only when belief minus implied probability clears a threshold; size with fractional Kelly, capped by bankroll share, pool share and a hard maximum.
-- A3 [~] Decisions: trade, skip, propose and dispute are implemented in the decision table and unit tested; a live propose and a live dispute still need a market that closes during a run. trade, skip (with a logged reason), propose when the evidence file carries a verdict and a source, dispute a proposal that contradicts the verdict when the bond fits the budget, claim everything claimable.
+- A3 [~] Decisions: trade, skip, propose and dispute are implemented and unit tested. Live: the agent proposed a real result on market 14 (bond 1 GNOT, tx B8QL2g4jEBWhm+S9RAua8cLWM5PLzqK3Vsk74w6j+7Y=) and then correctly refused to dispute a 2 GNOT counter because the doubled bond would have been 4 GNOT against a 3 GNOT daily bond budget. Still to show: the agent actually disputing, which needs a first claim of 1 GNOT (market 13, next run). trade, skip (with a logged reason), propose when the evidence file carries a verdict and a source, dispute a proposal that contradicts the verdict when the bond fits the budget, claim everything claimable.
 - A4 [ ] Risk limits: exposure per market, per day and in total; a bond budget; a kill switch file; refusal instead of a failed transaction.
 - A5 [x] Rationale log: JSONL with every decision, its inputs, the size and the transaction hash, committed as a sample under docs/agent-log/.
 - A6 [x] Tests: stdlib unittest for parsing, edge, sizing, caps, reserve guards and the decision table, wired into the repo's test script.
