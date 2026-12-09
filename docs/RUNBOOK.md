@@ -10,7 +10,8 @@ honestly outside our control.
 | `tankardv3` realm | onyx-1 testnet, `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3` | the chain, as long as onyx-1 exists |
 | web app | GitHub Pages, https://daarrkkyy1261-svg.github.io/tankard/ | the repo, on every push to `gh-pages` |
 | board liveness | five evergreen markets closing in 2027 | `scripts/keeper.py`, run from the agent wakes and by hand |
-| health | `scripts/health.py` | run on every agent wake; exit code 1 means a human is needed |
+| health | `scripts/health.py` | ten checks a judge would hit; exit code 1 means a human is needed |
+| ops | `scripts/ops.py` | the operator's one-screen view: board by phase, money on the table, wallet floors, the agent's last decisions, kill switch state (`--json` for a dashboard) |
 | the agent | `scripts/agent_bot.py`, key `agentbot` | same |
 
 ## Money
@@ -69,6 +70,24 @@ then a fresh seed, then updating the two links in `docs/submission.md`.
 `cd web && npm run build`, then push `web/dist` to the `gh-pages` branch. If a
 scheduled workflow ever gets disabled, that is GitHub pausing cron on inactive
 repos: any commit re-enables it.
+
+## Before judging (Dec 18)
+
+The court page is only as good as what is on the docket. Two or three days
+before judging, open two short-lived markets about something checkable, let them
+close, and put one into a challenge round and one into court so a judge sees the
+mechanism live rather than described:
+
+1. `python3 scripts/agent_bot.py board` to see the current phases.
+2. Create a market with a close time a few minutes out (creator bond 1 GNOT from
+   the deployer key), and bet on both sides from the bettor keys so the odds
+   chart has a line.
+3. After close, propose from one key and counter from another with double the
+   bond. Leave one case in court for the barkeep to rule during judging.
+4. `python3 scripts/ops.py` to confirm the docket and the wallet floors.
+
+Bonds come back when the case settles, so the cost is gas plus the creator bond
+while the market is open. Do not start this below the deployer floor.
 
 ## Redeploy from scratch
 

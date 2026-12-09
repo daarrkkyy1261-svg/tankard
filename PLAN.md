@@ -210,20 +210,20 @@ Repo stays public. No public posts from the user's accounts without exact words 
 
 ### Gap list, prioritised by judging weight
 Technical (40):
-- T1 [ ] Loading, empty and failure states on every route, with retry and an explicit "node lagging" message instead of a blank board. The onyx-1 RPC is load balanced and some nodes lag.
+- T1 [x] Loading, empty and failure states on every route, with retry and an explicit "node lagging" message instead of a blank board. The onyx-1 RPC is load balanced and some nodes lag.
 - T2 [x] Per-market share pages with real OG previews: scripts/share-cards.py writes a 1200x630 card and an unfurl page per market into the build; the market page has a share button that copies it.
-- T3 [~] Agent surface: docs/agent-api.md written, scripts/agent_bot.py reads the realm and has placed real bets on onyx-1 from throwaway key g1lyeudy523n74vslvd25qmsqca6t6v0csua622k (tx eRrnnKMrx24BBkU8EVjOA+TsZI5KCYMnfUO89rFGVBg= and later), agent badge live on the leaderboard. Still to do: a live Propose from the bot, and a pytest-style smoke test for the bot.
-- T4 [ ] Accessibility: focus rings, labelled bet form, keyboard-reachable claim and counter, contrast on the odds bars.
-- T5 [ ] Performance: split the bundle, prefetch the board, short read cache.
+- T3 [x] Agent surface: docs/agent-api.md written, scripts/agent_bot.py reads the realm and has placed real bets on onyx-1 from throwaway key g1lyeudy523n74vslvd25qmsqca6t6v0csua622k (tx eRrnnKMrx24BBkU8EVjOA+TsZI5KCYMnfUO89rFGVBg= and later), agent badge live on the leaderboard. Live Propose, Dispute, Finalize and Claim all proven on onyx-1 (markets 13, 14); 23 tests in scripts/test_agent_core.py.
+- T4 [x] Accessibility: focus rings, labelled bet form, keyboard-reachable claim and counter, contrast on the odds bars.
+- T5 [x] Performance: split the bundle, prefetch the board, short read cache.
 Appeal (20):
 - A1 [x] Real market content: take the two demo markets off the default board and seed the open markets so odds are not 0% everywhere.
 - A2 [x] First-run onboarding for a visitor with no wallet: what this is, how odds work, and a three-step Adena setup (install, add onyx-1, faucet).
 - A3 [x] Mobile: board cards, bet sheet and market page at 390px.
 Creativity (20):
-- C1 [ ] Make the court legible: a claim chain timeline with bonds and deadlines, and a "what happens next" line at every phase.
+- C1 [x] Make the court legible: a claim chain timeline with bonds and deadlines, and a "what happens next" line at every phase.
 Docs and demo (20):
 - D1 [ ] Re-cut the demo video once the parent supplies the voice clips.
-- D2 [ ] README: product screenshots, architecture diagram, an agent section, and honest limits.
+- D2 [x] README: product screenshots, architecture diagram, an agent section, and honest limits.
 
 Order of work: T1, A1, T3, T2, A2, A3, T4, T5, C1, D1, D2. Each item ships as its own tested commit.
 Honesty rule for T3: the agent badge comes from a registry file in this repo, not from on-chain state. The README says so, and the registry only lists addresses that have actually traded from the bot.
@@ -255,7 +255,7 @@ Two tracks. Track B exists because the user's last project died when its test mo
 - A4 [ ] Risk limits: exposure per market, per day and in total; a bond budget; a kill switch file; refusal instead of a failed transaction.
 - A5 [x] Rationale log: JSONL with every decision, its inputs, the size and the transaction hash, committed as a sample under docs/agent-log/.
 - A6 [x] Tests: stdlib unittest for parsing, edge, sizing, caps, reserve guards and the decision table, wired into the repo's test script.
-- A7 [~] Operator surface: `status`, `explain <market>`, `--json`, `--once` for cron, and idempotency so a rerun never double-bets the same market.
+- A7 [x] Operator surface: `status`, `explain <market>`, `--json`, `--once` for cron, and idempotency so a rerun never double-bets the same market.
 - A8 [x] Docs: agent-api.md and README updated to match what the bot actually does.
 - A3 practice market: market 13 closes 19:53 UTC Dec 10 with the agent holding both sides and an evidence file whose verdict is Yes. Next run: let the agent propose, then have bettor1 dispute the opposite way to exercise the dispute path, then finalize and claim.
 

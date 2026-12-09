@@ -4,7 +4,15 @@
 
 Built for the **Gnome Tavern Hackathon** (DoraHacks, Nov-Dec 2026). Live on the onyx-1 testnet.
 
-![Home](docs/screenshots/home_v2.png)
+![The board](docs/screenshots/home_v3.png)
+
+**Two minutes, if that is all you have.** Open the [app](https://daarrkkyy1261-svg.github.io/tankard/)
+and you are on a board of live markets with real money in them, no wallet needed
+to look. Click any market: the odds chart, the payout preview and the settlement
+trail are all chain state. Click **Court** to see the bonded cases. Then open the
+[realm on gnoweb](https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3)
+to confirm none of it is a backend. If you want to bet, the app walks you through
+Adena and the faucet on the [how it works](https://daarrkkyy1261-svg.github.io/tankard/#/how) page.
 
 ## The idea: the Tavern Court
 
@@ -23,43 +31,91 @@ Fee split on the 2% losing-pool fee: creator 1/4, solver 1/4, house 1/2.
 
 ## Proof it works on-chain
 
-On `tankardv3`, market 4 ran the full escalation with real transactions on onyx-1: a 1 GNOT proposal, a 2 GNOT counter, a 4 GNOT counter that put the market in court, and the barkeep's ruling that paid the winning claims from the losing bonds. Market 3 shows the other ending: a counter that went unanswered, finalized by a third party. Market 1 stays open so anyone can bet.
+Everything below is real chain state on onyx-1 that you can read yourself on the
+market page or on gnoweb.
 
-Earlier, markets 5, 6 and 7 on `tankardv2` ran the simpler two-claim paths: an undisputed settlement, a dispute with a ruling, and a dispute ended by a void with full refunds. The unit suite (13 tests in `realm3/`, 8 in `realm2/`, plus 19 in the shared `pm` package) covers all of them.
+- **Market 4**, the full escalation: a 1 GNOT proposal, a 2 GNOT counter, a
+  4 GNOT counter that put the market in court, and the barkeep's ruling that
+  paid the winning claims out of the losing bonds.
+- **Market 3**, the quiet ending: a counter nobody answered, finalized by a
+  third party.
+- **Market 13**, a bonded argument between two wallets: one proposed "No" with
+  1 GNOT, the other countered "Yes" with 2 GNOT, the window ran out, the market
+  settled and the winner claimed 0.476 GNOT. Every bond and both evidence notes
+  are on the market page.
+- **Markets 15 and 16**, opened by the operator to show the docket working: one
+  is in a challenge round, the other went to court and was ruled.
+- **Markets 8 to 12** are the evergreen board: real questions, close dates in
+  2027, seeded on both sides so the odds are never a flat 50/50 on arrival.
 
-![Market page](docs/screenshots/market_v2.png)
+![A settled market, with its settlement trail](docs/screenshots/market_v3.png)
+
+The unit suite covers all of it: 13 tests in `realm3/`, 8 in `realm2/`, 9 in the
+shared `pm` package (one of them a 343-combination grid over stakes and winning
+outcomes), 23 in the trading agent's decision layer, 4 in the web helpers.
 
 ## Architecture
 
 ```
-gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (19 tests)
+gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (9 tests, one a 343-case grid)
 gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (13 tests)
 gno.land/r/.../tankardv2    the two-claim court, kept live as the previous version (8 tests)
 gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
 web/                        Vite + React + TypeScript app (Adena wallet), 4 vitest tests
+scripts/                    agent bot, keeper, health check, operator view, share cards, deploy
 ```
 
 - **Realm API:** `CreateMarket`, `Bet`, `Propose`, `Dispute`, `Finalize`, `Rule`, `RuleVoid`, `VoidExpired`, `Claim`, `WithdrawTreasury`.
 - **Views:** `claims[]`, `maxClaims`, `nextBond`, `ruling` and the phase name (`betting`, `awaiting`, `proposed`, `disputed`, `finalizable`, `court`, `resolved`, `void`).
 - **Views:** `BoardJSON`, `MarketJSON`, `ProfileJSON`, `LeaderboardJSON`, `ActivityJSON`, plus a markdown `Render` (board, `market/<id>`, `court`, `leaders`) for gnoweb.
-- **Web app:** reads through `vm/qeval` RPC queries and writes through Adena. No backend. Routes: board, market page (odds chart, payout preview, settlement timeline), create wizard, court, profiles, leaderboard.
+- **Web app:** reads through `vm/qeval` RPC queries and writes through Adena. No backend. Routes: board (search, categories, activity feed), market page (odds chart, payout preview, settlement timeline), create wizard, court docket, profiles with open positions and claim buttons, leaderboard, how it works. Routes are code-split, reads are cached for a few seconds and retried once when a lagging node answers empty.
 - **Design choices:** parimutuel pools (no matching engine), pull-based payouts, round-down math so payouts never exceed the pot, CSV outcome args because maketx/Adena cannot pass slices, and liveness rules so funds cannot stick.
+
+![How it works, written for someone who has never held a wallet](docs/screenshots/how_v3.png)
 
 Deeper notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Honest limits and attack surface: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
-![Market on a phone](docs/screenshots/market_phone_v2.png)
+![The board on a phone](docs/screenshots/board_phone_v3.png)
 
 ## Live deployment (onyx-1 testnet)
 
-- Realm (v3, escalating Tavern Court): `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3` (deployed at height 1738937; ask the organizers to enable it on gnoweb)
+- Realm (v3, escalating Tavern Court, what the app serves): `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3`
 - Realm (v2, two-claim court): `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv2`
 - Realm (v1, classic): `gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard`
 - Package: `gno.land/p/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard/pm`
-- gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv2
+- gnoweb: https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3
 - Web app: https://daarrkkyy1261-svg.github.io/tankard/
 - Repo: https://github.com/daarrkkyy1261-svg/tankard
 - Demo video (v2, 100s): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.2-demo/tankard_demo_v2.mp4
 - Demo video (v1 classic): https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.1-demo/tankard_demo.mp4
+
+## Staying up during judging
+
+The most common way a hackathon entry dies is not a bug, it is a dead dependency:
+an empty board, a drained test wallet, an RPC that nobody watched. Tankard is
+built so a judge who arrives on any day of judging sees a working product.
+
+- **The board cannot empty.** Markets 8 to 12 are evergreen: real questions
+  (Gno mainnet launch, testnet resets, build counts) with close dates in 2027,
+  seeded on both sides. A keeper script (`scripts/keeper.py`) plans and creates
+  more from `docs/evergreen-markets.json`, and refuses to run if a wallet would
+  drop below its reserve floor.
+- **Wallets are above their floors.** `scripts/health.py` checks ten things a
+  visitor would hit, including key balances against floors (12 GNOT for the
+  deployer, 1.5 GNOT for the agent), and exits non-zero when something needs a
+  human. `scripts/ops.py` prints the operator's one-screen view: board by phase,
+  money on the table, wallet floors, the agent's last decisions, and the kill
+  switch state.
+- **Nothing gets stuck.** A market with no proposal 7 days after close voids and
+  refunds every stake. A court case unruled for 14 days voids and returns every
+  bond. A claim nobody counters finalizes and pays out without the operator.
+- **What is outside our control, honestly:** onyx-1 is a testnet. Its operators
+  can reset it, and a reset would take the realm, the balances and the markets
+  with it. We asked in the organizers' Q&A thread whether a reset is planned
+  before judging and have not had an answer. If a reset happens, `scripts/redeploy.sh`
+  redeploys the realm and `scripts/keeper.py` reseeds the board, and the app
+  falls back to the previous realm version automatically. [docs/RUNBOOK.md](docs/RUNBOOK.md)
+  has the step-by-step for each failure mode.
 
 ## Security and keys
 
@@ -110,12 +166,19 @@ The realm is the API. An agent reads with `vm/qeval` and writes with
 - The app marks known agent addresses on the leaderboard from a list in this
   repo, not from on-chain state. The realm cannot tell a person from a program,
   and it does not try.
+- It has run the whole life of a market, not just bets: it proposed the result on
+  market 14 with its evidence note on chain and claimed 0.297 GNOT; on market 13
+  another wallet proposed "No", the agent counter-proposed "Yes" with a 2 GNOT
+  bond, the window expired and it claimed 0.476 GNOT. It also refused a counter
+  it wanted because the bond would have broken its own risk cap, and logged the
+  refusal with its reason. `docs/agent-log/decisions.jsonl` is that log.
 
 ## Roadmap
 
 - Community-created markets with a stake bond (anyone can be a barkeep)
 - AMM-style dynamic odds curves as an alternative to pure parimutuel
-- Market categories, comments and a feed of big bets in the web app
+- Comments on markets, and an indexer so the activity feed survives a long
+  history without re-reading the whole realm on every page load
 
 ## License
 
