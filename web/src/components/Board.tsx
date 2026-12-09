@@ -62,7 +62,7 @@ export default function Board({ addr }: { addr: string | null }) {
         </div>
         <div className="grid grid-cols-3 gap-3 max-w-xl mx-auto mt-8">
           {[['Markets', board ? String(board.count) : '...'], ['In the pots', board ? gnot(staked) : '...'], ['Forecasters', board ? String(board.bettors) : '...']].map(([k, v]) => (
-            <div key={k} className="card py-3"><div className="font-display text-2xl num">{v}</div><div className="text-xs text-mute">{k}</div></div>
+            <div key={k} className="card py-3"><div className="font-display text-xl sm:text-2xl num whitespace-nowrap">{v}</div><div className="text-xs text-mute">{k}</div></div>
           ))}
         </div>
       </section>
@@ -73,7 +73,7 @@ export default function Board({ addr }: { addr: string | null }) {
             {cats.map((c) => (
               <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1.5 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute hover:text-cream'}`}>{c}</button>
             ))}
-            <input className="!w-44 !py-1.5 !text-sm ml-auto" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="!w-full sm:!w-44 !py-1.5 !text-sm sm:ml-auto" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           {err && <ErrorBox message={err} retry={load} />}
           {!board && !err && <div className="grid sm:grid-cols-2 gap-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-56" />)}</div>}

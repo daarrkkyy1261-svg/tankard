@@ -24,11 +24,13 @@ export default function Header({ addr, onConnect, hash }: { addr: string | null;
           <span className="font-display text-2xl text-glow">Tankard</span>
           <span className="text-mute text-xs hidden md:inline border border-edge rounded-full px-2 py-0.5">Tavern Court</span>
         </a>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          {links.map(([h, l]) => (
-            <a key={h} href={h} className={active(h) ? 'text-glow' : 'text-cream/80 hover:text-glow'}>{l}</a>
-          ))}
-          {addr && <a href={`#/profile/${addr}`} className={hash.startsWith('#/profile') ? 'text-glow' : 'text-cream/80 hover:text-glow'}>{addr === ADMIN ? 'Me (barkeep)' : 'Me'}</a>}
+        <nav className="flex items-center gap-3 text-sm max-w-full">
+          <div className="flex items-center gap-x-4 sm:gap-x-5 overflow-x-auto whitespace-nowrap py-1">
+            {links.map(([h, l]) => (
+              <a key={h} href={h} className={active(h) ? 'text-glow' : 'text-cream/80 hover:text-glow'}>{l}</a>
+            ))}
+            {addr && <a href={`#/profile/${addr}`} className={hash.startsWith('#/profile') ? 'text-glow' : 'text-cream/80 hover:text-glow'}>{addr === ADMIN ? 'Me (barkeep)' : 'Me'}</a>}
+          </div>
           {addr ? (
             <span className="card px-3 py-1.5 text-xs flex items-center gap-2"><Avatar addr={addr} size={18} />{shortAddr(addr)}</span>
           ) : (
