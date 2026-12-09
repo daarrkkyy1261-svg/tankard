@@ -62,6 +62,12 @@ house half of the fee plus rounding dust, a loser's claim is refused without
 moving a coin, and a second claim aborts instead of paying twice. The generator
 is seeded (20261218) so any failure replays exactly.
 
+Every suite also runs from a clean toolchain with one command: `./scripts/ci.sh`
+fetches the released Gno v1.8.1 binaries and a matching GNOROOT into a cache,
+then runs the four Gno packages, the Python suites, the secret audit and the web
+lint, tests and build, with no dependence on a local Gno install. The equivalent
+GitHub Actions workflow is in [docs/CI.md](docs/CI.md).
+
 A judge can check the claims rather than take them: the app's **receipts page**
 (`#/proof`) shows the realm's live balance against everything it owes, plus the
 test counts, the fuzz rounds and the end-to-end check count. Every number on it
