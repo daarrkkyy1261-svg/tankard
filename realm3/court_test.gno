@@ -28,8 +28,11 @@ func bal(u address) int64 { return banker.NewReadonlyBanker().GetCoin(u, "ugnot"
 
 func expectAbort(t *testing.T, rlm realm, u address, name string, f func(realm)) {
 	t.Helper()
+	// The realm has to be switched outside the recovered closure: a SetRealm
+	// inside it does not take effect, so the call would run as whoever was set
+	// last and the test would pass or fail for the wrong reason.
+	testing.SetRealm(testing.NewUserRealm(u))
 	if r := revive(func() {
-		testing.SetRealm(testing.NewUserRealm(u))
 		f(cross(rlm))
 	}); r == nil {
 		t.Fatalf("expected abort: %s", name)

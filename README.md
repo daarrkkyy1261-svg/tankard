@@ -50,9 +50,17 @@ market page or on gnoweb.
 
 ![A settled market, with its settlement trail](docs/screenshots/market_v3.png)
 
-The unit suite covers all of it: 13 tests in `realm3/`, 8 in `realm2/`, 9 in the
+The unit suite covers all of it: 14 tests in `realm3/`, 8 in `realm2/`, 9 in the
 shared `pm` package (one of them a 343-combination grid over stakes and winning
 outcomes), 28 in the trading agent's decision layer, 4 in the web helpers.
+
+One of the realm tests is a fuzz: `TestClaimAccountingFuzz` plays 60 randomised
+rounds with stakes from the 1000 ugnot minimum to millions, on both sides, and
+balances the books after every one. A winner is never paid less than their
+stake, the realm never pays out more than the pot, what it keeps is exactly the
+house half of the fee plus rounding dust, a loser's claim is refused without
+moving a coin, and a second claim aborts instead of paying twice. The generator
+is seeded (20261218) so any failure replays exactly.
 
 ## Architecture
 
