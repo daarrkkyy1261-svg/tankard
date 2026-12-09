@@ -22,8 +22,13 @@ else
 fi
 
 echo "history matches (added lines):"
-if git log --all -p --pretty=format: 2>/dev/null | grep -E '^\+' | grep -qE "$patterns"; then
-  git log --all -p --pretty=format: | grep -nE '^\+' | grep -E "$patterns" | head -5
+# This script's own pattern line is the one string in the repo that looks like a
+# secret by design, so the scan skips its own definition.
+hits=$(git log --all -p --pretty=format: 2>/dev/null | grep -E '^\+' \
+  | grep -vE 'check-secrets|^\+patterns=|^\+\s*git (log|grep)' \
+  | grep -E "$patterns" | head -5)
+if [ -n "$hits" ]; then
+  echo "$hits"
   fail=1
 else
   echo "  none"
