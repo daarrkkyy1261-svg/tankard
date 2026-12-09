@@ -9,13 +9,13 @@ export default function Header({ addr, onConnect }: { addr: string | null; onCon
     }
   }
   return (
-    <header className="flex items-center justify-between py-5">
+    <header className="flex flex-wrap items-center justify-between gap-y-3 py-5">
       <a href="#/" className="flex items-baseline gap-2">
         <span className="text-2xl">🍺</span>
         <span className="font-display text-2xl tracking-wide text-glow">Tankard</span>
         <span className="text-mute text-sm hidden sm:inline">the tavern's prediction market</span>
       </a>
-      <nav className="flex items-center gap-4 text-sm">
+      <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <a href="#/" className="text-cream hover:text-glow">Board</a>
         <a href="#/portfolio" className="text-cream hover:text-glow">My tankards</a>
         <a href="#/leaderboard" className="text-cream hover:text-glow">Leaderboard</a>
