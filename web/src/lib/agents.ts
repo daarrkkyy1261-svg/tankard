@@ -7,8 +7,8 @@ export type Agent = { address: string; name: string; what: string }
 export const AGENTS: Agent[] = [
   {
     address: 'g1lyeudy523n74vslvd25qmsqca6t6v0csua622k',
-    name: 'seeder bot',
-    what: 'scripts/agent_bot.py, seeds empty markets and fades long shots',
+    name: 'Tavern agent',
+    what: 'scripts/agent_bot.py: reads the evidence, sizes with capped quarter Kelly, proposes results and disputes claims',
   },
 ]
 
