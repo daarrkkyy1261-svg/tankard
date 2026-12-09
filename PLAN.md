@@ -184,3 +184,12 @@ Anyone opens a market. Anyone can propose the result by posting a bond. A short 
 ## Status
 - [x] R1-R7 realm2 written + 8 tests green (Dec 9 9:07 PM)  - [x] W1-W5 (Dec 9 9:11 PM)  - [x] W6  - [x] D1 (Dec 9 9:24 PM: markets 5 settled undisputed, 6 disputed+ruled, 7 disputed+voided, all claimed)  - [x] D2 (v2 video 100s published, Dec 9 10:06 PM)  - [x] D3 draft
 - Dec 9 9:07 PM IST - realm2 (tankardv2) DEPLOYED to onyx-1 (h1737539), inert until organizer enables. Needs approval post (parent must relay user's OK on exact words).
+
+## Self-critique vs judging weights (Dec 9 10:37 PM)
+Technical (40): weakest points found by reading court.gno: (1) the court is one address, (2) proposer bond is uncapped so a whale can price out disputes, (3) the admin may bet on markets it rules, (4) only 4 web tests. Docs/demo (20): no threat model (added docs/THREAT_MODEL.md). Appeal/creativity: the escalation game is the differentiator, so it should be real, not just a barkeep.
+Plan v3 (realm3, package tankardv3, new path, needs organizer enable again, v2 stays live as fallback):
+- [ ] V1 escalating bonds: each counter-claim needs 2x the last bond and restarts the window; 3 claims max, then the barkeep rules. Last standing claim wins all losing bonds.
+- [ ] V2 cap the first bond (1 to 10 GNOT) so bonds cannot price out challengers.
+- [ ] V3 admin cannot bet.
+- [ ] V4 tests for each (escalation chain, cap, admin ban, payouts balance) + gnodev/onyx-1 run.
+- [ ] V5 web: escalation UI (claim chain on the market page), docs, video re-cut, Q&A enable request (exact words go to parent first).
