@@ -261,3 +261,26 @@ Two tracks. Track B exists because the user's last project died when its test mo
 - A3 practice market: market 13 closes 19:53 UTC Dec 10 with the agent holding both sides and an evidence file whose verdict is Yes. Next run: let the agent propose, then have bettor1 dispute the opposite way to exercise the dispute path, then finalize and claim.
 
 Order: B1, B4, B3, A1, A2, A3, A6, B2, B6, B5, A4, A5, A7, B7, B8, A8.
+
+## Skeptical-judge pass (Dec 10 2:40 AM IST)
+
+Reviewed every route as a judge would on a fresh browser, desktop (1440px) and phone (390px), clicking each flow: board, market, create, portfolio, leaderboard, court, how it works, agent, demo.
+
+Fixed this pass:
+- T6 [x] Phone navigation: the header collapsed to nothing usable below 720px. Now it shows the wallet chip and a labelled hamburger menu with all six destinations; focus rings and `aria-expanded` included.
+- T7 [x] Board cards for markets that are past betting: they used to show "0%" and a dead bet button. They now carry a state line ("challenge window closes in 6 hours", "in court, ruling due", "settled: Yes") so the board reads like a live product at any phase.
+- T8 [x] Claimable winnings were invisible until you found the market. A `ClaimNotice` now sits at the top of the board and the market page for the connected wallet, with the amount and a one-click claim.
+- T9 [x] Profile hit-rate was divided by 100 twice (the realm already sends whole percent), so a 71% record rendered as 0.7%.
+- T10 [x] Agent page (`#/agent`): strategy constants read from `agent_core.py`, per-market belief vs price edge table, a paper replay at final odds, and the last 40 decisions. `scripts/publish_agent.py` regenerates `web/public/agent/summary.json` from the same code the bot runs, so the page cannot drift from the bot.
+- T11 [x] Court page rebuilt as a docket: per-case claim chain with bonds and deadlines, money at stake, "what happens next" per phase.
+- T12 [x] Chart axis labels and legend were unreadable at phone size (10px at 390px wide); bumped to 17px with heavier strokes, verified in a fresh 390px screenshot.
+- T13 [x] Human challenge windows ("2 days after a proposal") instead of raw seconds; bettor/bettors pluralisation.
+- T14 [x] Route code-splitting with hover prefetch, a read cache with in-flight dedupe and one retry on transient RPC errors, cache busting after every write.
+- T15 [x] Accessibility sweep: labelled radio group for bet outcomes, labels on every input, live regions for payout preview / toasts / errors, skip link, aria-pressed filters, chart aria-labels, screen-reader loading text.
+
+Next most valuable, in order:
+- X1 [ ] Activity feed on the board (last N on-chain events with links to gnoweb), so the app looks alive to a judge who lands cold.
+- X2 [ ] Comments per market. Needs a realm change (v4) and a migration plan, so it is scoped after the judging-window freeze.
+- X3 [ ] Share cards: OG/Twitter meta per market with the question and current odds, so links posted in the hackathon gallery preview properly.
+- X4 [ ] Gas-cost note in the README (judges ask what a bet actually costs).
+- X5 [ ] A4 risk limits from the production program: per-market, per-day and total exposure caps plus a documented kill switch file.
