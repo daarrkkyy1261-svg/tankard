@@ -6,6 +6,7 @@ import Create from './components/Create'
 import Court from './components/Court'
 import Leaders from './components/Leaders'
 import ProfilePage from './components/ProfilePage'
+import HowItWorks from './components/HowItWorks'
 import { ToastProvider } from './components/ui'
 import { isMock } from './lib/mock'
 import { GNOWEB, REALM_PATH, initRealm } from './lib/gno'
@@ -35,6 +36,7 @@ export default function App() {
   else if (hash.startsWith('#/create')) page = <Create addr={addr} />
   else if (hash.startsWith('#/court')) page = <Court addr={addr} />
   else if (hash.startsWith('#/leaders')) page = <Leaders />
+  else if (hash.startsWith('#/how')) page = <HowItWorks />
   else page = <Board addr={addr} />
 
   return (

@@ -6,6 +6,7 @@ const links = [
   ['#/court', 'Court'],
   ['#/leaders', 'Leaders'],
   ['#/create', 'Open a market'],
+  ['#/how', 'How it works'],
 ]
 
 export default function Header({ addr, onConnect, hash }: { addr: string | null; onConnect: (a: string) => void; hash: string }) {
