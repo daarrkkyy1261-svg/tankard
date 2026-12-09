@@ -241,6 +241,96 @@ class TestExposure(unittest.TestCase):
         self.assertIn("exposure cap", d[-1]["reason"])
 
 
+class TestStrategyV2(unittest.TestCase):
+    """v2: thin evidence sizes down, and a bet has to earn back what it costs."""
+
+    def test_shrinkage_pulls_a_belief_toward_the_price(self):
+        self.assertAlmostEqual(core.shrunk_belief(0.9, 0.5, 1.0), 0.9)
+        self.assertAlmostEqual(core.shrunk_belief(0.9, 0.5, 0.5), 0.7)
+        self.assertAlmostEqual(core.shrunk_belief(0.1, 0.5, 0.0), 0.5)
+
+    def test_one_source_is_thin_evidence(self):
+        ev = evidence()
+        self.assertEqual(core.evidence_weight(ev, now=1_800_000_000), core.THIN_EVIDENCE_WEIGHT)
+
+    def test_two_fresh_sources_are_full_weight(self):
+        ev = evidence()
+        ev["sources"] = ["https://a.test", "https://b.test"]
+        checked = 1_800_000_000
+        ev["updated"] = __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ",
+                                                    __import__("time").gmtime(checked))
+        self.assertEqual(core.evidence_weight(ev, now=checked + 3600), 1.0)
+
+    def test_a_stale_file_goes_back_to_thin(self):
+        ev = evidence()
+        ev["sources"] = ["https://a.test", "https://b.test"]
+        checked = 1_800_000_000
+        ev["updated"] = __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ",
+                                                    __import__("time").gmtime(checked))
+        late = checked + (core.FRESH_HOURS + 1) * 3600
+        self.assertEqual(core.evidence_weight(ev, now=late), core.THIN_EVIDENCE_WEIGHT)
+
+    def test_expected_profit_is_zero_at_a_fair_price(self):
+        self.assertAlmostEqual(core.expected_profit(1_000_000, 0.5, 2.0), 0.0)
+        self.assertAlmostEqual(core.expected_profit(1_000_000, 0.62, 1.9), 178_000.0)
+
+    def test_cost_gate_rejects_a_bet_that_gas_eats(self):
+        ok, need, note = core.cost_gate(1_000_000, 0.62, 1.9, cost=500_000)
+        self.assertFalse(ok)
+        self.assertEqual(need, 2_808_989)          # 500000 / 0.178, rounded up
+        self.assertIn("does not cover", note)
+
+    def test_cost_gate_accepts_a_stake_big_enough(self):
+        ok, _, note = core.cost_gate(3_000_000, 0.62, 1.9, cost=500_000)
+        self.assertTrue(ok)
+        self.assertIn("covers", note)
+
+    def test_cost_gate_refuses_a_belief_below_the_price(self):
+        ok, need, note = core.cost_gate(1_000_000, 0.4, 1.9, cost=500_000)
+        self.assertFalse(ok)
+        self.assertIsNone(need)
+        self.assertIn("does not beat the price", note)
+
+    def test_a_thin_file_bets_smaller_than_a_fresh_one(self):
+        thin = evidence(belief=0.9)
+        fat = evidence(belief=0.9)
+        fat["sources"] = ["https://a.test", "https://b.test"]
+        fat["updated"] = __import__("time").strftime("%Y-%m-%dT%H:%M:%SZ",
+                                                     __import__("time").gmtime(1_800_000_000))
+        now = 1_800_000_000
+        wide = {"max_bankroll_pct": 50, "max_bet": 100_000_000}
+        pools = (50_000_000, 50_000_000)
+        stake_thin = core.decide([market(pools=pools)], {1: thin}, now, 10_000_000,
+                                 core.DAILY_CAP, core.BOND_BUDGET, limits=wide)[0]
+        stake_fat = core.decide([market(pools=pools)], {1: fat}, now, 10_000_000,
+                                core.DAILY_CAP, core.BOND_BUDGET, limits=wide)[0]
+        self.assertEqual(stake_thin["kind"], "bet")
+        self.assertEqual(stake_fat["kind"], "bet")
+        self.assertLess(stake_thin["amount"], stake_fat["amount"])
+        self.assertEqual(stake_thin["evidenceWeight"], core.THIN_EVIDENCE_WEIGHT)
+        self.assertEqual(stake_fat["evidenceWeight"], 1.0)
+
+    def test_the_cost_gate_can_be_switched_on(self):
+        ev = evidence(belief=0.9)
+        ev["sources"] = ["https://a.test", "https://b.test"]
+        off = core.decide([market()], {1: ev}, 1_800_000_000, 10_000_000,
+                          core.DAILY_CAP, core.BOND_BUDGET)[0]
+        on = core.decide([market()], {1: ev}, 1_800_000_000, 10_000_000,
+                         core.DAILY_CAP, core.BOND_BUDGET,
+                         limits={"min_ev_cover": core.MIN_EV_COVER})[0]
+        self.assertEqual(off["kind"], "bet")
+        self.assertEqual(on["kind"], "skip")
+        self.assertIn("costs to place", on["reason"])
+
+    def test_a_live_sized_bet_reports_what_it_earns_after_gas(self):
+        ev = evidence(belief=0.9)
+        ev["sources"] = ["https://a.test", "https://b.test"]
+        d = core.decide([market(pools=(50_000_000, 50_000_000))], {1: ev},
+                        1_800_000_000, 10_000_000, core.DAILY_CAP, core.BOND_BUDGET)[0]
+        self.assertEqual(d["kind"], "bet")
+        self.assertIsNotNone(d["evAfterCost"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

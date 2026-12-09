@@ -18,9 +18,12 @@ The agent's beliefs live in evidence files (docs/agent-evidence/<market>.json):
 
 A belief without a source is not evidence, so the loader rejects it.
 """
+import calendar
 import glob
 import json
+import math
 import os
+import time
 
 # Risk limits. Every one of these is enforced before a transaction is built.
 MIN_EDGE = 0.05            # 5 points of probability over the market price
@@ -35,6 +38,19 @@ BOND_BUDGET = 3_000_000    # what we will put behind proposals and disputes toda
 MAX_MARKET_EXPOSURE = 4_000_000  # open stake we allow in any one market
 MAX_TOTAL_EXPOSURE = 10_000_000  # open stake we allow across the whole book
 
+# Strategy v2. Two changes over v1, both about not paying more than a bet is worth.
+#
+# 1. Thin evidence sizes down instead of betting at face value. A belief backed
+#    by one source, or by a file nobody has touched in two days, is pulled
+#    halfway back to the market price before it is sized.
+# 2. A bet has to earn more than it costs to place. On onyx-1 a transaction is
+#    about 0.5 GNOT, so a 1 GNOT bet at a five point edge is a loss after gas.
+#    expected_profit() and the cost gate below make that visible instead of
+#    hiding it in the bankroll.
+THIN_EVIDENCE_WEIGHT = 0.5   # how much of a thin belief we still believe
+FRESH_HOURS = 48             # a belief older than this is treated as thin
+MIN_EV_COVER = 1.0           # expected profit must cover this multiple of a transaction
+
 
 def implied_probs(market):
     """Parimutuel implied probabilities, from the realm's own basis points."""
@@ -46,6 +62,57 @@ def implied_probs(market):
 
 def edge(belief, implied):
     return belief - implied
+
+
+def shrunk_belief(belief, implied, weight=1.0):
+    """Pull a belief toward the market price by `weight`. Weight 1.0 leaves it
+    alone; 0.0 would mean the price is the only thing we trust."""
+    w = max(0.0, min(1.0, weight))
+    return implied + (belief - implied) * w
+
+
+def evidence_weight(ev, now=None):
+    """How much to trust one evidence file: 1.0 for two or more sources checked
+    recently, THIN_EVIDENCE_WEIGHT for anything less."""
+    if not ev or ev.get("error"):
+        return 0.0
+    sources = [s for s in (ev.get("sources") or []) if s]
+    if len(sources) < 2:
+        return THIN_EVIDENCE_WEIGHT
+    stamp = ev.get("updated")
+    if not stamp or now is None:
+        return THIN_EVIDENCE_WEIGHT
+    try:
+        checked = calendar.timegm(time.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ"))
+    except (TypeError, ValueError):
+        return THIN_EVIDENCE_WEIGHT
+    if checked > now:                      # clock skew, or a file from the future
+        return 1.0
+    if (now - checked) > FRESH_HOURS * 3600:
+        return THIN_EVIDENCE_WEIGHT
+    return 1.0
+
+
+def expected_profit(stake, belief, multiplier):
+    """What a bet of `stake` is worth in expectation, in ugnot. multiplier is
+    the realm's payout per unit staked on a win, so a fair bet returns 1.0."""
+    if stake <= 0 or not multiplier:
+        return 0.0
+    return stake * (belief * float(multiplier) - 1.0)
+
+
+def cost_gate(stake, belief, multiplier, cost=TX_COST, cover=MIN_EV_COVER):
+    """Would a bet this size earn back what it costs to place? Returns
+    (ok, needed, reason); `needed` is the stake that would clear the bar."""
+    unit = belief * float(multiplier) - 1.0
+    if unit <= 0:
+        return False, None, "the belief does not beat the price at all"
+    need = int(math.ceil(cost * cover / unit))
+    got = expected_profit(stake, belief, multiplier)
+    if got >= cost * cover:
+        return True, need, "expected profit %.0f covers the %.0f it costs to place" % (got, cost * cover)
+    return False, need, ("expected profit %.0f does not cover the %.0f it costs to place "
+                         "(needs a stake of %d)" % (got, cost * cover, need))
 
 
 def kelly_fraction(p, multiplier):
@@ -156,15 +223,17 @@ def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None,
                max_pool_pct=MAX_POOL_PCT, max_bet=MAX_BET, reserve=RESERVE,
                tx_cost=TX_COST, daily_cap=DAILY_CAP, bond_budget=BOND_BUDGET,
                max_market_exposure=MAX_MARKET_EXPOSURE,
-               max_total_exposure=MAX_TOTAL_EXPOSURE)
+               max_total_exposure=MAX_TOTAL_EXPOSURE, min_ev_cover=None)
     lim.update(limits or {})
     exp = exposure or {"by_market": {}, "total": 0}
     exp = {"by_market": dict(exp.get("by_market", {})), "total": exp.get("total", 0)}
     decisions = []
 
-    def add(kind, market, reason, outcome=None, amount=0):
-        decisions.append({"kind": kind, "market": market["id"], "question": market["question"],
-                          "outcome": outcome, "amount": amount, "reason": reason})
+    def add(kind, market, reason, outcome=None, amount=0, **extra):
+        d = {"kind": kind, "market": market["id"], "question": market["question"],
+             "outcome": outcome, "amount": amount, "reason": reason}
+        d.update(extra)
+        decisions.append(d)
 
     for m in markets:
         ev = evidence.get(m["id"])
@@ -219,7 +288,15 @@ def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None,
 
         # 4. a trade where our belief beats the price
         if m["acceptingBets"] and ev:
-            stake, why = size_bet(ev["belief"], m, ev["outcome"], bankroll, lim)
+            # v2: a belief with one source, or one nobody has refreshed in two
+            # days, is pulled back toward the price before it is sized.
+            weight = evidence_weight(ev, now)
+            implied = implied_probs(m)[ev["outcome"]]
+            belief = shrunk_belief(ev["belief"], implied, weight)
+            stake, why = size_bet(belief, m, ev["outcome"], bankroll, lim)
+            if weight < 1.0:
+                why = "%s (belief %.2f pulled to %.2f toward the price on thin evidence)" % (
+                    why, ev["belief"], belief)
             if stake:
                 room_market = lim["max_market_exposure"] - exp["by_market"].get(m["id"], 0)
                 room_total = lim["max_total_exposure"] - exp["total"]
@@ -237,8 +314,24 @@ def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None,
                         % (capped, market_min(m)))
                     continue
                 stake = capped
+            if stake:
+                mult = m["outcomes"][ev["outcome"]].get("multiplier")
+                try:
+                    mult = float(str(mult).lstrip("x"))
+                except (TypeError, ValueError):
+                    mult = None
+                if mult:
+                    ok, need, note = cost_gate(stake, belief, mult, lim["tx_cost"],
+                                               lim.get("min_ev_cover") or 0.0)
+                    if lim.get("min_ev_cover") is not None and not ok:
+                        add("skip", m, "wanted %d but " % stake + note,
+                            evAfterCost=expected_profit(stake, belief, mult) - lim["tx_cost"])
+                        continue
             if stake and stake + lim["tx_cost"] <= daily_left:
-                add("bet", m, why, outcome=ev["outcome"], amount=stake)
+                add("bet", m, why, outcome=ev["outcome"], amount=stake,
+                    beliefUsed=round(belief, 4), evidenceWeight=weight,
+                    evAfterCost=(round(expected_profit(stake, belief, mult) - lim["tx_cost"])
+                                 if mult else None))
                 bankroll -= stake + lim["tx_cost"]
                 daily_left -= stake + lim["tx_cost"]
                 exp["by_market"][m["id"]] = exp["by_market"].get(m["id"], 0) + stake

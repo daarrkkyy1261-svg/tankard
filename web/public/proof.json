@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T23:09:02Z",
+  "generated_at": "2026-12-09T23:44:31Z",
   "chain": {
     "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
     "balance_ugnot": 36650000,
@@ -23,11 +23,11 @@
     },
     {
       "suite": "pm, the parimutuel package",
-      "functions": 9
+      "functions": 10
     },
     {
       "suite": "the trading agent's decision layer",
-      "functions": 28
+      "functions": 39
     },
     {
       "suite": "the web helpers",

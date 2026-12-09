@@ -23,6 +23,24 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "web", "public", "proof.json")
 
 
+def count_ran(path="scripts/test_agent_core.py"):
+    """Run the Python suite and report what unittest actually collected.
+
+    Counting `def test_` lines is not the same thing: a class defined twice, or
+    a method shadowed by a later one of the same name, inflates the count without
+    adding a test. That happened here once (a duplicated class made the page say
+    50 when 39 ran), so the number now comes from the runner itself."""
+    try:
+        out = subprocess.run([sys.executable, os.path.join(ROOT, path)], cwd=ROOT,
+                             capture_output=True, text=True, timeout=180)
+        m = re.search(r"Ran (\d+) tests?", (out.stderr or "") + (out.stdout or ""))
+        if m:
+            return int(m.group(1))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return count(path, r"^\s*def test_")
+
+
 def count(path, pattern):
     n = 0
     for f in glob.glob(os.path.join(ROOT, path), recursive=True):
@@ -76,7 +94,7 @@ def main():
             {"suite": "realm3, the court", "functions": count("realm3/*_test.gno", r"^func Test")},
             {"suite": "realm2, the two-claim court", "functions": count("realm2/*_test.gno", r"^func Test")},
             {"suite": "pm, the parimutuel package", "functions": count("pm/*_test.gno", r"^func Test")},
-            {"suite": "the trading agent's decision layer", "functions": count("scripts/test_agent_core.py", r"^\s*def test_")},
+            {"suite": "the trading agent's decision layer", "functions": count_ran()},
             {"suite": "the web helpers", "functions": count("web/src/**/*.test.ts", r"\b(?:it|test)\(")},
         ],
         "fuzz_rounds": fuzz_rounds,
