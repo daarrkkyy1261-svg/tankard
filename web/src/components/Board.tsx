@@ -21,6 +21,7 @@ function OddsBar({ outcomes }: { outcomes: BoardT['markets'][0]['outcomes'] }) {
 export default function Board() {
   const [board, setBoard] = useState<BoardT | null>(null)
   const [err, setErr] = useState('')
+  const [cat, setCat] = useState('all')
 
   useEffect(() => {
     const load = () => fetchBoard().then(setBoard).catch((e) => setErr(String(e)))
@@ -32,8 +33,11 @@ export default function Board() {
   if (err) return <p className="text-bad mt-8">Could not reach the tavern chain: {err}</p>
   if (!board) return <p className="text-mute mt-8">Raising tankards...</p>
 
-  const open = board.markets.filter((m) => m.status === 'open')
-  const settled = board.markets.filter((m) => m.status !== 'open')
+  const cats = ['all', ...Array.from(new Set(board.markets.map((m) => m.category)))]
+  const inCat = (m: { category: string }) => cat === 'all' || m.category === cat
+  const totalStaked = board.markets.reduce((a, m) => a + m.totalPool, 0)
+  const open = board.markets.filter((m) => m.status === 'open' && inCat(m))
+  const settled = board.markets.filter((m) => m.status !== 'open' && inCat(m))
 
   return (
     <div>
@@ -41,13 +45,19 @@ export default function Board() {
         <h1 className="font-display text-3xl">Open markets</h1>
         <p className="text-mute text-sm">house fee {(board.feeBps / 100).toFixed(0)}% on the losing side</p>
       </div>
+      <p className="text-mute text-xs mb-3">{board.count} markets · {gnot(totalStaked)} ever staked</p>
+      <div className="flex flex-wrap gap-2 mb-4">
+        {cats.map((c) => (
+          <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute'}`}>{c}</button>
+        ))}
+      </div>
       {open.length === 0 && <p className="text-mute">No open markets right now. The barkeep is chalking up the next one.</p>}
       <div className="grid gap-4 md:grid-cols-2">
         {open.map((m) => (
           <a key={m.id} href={`#/market/${m.id}`} className="card p-5 block hover:border-deep transition-colors">
             <div className="flex justify-between items-start gap-3">
               <h2 className="font-display text-xl leading-snug">{m.question}</h2>
-              <span className="text-xs text-mute whitespace-nowrap">{timeLeft(m.closeTime)}</span>
+              <span className="text-xs text-mute whitespace-nowrap">{m.acceptingBets ? timeLeft(m.closeTime) : 'awaiting result'}</span>
             </div>
             <OddsBar outcomes={m.outcomes} />
             <div className="flex justify-between mt-3 text-xs text-mute">
