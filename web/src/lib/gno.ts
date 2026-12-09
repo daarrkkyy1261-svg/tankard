@@ -121,7 +121,7 @@ function norm(m: any): Market {
 // The realm the app serves. 3 = tankardv3 (escalating bonds). Flip to 3 once
 // the organizers enable tankardv3 on gnoweb, so the realm link in the footer
 // works for visitors. ?v=3 or ?v=2 forces a version for demos.
-export const PREFERRED: 2 | 3 = 2
+export const PREFERRED: 2 | 3 = 3
 
 export async function initRealm(): Promise<number> {
   const forced = Number(new URLSearchParams(window.location.search).get('v'))
