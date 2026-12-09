@@ -222,7 +222,8 @@ Appeal (20):
 Creativity (20):
 - C1 [x] Make the court legible: a claim chain timeline with bonds and deadlines, and a "what happens next" line at every phase.
 Docs and demo (20):
-- D1 [ ] Re-cut the demo video once the parent supplies the voice clips.
+- D1 [~] Re-cut the demo video: v3 script, shots and assemble script are ready in docs/video/v3/ (7 lines, one wav each, assembles to 1920x1080). Waiting on the parent for vo1-vo7.wav.
+- D4 [x] Court docket has live content: markets 15 (onyx-1 block production) and 16 (Tankard health check) opened Dec 10 with money on both sides; 15 goes through a challenge round, 16 to court. Runbook has the pre-judging recipe.
 - D2 [x] README: product screenshots, architecture diagram, an agent section, and honest limits.
 
 Order of work: T1, A1, T3, T2, A2, A3, T4, T5, C1, D1, D2. Each item ships as its own tested commit.
