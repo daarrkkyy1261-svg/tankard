@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import Board from './components/Board'
-import Market from './components/Market'
-import Portfolio from './components/Portfolio'
-import Admin from './components/Admin'
-import Leaderboard from './components/Leaderboard'
+import MarketPage from './components/MarketPage'
+import Create from './components/Create'
+import Court from './components/Court'
+import Leaders from './components/Leaders'
+import ProfilePage from './components/ProfilePage'
+import { ToastProvider } from './components/ui'
+import { isMock } from './lib/mock'
+import { GNOWEB, REALM_PATH } from './lib/gno'
 
 function useHashRoute() {
   const [hash, setHash] = useState(window.location.hash)
   useEffect(() => {
-    const fn = () => setHash(window.location.hash)
+    const fn = () => { setHash(window.location.hash); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', fn)
     return () => window.removeEventListener('hashchange', fn)
   }, [])
@@ -22,19 +26,28 @@ export default function App() {
 
   let page
   const mkt = hash.match(/^#\/market\/(\d+)/)
-  if (mkt) page = <Market id={Number(mkt[1])} addr={addr} />
-  else if (hash.startsWith('#/portfolio')) page = <Portfolio addr={addr} />
-  else if (hash.startsWith('#/admin')) page = <Admin addr={addr} />
-  else if (hash.startsWith('#/leaderboard')) page = <Leaderboard />
-  else page = <Board />
+  const prof = hash.match(/^#\/profile\/(g1[a-z0-9]+)/)
+  if (mkt) page = <MarketPage id={Number(mkt[1])} addr={addr} />
+  else if (prof) page = <ProfilePage who={prof[1]} />
+  else if (hash.startsWith('#/create')) page = <Create addr={addr} />
+  else if (hash.startsWith('#/court')) page = <Court addr={addr} />
+  else if (hash.startsWith('#/leaders')) page = <Leaders />
+  else page = <Board addr={addr} />
 
   return (
-    <div className="max-w-3xl mx-auto px-4 pb-16">
-      <Header addr={addr} onConnect={setAddr} />
-      {page}
-      <footer className="text-mute text-xs mt-16 text-center">
-        Tankard runs entirely on a Gno.land realm on the onyx-1 testnet. Parimutuel pools, 2% house fee on the losing side.
-      </footer>
-    </div>
+    <ToastProvider>
+      <div className="px-4">
+        {isMock() && <div className="text-center text-xs bg-[#3a2c1a] text-glow py-1 -mx-4">Preview data for design review. Not live chain state.</div>}
+        <Header addr={addr} onConnect={setAddr} hash={hash} />
+        <main className="max-w-5xl mx-auto pb-20 fade-in" key={hash}>{page}</main>
+        <footer className="max-w-5xl mx-auto text-mute text-xs pb-10 pt-6 border-t border-edge flex flex-wrap gap-x-6 gap-y-1 justify-between">
+          <span>Tankard runs entirely in a Gno.land realm on the onyx-1 testnet. No backend, no custody.</span>
+          <span className="flex gap-4">
+            <a className="underline" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">realm on gnoweb</a>
+            <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>
+          </span>
+        </footer>
+      </div>
+    </ToastProvider>
   )
 }

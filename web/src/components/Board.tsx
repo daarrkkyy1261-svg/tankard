@@ -1,91 +1,114 @@
-import { useEffect, useState } from 'react'
-import { fetchBoard, gnot, timeLeft, type Board as BoardT } from '../lib/gno'
+import { useEffect, useMemo, useState } from 'react'
+import { fetchBoard, fetchActivity, gnot, countdown, ago, shortAddr, type Board as BoardT, type Market, type FeedEvent } from '../lib/gno'
+import { Pill, Spark, Skeleton, Empty, ErrorBox, Avatar, outcomeColor } from './ui'
 
-function OddsBar({ outcomes }: { outcomes: BoardT['markets'][0]['outcomes'] }) {
+function Card({ m }: { m: Market }) {
+  const lead = m.outcomes.reduce((b, o, i) => (o.probBps > m.outcomes[b].probBps ? i : b), 0)
   return (
-    <div className="flex flex-col gap-1 mt-3">
-      {outcomes.map((o, i) => (
-        <div key={i} className="flex items-center gap-2 text-xs">
-          <span className="w-20 truncate text-mute">{o.name}</span>
-          <div className="bar-track flex-1 h-2">
-            <div className="bar-fill" style={{ width: `${o.probBps / 100}%` }} />
-          </div>
-          <span className="w-10 text-right text-cream">{(o.probBps / 100).toFixed(0)}%</span>
-          <span className="w-14 text-right text-glow">{o.multiplier}</span>
+    <a href={`#/market/${m.id}`} className="card card-hover p-5 block">
+      <div className="flex justify-between items-start gap-3 mb-3">
+        <Pill phase={m.phase} />
+        <span className="text-xs text-mute num">{m.phase === 'betting' ? `closes in ${countdown(m.closeTime)}` : m.category}</span>
+      </div>
+      <h3 className="font-display text-xl leading-snug mb-4 min-h-[3.2rem]">{m.question}</h3>
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <div className="text-xs text-mute">{m.outcomes[lead].name} leads</div>
+          <div className="font-display text-3xl num" style={{ color: outcomeColor(lead) }}>{(m.outcomes[lead].probBps / 100).toFixed(0)}%</div>
         </div>
-      ))}
-    </div>
+        <Spark history={m.history ?? undefined} outcome={lead} />
+      </div>
+      <div className="bar-track h-1.5 mt-4 flex">
+        {m.outcomes.map((o, i) => <div key={i} style={{ width: `${o.probBps / 100}%`, background: outcomeColor(i) }} />)}
+      </div>
+      <div className="flex justify-between mt-3 text-xs text-mute num">
+        <span>{gnot(m.totalPool)} in the pot</span>
+        <span>{m.bettors} at the bar</span>
+      </div>
+    </a>
   )
 }
 
-export default function Board() {
+const VERB: Record<string, string> = { bet: 'backed', created: 'opened', proposed: 'proposed', disputed: 'disputed with', resolved: 'settled on', void: 'voided', claim: 'claimed' }
+
+export default function Board({ addr }: { addr: string | null }) {
   const [board, setBoard] = useState<BoardT | null>(null)
+  const [feed, setFeed] = useState<FeedEvent[]>([])
   const [err, setErr] = useState('')
   const [cat, setCat] = useState('all')
+  const [q, setQ] = useState('')
 
-  useEffect(() => {
-    const load = () => fetchBoard().then(setBoard).catch((e) => setErr(String(e)))
-    load()
-    const t = setInterval(load, 15_000)
-    return () => clearInterval(t)
-  }, [])
+  const load = () => {
+    fetchBoard().then((b) => { setBoard(b); setErr('') }).catch((e) => setErr(String(e?.message ?? e)))
+    fetchActivity().then(setFeed).catch(() => {})
+  }
+  useEffect(() => { load(); const t = setInterval(load, 15_000); return () => clearInterval(t) }, [])
 
-  if (err) return <p className="text-bad mt-8">Could not reach the tavern chain: {err}</p>
-  if (!board) return <p className="text-mute mt-8">Raising tankards...</p>
-
-  const cats = ['all', ...Array.from(new Set(board.markets.map((m) => m.category)))]
-  const inCat = (m: { category: string }) => cat === 'all' || m.category === cat
-  const totalStaked = board.markets.reduce((a, m) => a + m.totalPool, 0)
-  const open = board.markets.filter((m) => m.status === 'open' && inCat(m))
-  const settled = board.markets.filter((m) => m.status !== 'open' && inCat(m))
+  const cats = useMemo(() => ['all', ...Array.from(new Set((board?.markets ?? []).map((m) => m.category)))], [board])
+  const shown = (board?.markets ?? []).filter((m) => (cat === 'all' || m.category === cat) && m.question.toLowerCase().includes(q.toLowerCase()))
+  const live = shown.filter((m) => m.phase !== 'resolved' && m.phase !== 'void')
+  const done = shown.filter((m) => m.phase === 'resolved' || m.phase === 'void')
+  const staked = (board?.markets ?? []).reduce((a, m) => a + m.totalPool, 0)
 
   return (
     <div>
-      <div className="flex items-baseline justify-between mt-4 mb-4">
-        <h1 className="font-display text-3xl">Open markets</h1>
-        <p className="text-mute text-sm">house fee {(board.feeBps / 100).toFixed(0)}% on the losing side</p>
-      </div>
-      <p className="text-mute text-xs mb-3">{board.count} markets · {gnot(totalStaked)} ever staked</p>
-      <div className="flex flex-wrap gap-2 mb-4">
-        {cats.map((c) => (
-          <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute'}`}>{c}</button>
-        ))}
-      </div>
-      {open.length === 0 && <p className="text-mute">No open markets right now. The barkeep is chalking up the next one.</p>}
-      <div className="grid gap-4 md:grid-cols-2">
-        {open.map((m) => (
-          <a key={m.id} href={`#/market/${m.id}`} className="card p-5 block hover:border-deep transition-colors">
-            <div className="flex justify-between items-start gap-3">
-              <h2 className="font-display text-xl leading-snug">{m.question}</h2>
-              <span className="text-xs text-mute whitespace-nowrap">{m.acceptingBets ? timeLeft(m.closeTime) : 'awaiting result'}</span>
-            </div>
-            <OddsBar outcomes={m.outcomes} />
-            <div className="flex justify-between mt-3 text-xs text-mute">
-              <span>{m.category}</span>
-              <span>{gnot(m.totalPool)} staked · {m.bettors} at the bar</span>
-            </div>
-          </a>
-        ))}
-      </div>
+      <section className="pt-12 pb-8 text-center">
+        <span className="pill pill-betting mb-4">Live on Gno.land onyx-1</span>
+        <h1 className="font-display text-4xl sm:text-6xl leading-[1.05] max-w-3xl mx-auto">Bet on what happens next.<br /><span className="text-glow">Settled in public.</span></h1>
+        <p className="text-cream/70 max-w-2xl mx-auto mt-4">Anyone opens a market. Anyone proposes the result with a bond. Anyone can dispute. If nobody settles, everyone is refunded. One realm, no backend, no custody.</p>
+        <div className="flex justify-center gap-3 mt-6">
+          <a href="#/create" className="btn btn-primary">Open a market</a>
+          <a href="#/court" className="btn btn-ghost">See the court</a>
+        </div>
+        <div className="grid grid-cols-3 gap-3 max-w-xl mx-auto mt-8">
+          {[['Markets', board ? String(board.count) : '...'], ['In the pots', board ? gnot(staked) : '...'], ['Forecasters', board ? String(board.bettors) : '...']].map(([k, v]) => (
+            <div key={k} className="card py-3"><div className="font-display text-2xl num">{v}</div><div className="text-xs text-mute">{k}</div></div>
+          ))}
+        </div>
+      </section>
 
-      {settled.length > 0 && (
-        <>
-          <h2 className="font-display text-2xl mt-10 mb-4">Settled</h2>
-          <div className="grid gap-3">
-            {settled.map((m) => (
-              <a key={m.id} href={`#/market/${m.id}`} className="card p-4 flex justify-between items-center opacity-80 hover:opacity-100">
-                <div>
-                  <span className="font-display">{m.question}</span>
-                  <span className="text-xs text-mute ml-3">{gnot(m.totalPool)} pool</span>
+      <div className="grid lg:grid-cols-[1fr_280px] gap-6">
+        <div>
+          <div className="flex flex-wrap gap-2 items-center mb-4">
+            {cats.map((c) => (
+              <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1.5 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute hover:text-cream'}`}>{c}</button>
+            ))}
+            <input className="!w-44 !py-1.5 !text-sm ml-auto" placeholder="Search markets" value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          {err && <ErrorBox message={err} retry={load} />}
+          {!board && !err && <div className="grid sm:grid-cols-2 gap-4">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-56" />)}</div>}
+          {board && live.length === 0 && <Empty title="No live markets match" hint={addr ? 'Open one yourself.' : 'Connect a wallet and open the first.'} />}
+          <div className="grid sm:grid-cols-2 gap-4">{live.map((m) => <Card key={m.id} m={m} />)}</div>
+          {done.length > 0 && (
+            <>
+              <h2 className="font-display text-2xl mt-10 mb-3">Settled</h2>
+              <div className="grid gap-2">
+                {done.map((m) => (
+                  <a key={m.id} href={`#/market/${m.id}`} className="card card-hover px-4 py-3 flex items-center justify-between gap-3">
+                    <span className="font-display">{m.question}</span>
+                    <span className="text-xs text-mute whitespace-nowrap">{m.phase === 'resolved' ? `won: ${m.outcomes[m.winningOutcome]?.name}` : 'void, refunded'} · {gnot(m.totalPool)}</span>
+                  </a>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <aside>
+          <h2 className="font-display text-xl mb-3">Tavern chatter</h2>
+          <div className="card divide-y divide-edge">
+            {feed.length === 0 && <p className="p-4 text-sm text-mute">Quiet for now.</p>}
+            {feed.slice(0, 10).map((e, i) => (
+              <a key={i} href={`#/market/${e.market}`} className="flex gap-3 p-3 hover:bg-white/5">
+                <Avatar addr={e.who} size={24} />
+                <div className="text-xs min-w-0">
+                  <div className="text-cream/90"><span className="text-glow">{shortAddr(e.who)}</span> {VERB[e.kind] ?? e.kind} <span className="text-mute truncate">#{e.market}</span></div>
+                  <div className="text-mute">{ago(e.t)}</div>
                 </div>
-                <span className={`text-xs px-2 py-1 rounded ${m.status === 'resolved' ? 'text-good' : 'text-bad'}`}>
-                  {m.status === 'resolved' ? `won: ${m.outcomes[m.winningOutcome]?.name}` : 'void - refunded'}
-                </span>
               </a>
             ))}
           </div>
-        </>
-      )}
+        </aside>
+      </div>
     </div>
   )
 }

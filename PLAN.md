@@ -183,3 +183,4 @@ Anyone opens a market. Anyone can propose the result by posting a bond. A short 
 - D3 submission copy rewrite. Entry stays held until Telegram + wallet arrive.
 ## Status
 - [x] R1-R7 realm2 written + 8 tests green (Dec 9 9:07 PM)  - [ ] W1-W6  - [ ] D1-D3
+- Dec 9 9:07 PM IST - realm2 (tankardv2) DEPLOYED to onyx-1 (h1737539), inert until organizer enables. Needs approval post (parent must relay user's OK on exact words).

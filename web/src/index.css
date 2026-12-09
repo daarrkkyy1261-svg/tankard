@@ -13,45 +13,61 @@
   --color-bad: #c1533f;
 }
 
-html, body, #root { height: 100%; }
+html, body, #root { min-height: 100%; }
 
 body {
-  background: var(--color-ink);
+  background:
+    radial-gradient(1000px 500px at 50% -150px, rgba(245,180,69,.14), transparent 70%),
+    radial-gradient(700px 400px at 100% 30%, rgba(217,142,43,.07), transparent 70%),
+    var(--color-ink);
+  background-attachment: fixed;
   color: var(--color-cream);
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-
-.font-display { font-family: Georgia, 'Times New Roman', serif; }
+.font-display { font-family: Georgia, 'Times New Roman', serif; letter-spacing: -.01em; }
+.num { font-variant-numeric: tabular-nums; }
 
 .card {
-  background: var(--color-panel);
+  background: linear-gradient(180deg, rgba(46,34,20,.75), rgba(36,26,16,.75));
   border: 1px solid var(--color-edge);
-  border-radius: 14px;
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 30px -18px rgba(0,0,0,.7);
+  backdrop-filter: blur(6px);
 }
+.card-hover { transition: transform .15s ease, border-color .15s ease; }
+.card-hover:hover { transform: translateY(-2px); border-color: var(--color-deep); }
 
-.btn {
-  border-radius: 10px;
-  font-weight: 600;
-  padding: 10px 18px;
-  transition: all .15s ease;
-}
-.btn-primary { background: var(--color-deep); color: #171008; }
-.btn-primary:hover { background: var(--color-glow); }
-.btn-primary:disabled { opacity: .45; cursor: not-allowed; }
-.btn-ghost { border: 1px solid var(--color-edge); color: var(--color-cream); }
+.btn { border-radius: 10px; font-weight: 600; padding: 10px 18px; transition: all .15s ease; cursor: pointer; }
+.btn-primary { background: linear-gradient(180deg, var(--color-glow), var(--color-deep)); color: #171008; box-shadow: 0 6px 20px -8px rgba(245,180,69,.6); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:disabled, .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn-ghost { border: 1px solid var(--color-edge); color: var(--color-cream); background: rgba(255,255,255,.02); }
 .btn-ghost:hover { border-color: var(--color-deep); }
+.btn-danger { border: 1px solid var(--color-bad); color: #f0b6a9; }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--color-edge); color: var(--color-mute); }
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.pill-betting { color: var(--color-good); border-color: rgba(127,176,105,.4); }
+.pill-proposed, .pill-finalizable, .pill-awaiting { color: var(--color-glow); border-color: rgba(245,180,69,.4); }
+.pill-disputed { color: #e07a62; border-color: rgba(193,83,63,.5); }
+.pill-resolved { color: #9cc4f0; border-color: rgba(156,196,240,.35); }
+.pill-void { color: var(--color-mute); }
 
 .bar-track { background: #120b05; border-radius: 9999px; overflow: hidden; }
-.bar-fill { background: linear-gradient(90deg, var(--color-deep), var(--color-glow)); height: 100%; }
+.bar-fill { background: linear-gradient(90deg, var(--color-deep), var(--color-glow)); height: 100%; transition: width .4s ease; }
 
-input, select {
-  background: #120b05;
-  border: 1px solid var(--color-edge);
-  border-radius: 10px;
-  color: var(--color-cream);
-  padding: 10px 12px;
-  width: 100%;
+input, select, textarea {
+  background: #120b05; border: 1px solid var(--color-edge); border-radius: 10px;
+  color: var(--color-cream); padding: 10px 12px; width: 100%; font: inherit;
 }
-input:focus, select:focus { outline: 1px solid var(--color-deep); }
-.input { width: 100%; background: var(--color-ink); color: var(--color-cream); border: 1px solid var(--color-edge); border-radius: .5rem; padding: .5rem .75rem; font-size: .9rem; }
-.input:focus { outline: none; border-color: var(--color-glow); }
+input:focus, select:focus, textarea:focus { outline: 1px solid var(--color-deep); }
+label.field { display: block; font-size: 12px; color: var(--color-mute); margin-bottom: 4px; }
+
+.skeleton { background: linear-gradient(90deg, #241a10 25%, #2e2214 37%, #241a10 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; border-radius: 12px; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+.fade-in { animation: fadein .35s ease both; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.toast { animation: fadein .25s ease both; }
+::selection { background: rgba(245,180,69,.35); }

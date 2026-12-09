@@ -1,0 +1,77 @@
+import { useState } from 'react'
+import { createMarket, CREATOR_BOND, gnot } from '../lib/gno'
+import { useToast } from './ui'
+
+const CATS = ['crypto', 'tech', 'gno', 'sports', 'culture', 'other']
+const WINDOWS: [string, number][] = [['10 minutes (demo)', 600], ['1 hour', 3600], ['6 hours', 21600], ['24 hours', 86400]]
+
+export default function Create({ addr }: { addr: string | null }) {
+  const toast = useToast()
+  const [step, setStep] = useState(0)
+  const [q, setQ] = useState('')
+  const [outs, setOuts] = useState(['Yes', 'No'])
+  const [cat, setCat] = useState('crypto')
+  const [src, setSrc] = useState('')
+  const [close, setClose] = useState(() => new Date(Date.now() + 86400_000 * 2 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16))
+  const [minBet, setMinBet] = useState('0.5')
+  const [win, setWin] = useState(3600)
+  const [busy, setBusy] = useState(false)
+
+  const clean = outs.map((s) => s.trim()).filter(Boolean)
+  const closeUnix = Math.floor(new Date(close).getTime() / 1000)
+  const errs: string[] = []
+  if (q.trim().length < 10 || !q.trim().endsWith('?')) errs.push('Write the question in full, ending with "?".')
+  if (clean.length < 2 || new Set(clean.map((s) => s.toLowerCase())).size !== clean.length) errs.push('Need at least 2 distinct outcomes.')
+  if (clean.some((s) => s.includes(','))) errs.push('Outcomes cannot contain commas.')
+  if (src.trim().length < 3) errs.push('Name the source that decides the result.')
+  if (!(closeUnix > Date.now() / 1000 + 300)) errs.push('Close time must be at least 5 minutes away.')
+
+  const submit = async () => {
+    if (!addr) return toast('err', 'Connect your wallet first.')
+    setBusy(true)
+    try {
+      await createMarket(addr, q.trim(), clean.join(','), cat, src.trim(), closeUnix, Math.floor(parseFloat(minBet) * 1e6), win)
+      toast('ok', 'Market opened. It shows on the board in a few seconds.')
+      setTimeout(() => { window.location.hash = '#/' }, 2500)
+    } catch (e: any) { toast('err', e?.message ?? 'Transaction failed') } finally { setBusy(false) }
+  }
+
+  return (
+    <div className="pt-10 max-w-2xl mx-auto">
+      <h1 className="font-display text-4xl mb-1">Open a market</h1>
+      <p className="text-mute mb-6">Anyone can. You post a {gnot(CREATOR_BOND)} bond, refunded when the market settles, forfeited if nobody ever resolves it. You earn a quarter of the fee.</p>
+      <div className="flex gap-2 mb-6">{['Question', 'Rules', 'Review'].map((s, i) => <button key={s} onClick={() => setStep(i)} className={`flex-1 text-sm py-2 rounded-full border ${step === i ? 'border-glow text-glow' : 'border-edge text-mute'}`}>{i + 1}. {s}</button>)}</div>
+      <div className="card p-6 grid gap-4">
+        {step === 0 && (<>
+          <div><label className="field">Question</label><input value={q} maxLength={140} onChange={(e) => setQ(e.target.value)} placeholder="Will gno.land mainnet launch before July 2027?" /></div>
+          <div><label className="field">Outcomes</label>
+            {outs.map((o, i) => <div key={i} className="flex gap-2 mb-2"><input value={o} onChange={(e) => setOuts(outs.map((x, j) => (j === i ? e.target.value : x)))} />{outs.length > 2 && <button className="btn btn-ghost" onClick={() => setOuts(outs.filter((_, j) => j !== i))}>x</button>}</div>)}
+            {outs.length < 6 && <button className="btn btn-ghost text-xs" onClick={() => setOuts([...outs, ''])}>+ add outcome</button>}
+          </div>
+          <div><label className="field">Category</label><div className="flex flex-wrap gap-2">{CATS.map((c) => <button key={c} onClick={() => setCat(c)} className={`text-xs px-3 py-1.5 rounded-full border ${cat === c ? 'border-glow text-glow' : 'border-edge text-mute'}`}>{c}</button>)}</div></div>
+        </>)}
+        {step === 1 && (<>
+          <div><label className="field">Resolution source</label><input value={src} onChange={(e) => setSrc(e.target.value)} placeholder="e.g. coingecko.com daily close, gno.land blog" /></div>
+          <div><label className="field">Betting closes</label><input type="datetime-local" value={close} onChange={(e) => setClose(e.target.value)} /></div>
+          <div><label className="field">Minimum bet (GNOT)</label><input type="number" min="0.1" step="0.1" value={minBet} onChange={(e) => setMinBet(e.target.value)} /></div>
+          <div><label className="field">Challenge window after a proposal</label><div className="flex flex-wrap gap-2">{WINDOWS.map(([l, s]) => <button key={s} onClick={() => setWin(s)} className={`text-xs px-3 py-1.5 rounded-full border ${win === s ? 'border-glow text-glow' : 'border-edge text-mute'}`}>{l}</button>)}</div></div>
+        </>)}
+        {step === 2 && (<>
+          <div className="text-sm grid gap-2">
+            <div><span className="text-mute">Question </span>{q || '-'}</div>
+            <div><span className="text-mute">Outcomes </span>{clean.join(' / ')}</div>
+            <div><span className="text-mute">Source </span>{src || '-'} · {cat}</div>
+            <div><span className="text-mute">Closes </span>{new Date(close).toLocaleString()}</div>
+            <div><span className="text-mute">Bond </span>{gnot(CREATOR_BOND)} (sent with the transaction)</div>
+          </div>
+          {errs.map((e) => <p key={e} className="text-bad text-sm">{e}</p>)}
+          <button className="btn btn-primary" disabled={busy || errs.length > 0} onClick={submit}>{busy ? 'Confirm in wallet...' : 'Open market'}</button>
+        </>)}
+        <div className="flex justify-between">
+          <button className="btn btn-ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>Back</button>
+          {step < 2 && <button className="btn btn-primary" onClick={() => setStep(step + 1)}>Next</button>}
+        </div>
+      </div>
+    </div>
+  )
+}

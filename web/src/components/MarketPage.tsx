@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react'
+import {
+  ADMIN, fetchMarket, gnot, countdown, shortAddr, marketUrl, placeBet, claim, propose, dispute, finalize, voidExpired, rule, ruleVoid,
+  PROPOSE_BOND, type Market,
+} from '../lib/gno'
+import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } from './ui'
+
+const VOID_GRACE = 7 * 86400
+const COURT_GRACE = 14 * 86400
+
+function Timeline({ m }: { m: Market }) {
+  const steps = [
+    { label: 'Betting', done: true, at: m.closeTime, note: m.acceptingBets ? `closes in ${countdown(m.closeTime)}` : 'closed' },
+    { label: 'Proposed', done: !!m.proposal, note: m.proposal ? `${m.outcomes[m.proposal.outcome].name} by ${shortAddr(m.proposal.by)}` : 'anyone can propose with a bond' },
+    { label: m.dispute ? 'Disputed' : 'Challenge window', done: !!m.dispute || m.phase === 'resolved', note: m.dispute ? `${m.outcomes[m.dispute.outcome].name} by ${shortAddr(m.dispute.by)}` : m.proposal ? `ends in ${countdown(m.proposal.endsAt)}` : `${Math.round(m.challengeSecs / 60)} min after a proposal` },
+    { label: m.phase === 'void' ? 'Void' : 'Settled', done: m.phase === 'resolved' || m.phase === 'void', note: m.phase === 'resolved' ? m.outcomes[m.winningOutcome].name : m.phase === 'void' ? 'refunds open' : 'bonds paid, fees split' },
+  ]
+  return (
+    <ol className="grid sm:grid-cols-4 gap-3">
+      {steps.map((s, i) => (
+        <li key={i} className={`rounded-xl border p-3 ${s.done ? 'border-deep bg-white/5' : 'border-edge'}`}>
+          <div className="flex items-center gap-2 text-sm font-semibold"><span className={`w-5 h-5 rounded-full text-[11px] grid place-items-center ${s.done ? 'bg-glow text-ink' : 'border border-edge text-mute'}`}>{s.done ? '✓' : i + 1}</span>{s.label}</div>
+          <div className="text-xs text-mute mt-1">{s.note}</div>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export default function MarketPage({ id, addr }: { id: number; addr: string | null }) {
+  const toast = useToast()
+  const [m, setM] = useState<Market | null>(null)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [outcome, setOutcome] = useState(0)
+  const [amount, setAmount] = useState('1')
+  const [evidence, setEvidence] = useState('')
+  const [bond, setBond] = useState('1')
+
+  const load = () => fetchMarket(id, addr ?? undefined).then((x) => { setM(x); setErr('') }).catch((e) => setErr(String(e?.message ?? e)))
+  useEffect(() => { load(); const t = setInterval(load, 12_000); return () => clearInterval(t) }, [id, addr])
+
+  if (err) return <div className="mt-10"><ErrorBox message={err} retry={load} /></div>
+  if (!m) return <div className="grid gap-4 mt-10"><Skeleton className="h-16" /><Skeleton className="h-72" /></div>
+
+  const act = async (fn: () => Promise<unknown>, ok: string) => {
+    if (!addr) return toast('err', 'Connect your wallet first.')
+    setBusy(true)
+    try { await fn(); toast('ok', ok); setTimeout(load, 3500) }
+    catch (e: any) { toast('err', e?.message ?? 'Transaction failed') }
+    finally { setBusy(false) }
+  }
+
+  const stakeU = Math.floor(parseFloat(amount) * 1e6)
+  const o = m.outcomes[outcome]
+  const preview = (() => {
+    if (!stakeU || stakeU <= 0 || !o) return 0
+    const win = o.pool + stakeU
+    const losing = m.totalPool - o.pool
+    return Math.floor(stakeU + (losing * 0.98 * stakeU) / win)
+  })()
+  const bondU = Math.floor(parseFloat(bond) * 1e6)
+  const nowS = Math.floor(Date.now() / 1000)
+  const myTotal = m.outcomes.reduce((a, x) => a + (x.myStake ?? 0), 0)
+  const isAdmin = addr === ADMIN
+
+  const bet = () => {
+    if (!stakeU || stakeU < m.minBet) return toast('err', `Minimum stake is ${gnot(m.minBet)}.`)
+    act(() => placeBet(addr!, m.id, outcome, stakeU), 'Bet placed. The barkeep chalks it up.')
+  }
+  const needEvidence = () => { if (evidence.trim().length < 5) { toast('err', 'Add a short evidence note (a source or link).'); return true } return false }
+
+  let panel
+  if (m.phase === 'betting') {
+    panel = (
+      <>
+        <h3 className="font-display text-xl mb-3">Place a bet</h3>
+        <div className="grid gap-2 mb-3">
+          {m.outcomes.map((x, i) => (
+            <button key={i} onClick={() => setOutcome(i)} className={`rounded-xl border px-3 py-2 text-left flex justify-between ${outcome === i ? 'border-glow bg-white/5' : 'border-edge'}`}>
+              <span><i className="inline-block w-2 h-2 rounded-full mr-2" style={{ background: outcomeColor(i) }} />{x.name}</span>
+              <span className="text-mute num">{(x.probBps / 100).toFixed(0)}% · {x.multiplier}</span>
+            </button>
+          ))}
+        </div>
+        <label className="field">Stake (GNOT)</label>
+        <input type="number" min="0" step="0.1" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" onClick={() => setAmount(v)}>{v}</button>)}</div>
+        {preview > 0 && <p className="text-sm mt-3">Wins about <b className="text-glow num">{gnot(preview)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></p>}
+        <button className="btn btn-primary w-full mt-4" disabled={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : `Bet on ${o?.name}`}</button>
+        <p className="text-xs text-mute mt-3">Min stake {gnot(m.minBet)}. 2% fee on the losing side only.</p>
+      </>
+    )
+  } else if (m.phase === 'awaiting') {
+    const grace = m.closeTime + VOID_GRACE
+    panel = (
+      <>
+        <h3 className="font-display text-xl mb-1">Propose the result</h3>
+        <p className="text-sm text-mute mb-3">Betting is closed. Post a bond and the winning outcome. If nobody disputes in {Math.round(m.challengeSecs / 60)} min you get the bond back plus a quarter of the fee.</p>
+        <label className="field">Winning outcome</label>
+        <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
+        <label className="field mt-3">Evidence (source or link)</label>
+        <textarea rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder={`Where does ${m.source || 'the source'} say so?`} />
+        <label className="field mt-3">Bond (GNOT, min {PROPOSE_BOND / 1e6})</label>
+        <input type="number" min="1" step="1" value={bond} onChange={(e) => setBond(e.target.value)} />
+        <button className="btn btn-primary w-full mt-4" disabled={busy} onClick={() => { if (needEvidence()) return; if (bondU < PROPOSE_BOND) return toast('err', 'Bond is at least 1 GNOT.'); act(() => propose(addr!, m.id, outcome, evidence.trim(), bondU), 'Result proposed. The challenge clock is running.') }}>Propose with bond</button>
+        {nowS >= grace && <button className="btn btn-ghost w-full mt-3" disabled={busy} onClick={() => act(() => voidExpired(addr!, m.id), 'Market voided. Stakes are refundable.')}>Nobody settled: void and refund</button>}
+        {nowS < grace && <p className="text-xs text-mute mt-3">If nobody proposes within 7 days of the close, the market voids and everyone is refunded.</p>}
+      </>
+    )
+  } else if (m.phase === 'proposed' && m.proposal) {
+    panel = (
+      <>
+        <h3 className="font-display text-xl mb-1">Challenge window</h3>
+        <p className="text-sm mb-1">Proposed: <b className="text-glow">{m.outcomes[m.proposal.outcome].name}</b> by {shortAddr(m.proposal.by)}</p>
+        <p className="text-xs text-mute mb-3">Closes in {countdown(m.proposal.endsAt)}. Disputing needs a counter-bond of {gnot(m.proposal.bond)}; the loser's bond pays the winner.</p>
+        <label className="field">Your outcome</label>
+        <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => (i === m.proposal!.outcome ? null : <option key={i} value={i}>{x.name}</option>))}</select>
+        <label className="field mt-3">Evidence</label>
+        <textarea rows={3} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Why is the proposal wrong?" />
+        <button className="btn btn-danger w-full mt-4" disabled={busy || outcome === m.proposal.outcome} onClick={() => { if (needEvidence()) return; act(() => dispute(addr!, m.id, outcome, evidence.trim(), m.proposal!.bond), 'Dispute filed. The court will rule.') }}>Dispute with {gnot(m.proposal.bond)} bond</button>
+      </>
+    )
+  } else if (m.phase === 'finalizable') {
+    panel = (
+      <>
+        <h3 className="font-display text-xl mb-1">Ready to settle</h3>
+        <p className="text-sm text-mute mb-3">Nobody disputed. Anyone can finalize and pay out the bonds and fees. The result is <b className="text-glow">{m.outcomes[m.proposal!.outcome].name}</b>.</p>
+        <button className="btn btn-primary w-full" disabled={busy} onClick={() => act(() => finalize(addr!, m.id), 'Finalized. Winners can claim.')}>Finalize result</button>
+      </>
+    )
+  } else if (m.phase === 'disputed' && m.proposal && m.dispute) {
+    const stuck = nowS >= m.dispute.at + COURT_GRACE
+    panel = (
+      <>
+        <h3 className="font-display text-xl mb-1">In court</h3>
+        <p className="text-sm text-mute mb-3">{shortAddr(m.proposal.by)} says <b>{m.outcomes[m.proposal.outcome].name}</b>. {shortAddr(m.dispute.by)} says <b>{m.outcomes[m.dispute.outcome].name}</b>. The barkeep rules; the loser's bond goes to the winner.</p>
+        {isAdmin && (
+          <>
+            <label className="field">Ruling</label>
+            <select value={outcome} onChange={(e) => setOutcome(Number(e.target.value))}>{m.outcomes.map((x, i) => <option key={i} value={i}>{x.name}</option>)}</select>
+            <textarea className="mt-2" rows={2} value={evidence} onChange={(e) => setEvidence(e.target.value)} placeholder="Reasoning (stored on-chain)" />
+            <div className="flex gap-2 mt-3">
+              <button className="btn btn-primary flex-1" disabled={busy} onClick={() => { if (needEvidence()) return; act(() => rule(addr!, m.id, outcome, evidence.trim()), 'Ruling recorded.') }}>Rule</button>
+              <button className="btn btn-ghost" disabled={busy} onClick={() => { if (needEvidence()) return; act(() => ruleVoid(addr!, m.id, evidence.trim()), 'Market voided, bonds returned.') }}>Void</button>
+            </div>
+          </>
+        )}
+        {stuck && <button className="btn btn-ghost w-full mt-3" disabled={busy} onClick={() => act(() => voidExpired(addr!, m.id), 'Voided: the court did not rule in time.')}>Court is silent: void and refund</button>}
+        {!isAdmin && !stuck && <p className="text-xs text-mute">If the court does not rule within 14 days, anyone can void the market and everything is refunded.</p>}
+      </>
+    )
+  } else {
+    panel = (
+      <>
+        <h3 className="font-display text-xl mb-1">{m.phase === 'void' ? 'Void, stakes refundable' : `Settled: ${m.outcomes[m.winningOutcome]?.name}`}</h3>
+        {m.resolutionNote && <p className="text-sm text-mute mb-3">{m.resolutionNote}</p>}
+      </>
+    )
+  }
+
+  const canClaim = (m.claimable ?? 0) > 0 && !m.claimed
+
+  return (
+    <div className="pt-8">
+      <a href="#/" className="text-mute text-sm hover:text-glow">&larr; all markets</a>
+      <div className="flex flex-wrap items-center gap-3 mt-3"><Pill phase={m.phase} /><span className="text-xs text-mute">#{m.id} · {m.category}</span></div>
+      <h1 className="font-display text-3xl sm:text-4xl mt-2 leading-tight">{m.question}</h1>
+      <p className="text-sm text-mute mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="flex items-center gap-1.5"><Avatar addr={m.creator} size={16} /> opened by <a className="underline" href={`#/profile/${m.creator}`}>{shortAddr(m.creator)}</a></span>
+        <span>resolves on {m.source || 'agreed sources'}</span>
+        <span>closes {new Date(m.closeTime * 1000).toLocaleString()}</span>
+        <a className="underline" href={marketUrl(m.id)} target="_blank" rel="noreferrer">gnoweb</a>
+      </p>
+
+      <div className="grid lg:grid-cols-[1fr_340px] gap-6 mt-6 items-start">
+        <div className="grid gap-6">
+          <div className="card p-5">
+            <div className="flex justify-between mb-2"><h2 className="font-display text-lg">Odds over time</h2><span className="text-xs text-mute num">{gnot(m.totalPool)} · {m.bettors} bettors</span></div>
+            <OddsChart history={m.history} names={m.outcomes.map((x) => x.name)} />
+          </div>
+          <div className="card p-5 grid gap-3">
+            {m.outcomes.map((x, i) => (
+              <div key={i}>
+                <div className="flex justify-between items-baseline">
+                  <span className="font-display text-lg"><i className="inline-block w-2.5 h-2.5 rounded-full mr-2" style={{ background: outcomeColor(i) }} />{x.name}{m.phase === 'resolved' && i === m.winningOutcome && <span className="text-good text-sm ml-2">winner</span>}</span>
+                  <span className="num text-sm"><b>{(x.probBps / 100).toFixed(1)}%</b> <span className="text-mute">· {x.multiplier} · {gnot(x.pool)}{x.myStake ? ` · you ${gnot(x.myStake)}` : ''}</span></span>
+                </div>
+                <div className="bar-track h-2 mt-1"><div style={{ width: `${x.probBps / 100}%`, background: outcomeColor(i), height: '100%' }} /></div>
+              </div>
+            ))}
+          </div>
+          <div className="card p-5">
+            <h2 className="font-display text-lg mb-3">How this market settles</h2>
+            <Timeline m={m} />
+            {m.proposal && <p className="text-sm mt-4"><b>Proposal:</b> {m.proposal.note || 'no note'} <span className="text-mute">(bond {gnot(m.proposal.bond)})</span></p>}
+            {m.dispute && <p className="text-sm mt-2"><b>Dispute:</b> {m.dispute.note || 'no note'} {m.dispute.ruling && <span className="text-glow"> Court: {m.dispute.ruling}</span>}</p>}
+          </div>
+        </div>
+        <aside className="lg:sticky lg:top-20 grid gap-4">
+          <div className="card p-5">{panel}</div>
+          {(canClaim || m.claimed || myTotal > 0) && (
+            <div className="card p-5">
+              {canClaim && <button className="btn btn-primary w-full" disabled={busy} onClick={() => act(() => claim(addr!, m.id), `${gnot(m.claimable ?? 0)} claimed. Cheers!`)}>{m.phase === 'void' ? 'Claim refund' : 'Claim winnings'} ({gnot(m.claimable ?? 0)})</button>}
+              {m.claimed && <p className="text-good text-sm">Claimed.</p>}
+              {myTotal > 0 && !canClaim && !m.claimed && <p className="text-sm text-mute">Your stake: {gnot(myTotal)}</p>}
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  )
+}
