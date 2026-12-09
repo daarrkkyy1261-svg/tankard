@@ -21,7 +21,8 @@ Rules the bot actually implements
   seed   a market nobody has bet on yet: stake the minimum on outcome 0 so the
          board shows odds. Also a demo rule; the bet is real money on a testnet.
 
-Every write prints the transaction hash. Use --dry-run to see the plan first.
+Every write prints the transaction hash. Put --dry-run before the command to see
+the plan first: python3 scripts/agent_bot.py --dry-run run
 
 Environment
   TANKARD_PW_FILE   file holding the keybase password (default ~/.tankard_keybase_pw)
@@ -226,10 +227,14 @@ def cmd_run(args):
     markets = [market(m["id"], addr) for m in b["markets"]]
     ev = core.load_evidence(EVIDENCE_DIR)
     left = max(0, core.DAILY_CAP - spent_today())
-    decisions = core.decide(markets, ev, int(time.time()), bankroll, left, core.BOND_BUDGET)
+    exp = core.open_exposure(markets)
+    decisions = core.decide(markets, ev, int(time.time()), bankroll, left, core.BOND_BUDGET,
+                            exposure=exp)
 
-    print("%s holds %.3f GNOT, daily budget left %.3f GNOT, %d evidence files"
-          % (addr, bankroll / 1e6, left / 1e6, len([e for e in ev.values() if not e.get("error")])))
+    print("%s holds %.3f GNOT, daily budget left %.3f GNOT, %d evidence files, %.3f GNOT at risk in %d markets"
+          % (addr, bankroll / 1e6, left / 1e6,
+             len([e for e in ev.values() if not e.get("error")]),
+             exp["total"] / 1e6, len(exp["by_market"])))
     acts = 0
     for d in decisions:
         tag = d["kind"].upper()
@@ -418,7 +423,8 @@ def cmd_portfolio(args):
 def main():
     ap = argparse.ArgumentParser(description="agent bot for Tankard on Gno.land onyx-1")
     ap.add_argument("--key", default=os.environ.get("TANKARD_KEY", "agentbot"))
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true",
+                    help="print the plan and the transactions without sending anything")
     ap.add_argument("--json", action="store_true", help="print raw realm JSON where a command reads")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

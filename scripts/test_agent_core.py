@@ -108,8 +108,9 @@ class TestEvidence(unittest.TestCase):
 
 class TestDecisions(unittest.TestCase):
     def run_decide(self, markets, ev=None, now=1000, bankroll=10_000_000,
-                   daily_left=core.DAILY_CAP, bond_left=core.BOND_BUDGET):
-        return core.decide(markets, ev or {}, now, bankroll, daily_left, bond_left)
+                   daily_left=core.DAILY_CAP, bond_left=core.BOND_BUDGET, exposure=None):
+        return core.decide(markets, ev or {}, now, bankroll, daily_left, bond_left,
+                           exposure=exposure)
 
     def test_open_market_without_evidence_is_skipped_with_a_reason(self):
         d = self.run_decide([market()])
@@ -187,6 +188,61 @@ class TestDecisions(unittest.TestCase):
         self.assertEqual(d[0]["kind"], "bet")
         self.assertEqual(d[1]["kind"], "skip")
         self.assertIn("daily cap", d[1]["reason"])
+
+
+class TestExposure(unittest.TestCase):
+    """A4: the agent must not quietly pile the whole bankroll into one market."""
+
+    def decide(self, markets, ev, exposure=None, **lim):
+        return core.decide(markets, ev, 1000, 10_000_000, core.DAILY_CAP,
+                           core.BOND_BUDGET, limits=lim or None, exposure=exposure)
+
+    def test_open_exposure_counts_only_money_still_at_risk(self):
+        markets = [
+            market(1, myStake=None),
+            market(2, acceptingBets=False, phase="resolved", claimable=5_000),
+            market(3, acceptingBets=False, phase="court"),
+        ]
+        markets[0]["outcomes"][0]["myStake"] = 1_000
+        markets[0]["outcomes"][1]["myStake"] = 500
+        markets[1]["outcomes"][0]["myStake"] = 5_000
+        markets[2]["outcomes"][0]["myStake"] = 2_000
+        exp = core.open_exposure(markets)
+        self.assertEqual(exp["by_market"], {1: 1_500, 3: 2_000})
+        self.assertEqual(exp["total"], 3_500)
+
+    def test_market_cap_stops_a_bet_and_says_why(self):
+        d = self.decide([market()], {1: evidence(belief=0.9)},
+                        exposure={"by_market": {1: 4_000_000}, "total": 4_000_000})
+        self.assertEqual(d[0]["kind"], "skip")
+        self.assertIn("exposure cap", d[0]["reason"])
+
+    def test_total_cap_stops_a_bet_in_a_fresh_market(self):
+        d = self.decide([market(7)], {7: evidence(belief=0.9, market=7)},
+                        exposure={"by_market": {}, "total": 10_000_000})
+        self.assertEqual(d[0]["kind"], "skip")
+        self.assertIn("across the book", d[0]["reason"])
+
+    def test_bet_is_trimmed_to_the_room_left(self):
+        d = self.decide([market(pools=(5_000_000, 5_000_000))], {1: evidence(belief=0.9)},
+                        exposure={"by_market": {1: 3_800_000}, "total": 3_800_000})
+        self.assertEqual(d[0]["kind"], "bet")
+        self.assertEqual(d[0]["amount"], 200_000)
+
+    def test_two_bets_in_one_run_cannot_pass_the_total_cap(self):
+        ev = {1: evidence(belief=0.9, market=1), 2: evidence(belief=0.9, market=2)}
+        big = dict(pools=(5_000_000, 5_000_000))
+        d = self.decide([market(1, **big), market(2, **big)], ev,
+                        exposure={"by_market": {}, "total": 9_500_000})
+        bets = [x for x in d if x["kind"] == "bet"]
+        self.assertEqual(len(bets), 1)
+        self.assertLessEqual(bets[0]["amount"], 500_000)
+        self.assertEqual(d[-1]["kind"], "skip")
+        self.assertIn("exposure cap", d[-1]["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main()
 
 
 if __name__ == "__main__":

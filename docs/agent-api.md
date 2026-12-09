@@ -109,6 +109,21 @@ pool, an absolute 2 GNOT ceiling, and never below a 1.5 GNOT reserve. A day's
 spending is capped too, and a run that would cross a limit refuses instead of
 sending a transaction that cannot pay.
 
+Exposure is capped on top of that, because a per-bet cap still lets an agent
+walk into the same market over and over. `agent_core.open_exposure()` sums what
+is still riding on unsettled markets, per market and in total (claimable
+winnings are money won, not risk, so they are excluded), and `decide()` refuses
+or trims a bet against two more limits: `MAX_MARKET_EXPOSURE` (4 GNOT in any one
+market) and `MAX_TOTAL_EXPOSURE` (10 GNOT across the book). Bets decided in the
+same run are added as they are decided, so one run cannot pass the cap either.
+A refusal is logged with the number that stopped it, never silently dropped.
+
+What one transaction costs on onyx-1: a bet sends its stake plus a gas fee, and
+the bot budgets `TX_COST` (0.5 GNOT) per call, so a 0.25 GNOT bet is really
+0.75 GNOT of balance movement. Proposals and disputes also carry a bond (1 GNOT
+for a proposal, double the last bond for each counter), which comes back to the
+winner when the market settles.
+
 Every decision, taken or skipped, is appended to `docs/agent-log/decisions.jsonl`
 with the inputs, the size, the cost and the transaction hash.
 

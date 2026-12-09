@@ -52,7 +52,7 @@ market page or on gnoweb.
 
 The unit suite covers all of it: 13 tests in `realm3/`, 8 in `realm2/`, 9 in the
 shared `pm` package (one of them a 343-combination grid over stakes and winning
-outcomes), 23 in the trading agent's decision layer, 4 in the web helpers.
+outcomes), 28 in the trading agent's decision layer, 4 in the web helpers.
 
 ## Architecture
 
@@ -72,6 +72,14 @@ scripts/                    agent bot, keeper, health check, operator view, shar
 - **Design choices:** parimutuel pools (no matching engine), pull-based payouts, round-down math so payouts never exceed the pot, CSV outcome args because maketx/Adena cannot pass slices, and liveness rules so funds cannot stick.
 
 ![How it works, written for someone who has never held a wallet](docs/screenshots/how_v3.png)
+
+The trading agent has its own page at `#/agent`: the strategy constants read
+straight out of `agent_core.py`, its belief against the market price for every
+market it has an evidence file for, a paper replay at final odds, and its last
+40 decisions. `scripts/publish_agent.py` regenerates it from the same code the
+bot runs, so the page cannot drift from the bot.
+
+![The agent's own page: strategy, edge, decisions](docs/screenshots/agent_v3.png)
 
 Deeper notes: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Honest limits and attack surface: [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
@@ -148,6 +156,13 @@ gnokey maketx call -pkgpath gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/
   -gas-fee 1000000ugnot -gas-wanted 20000000 \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast <your-key>
 ```
+
+**What a bet costs.** A bet sends its stake plus a gas fee (the bot budgets
+0.5 GNOT per call, and the CLI example below sets a 1 GNOT fee ceiling), so a
+0.25 GNOT bet moves about 0.75 GNOT of balance. Proposals and disputes also
+carry a bond (1 GNOT for a proposal, double the last bond for every counter),
+which the winner takes when the market settles. Nothing is charged on a win
+beyond the 2% fee on the losing pool.
 
 ## Agents can trade here
 

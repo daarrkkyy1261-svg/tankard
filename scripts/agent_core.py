@@ -32,6 +32,8 @@ TX_COST = 500_000          # what one transaction costs us in fee and storage
 RESERVE = 1_500_000        # the balance we never spend below
 DAILY_CAP = 5_000_000      # total spend per day, fees included
 BOND_BUDGET = 3_000_000    # what we will put behind proposals and disputes today
+MAX_MARKET_EXPOSURE = 4_000_000  # open stake we allow in any one market
+MAX_TOTAL_EXPOSURE = 10_000_000  # open stake we allow across the whole book
 
 
 def implied_probs(market):
@@ -91,6 +93,22 @@ def size_bet(belief, market, outcome, bankroll, limits=None):
     return stake, "edge %.3f, kelly %.3f of bankroll, capped by limits" % (e, f)
 
 
+def open_exposure(markets):
+    """What we already have at risk: the stake still riding on unsettled
+    markets, per market and in total. Positions that can be claimed are money
+    we have won, not risk, so they are left out."""
+    by_market = {}
+    for m in markets:
+        if m.get("phase") in ("resolved", "void"):
+            continue
+        if m.get("claimable") and not m.get("claimed"):
+            continue
+        stake = sum(o.get("myStake", 0) for o in m.get("outcomes", []))
+        if stake:
+            by_market[m["id"]] = stake
+    return {"by_market": by_market, "total": sum(by_market.values())}
+
+
 def load_evidence(directory):
     """Every valid evidence file, keyed by market id. Invalid ones are kept
     with an 'error' so the run can log why a belief was ignored."""
@@ -120,17 +138,28 @@ def load_evidence(directory):
     return out
 
 
+def market_min(m):
+    return m.get("minBet", 1000)
+
+
 def _bond_ok(amount, budget_left):
     return amount + TX_COST <= budget_left
 
 
-def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None):
+def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None,
+           exposure=None):
     """The whole decision table. Returns a list of decisions, each with a
-    reason, whether it acts or skips."""
+    reason, whether it acts or skips. `exposure` is open_exposure() for the
+    book as it stands; bets decided in this same run are added to it so one
+    run cannot walk past the caps."""
     lim = dict(min_edge=MIN_EDGE, kelly=KELLY_FRACTION, max_bankroll_pct=MAX_BANKROLL_PCT,
                max_pool_pct=MAX_POOL_PCT, max_bet=MAX_BET, reserve=RESERVE,
-               tx_cost=TX_COST, daily_cap=DAILY_CAP, bond_budget=BOND_BUDGET)
+               tx_cost=TX_COST, daily_cap=DAILY_CAP, bond_budget=BOND_BUDGET,
+               max_market_exposure=MAX_MARKET_EXPOSURE,
+               max_total_exposure=MAX_TOTAL_EXPOSURE)
     lim.update(limits or {})
+    exp = exposure or {"by_market": {}, "total": 0}
+    exp = {"by_market": dict(exp.get("by_market", {})), "total": exp.get("total", 0)}
     decisions = []
 
     def add(kind, market, reason, outcome=None, amount=0):
@@ -191,10 +220,29 @@ def decide(markets, evidence, now, bankroll, daily_left, bond_left, limits=None)
         # 4. a trade where our belief beats the price
         if m["acceptingBets"] and ev:
             stake, why = size_bet(ev["belief"], m, ev["outcome"], bankroll, lim)
+            if stake:
+                room_market = lim["max_market_exposure"] - exp["by_market"].get(m["id"], 0)
+                room_total = lim["max_total_exposure"] - exp["total"]
+                if room_market <= 0:
+                    add("skip", m, "exposure cap: already %d ugnot in this market, cap is %d"
+                        % (exp["by_market"].get(m["id"], 0), lim["max_market_exposure"]))
+                    continue
+                if room_total <= 0:
+                    add("skip", m, "exposure cap: %d ugnot at risk across the book, cap is %d"
+                        % (exp["total"], lim["max_total_exposure"]))
+                    continue
+                capped = min(stake, room_market, room_total)
+                if capped < market_min(m):
+                    add("skip", m, "exposure cap leaves %d ugnot, under the %d minimum"
+                        % (capped, market_min(m)))
+                    continue
+                stake = capped
             if stake and stake + lim["tx_cost"] <= daily_left:
                 add("bet", m, why, outcome=ev["outcome"], amount=stake)
                 bankroll -= stake + lim["tx_cost"]
                 daily_left -= stake + lim["tx_cost"]
+                exp["by_market"][m["id"]] = exp["by_market"].get(m["id"], 0) + stake
+                exp["total"] += stake
             elif stake:
                 add("skip", m, "wanted %d but the daily cap has %d left" % (stake, daily_left))
             else:
