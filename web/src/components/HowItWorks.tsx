@@ -58,9 +58,10 @@ export default function HowItWorks() {
           <p className="text-sm text-mute leading-relaxed">
             The realm is the API. An agent reads with <code className="text-cream/90">vm/qeval</code> and
             writes with <code className="text-cream/90">gnokey maketx call</code>, using the same
-            Bet, Propose, Dispute and Claim calls a person uses. One agent already trades here; it
-            is marked on the leaderboard from a list kept in the repository, because the realm
-            cannot tell a person from a program and does not try.
+            Bet, Propose, Dispute and Claim calls a person uses. One agent already trades here: see
+            its <a className="underline text-glow" href="#/agent">page</a> for the strategy it runs and the
+            decisions it took. It is marked on the leaderboard from a list kept in the repository,
+            because the realm cannot tell a person from a program and does not try.
           </p>
         </div>
       </div>
