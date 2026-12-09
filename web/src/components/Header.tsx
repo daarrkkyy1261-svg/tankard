@@ -1,4 +1,4 @@
-import { hasAdena, connectWallet, shortAddr } from '../lib/gno'
+import { ADMIN, hasAdena, connectWallet, shortAddr } from '../lib/gno'
 
 export default function Header({ addr, onConnect }: { addr: string | null; onConnect: (a: string) => void }) {
   const connect = async () => {
@@ -19,6 +19,7 @@ export default function Header({ addr, onConnect }: { addr: string | null; onCon
         <a href="#/" className="text-cream hover:text-glow">Board</a>
         <a href="#/portfolio" className="text-cream hover:text-glow">My tankards</a>
         <a href="#/leaderboard" className="text-cream hover:text-glow">Leaderboard</a>
+        {addr === ADMIN && <a href="#/admin" className="text-glow hover:text-cream">Desk</a>}
         {addr ? (
           <span className="card px-3 py-2 text-glow text-xs">{shortAddr(addr)}</span>
         ) : (

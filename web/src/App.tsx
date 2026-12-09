@@ -3,6 +3,7 @@ import Header from './components/Header'
 import Board from './components/Board'
 import Market from './components/Market'
 import Portfolio from './components/Portfolio'
+import Admin from './components/Admin'
 import Leaderboard from './components/Leaderboard'
 
 function useHashRoute() {
@@ -23,6 +24,7 @@ export default function App() {
   const mkt = hash.match(/^#\/market\/(\d+)/)
   if (mkt) page = <Market id={Number(mkt[1])} addr={addr} />
   else if (hash.startsWith('#/portfolio')) page = <Portfolio addr={addr} />
+  else if (hash.startsWith('#/admin')) page = <Admin addr={addr} />
   else if (hash.startsWith('#/leaderboard')) page = <Leaderboard />
   else page = <Board />
 

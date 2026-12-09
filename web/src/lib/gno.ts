@@ -158,6 +158,19 @@ export async function claim(caller: string, mid: number) {
   }])
 }
 
+export const ADMIN = 'g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq'
+
+function adminCall(caller: string, func: string, args: string[]) {
+  return doContract([{ type: '/vm.m_call', value: { caller, send: '', pkg_path: REALM, func, args } }])
+}
+
+export const createMarketTx = (c: string, q: string, outcomesCsv: string, cat: string, src: string, closeUnix: number, minBet: number) =>
+  adminCall(c, 'CreateMarket', [q, outcomesCsv, cat, src, String(closeUnix), String(minBet)])
+export const resolveTx = (c: string, mid: number, win: number, note: string) =>
+  adminCall(c, 'Resolve', [String(mid), String(win), note])
+export const voidTx = (c: string, mid: number, reason: string) =>
+  adminCall(c, 'Void', [String(mid), reason])
+
 // ---------- helpers ----------
 
 export function gnot(ugnot: number): string {
