@@ -79,6 +79,7 @@ market is created or settles:
 
 ```sh
 python3 scripts/share-cards.py     # rewrites web/public/m/ and web/public/share/
+python3 scripts/snapshot.py        # refreshes the offline fallback (web/public/snapshot.json)
 cd web && npm run build            # picks the fresh pages up into dist
 ```
 
@@ -100,7 +101,7 @@ mechanism live rather than described:
 3. After close, propose from one key and counter from another with double the
    bond. Leave one case in court for the barkeep to rule during judging.
 4. `python3 scripts/ops.py` to confirm the docket and the wallet floors.
-5. `python3 scripts/share-cards.py` and `python3 scripts/proof.py`, then rebuild
+5. `python3 scripts/share-cards.py`, `python3 scripts/snapshot.py` and `python3 scripts/proof.py`, then rebuild
    and redeploy, so the newest markets have live preview cards and the receipts
    page shows current numbers. Then `python3 scripts/health.py` and look for
    every line green.
