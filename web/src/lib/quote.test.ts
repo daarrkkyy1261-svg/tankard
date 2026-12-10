@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest'
+import { capForPrice, impactText, quoteBet } from './quote'
+
+// Market 6 on onyx-1 when this was reported: Yes 0.2 GNOT, No 0.1 GNOT, so the
+// No row reads 33% and x2.96.
+const market6 = { chosenPool: 100_000, otherPool: 200_000, multiplier: 2.96 }
+
+describe('bet quote', () => {
+  it('matches the realm payout for a 5 GNOT bet on the thin side', () => {
+    const q = quoteBet({ ...market6, stakeU: 5_000_000 })!
+    // pm.Payout: 5,000,000 + (196,000 * 5,000,000) / 5,100,000 = 5,192,156
+    expect(q.returnsU).toBe(5_192_156)
+    expect(q.profitU).toBe(192_156)
+    expect(q.avgMultiplier).toBeCloseTo(1.0384, 4)
+  })
+
+  it('shows the row price only for a stake small next to the pool', () => {
+    const q = quoteBet({ ...market6, stakeU: 1_000 })!
+    expect(q.avgMultiplier).toBeGreaterThan(2.9)
+    expect(q.heavy).toBe(false)
+  })
+
+  it('flags a stake that moves the price against the bettor', () => {
+    const q = quoteBet({ ...market6, stakeU: 5_000_000 })!
+    expect(q.heavy).toBe(true)
+    expect(q.priceShare).toBeLessThan(0.4)
+    expect(q.afterBps).toBe(9623) // No goes from 33% to 96%
+  })
+
+  it('reports the price before and after the bet', () => {
+    const q = quoteBet({ ...market6, stakeU: 100_000 })!
+    expect(q.beforeBps).toBe(3333)
+    expect(q.afterBps).toBe(5000)
+  })
+
+  it('returns null for a stake of nothing', () => {
+    expect(quoteBet({ ...market6, stakeU: 0 })).toBeNull()
+    expect(quoteBet({ ...market6, stakeU: NaN })).toBeNull()
+  })
+
+  it('finds the largest stake that keeps 95% of the row price', () => {
+    const cap = capForPrice(100_000, 200_000, 2.96, 0.95)
+    const atCap = quoteBet({ ...market6, stakeU: cap })!
+    const overCap = quoteBet({ ...market6, stakeU: cap + 20_000 })!
+    // The cap is a hint computed on the smooth curve, so allow one ugnot of
+    // integer-rounding slack at the boundary.
+    expect(atCap.avgMultiplier).toBeGreaterThanOrEqual(2.96 * 0.95 * 0.999)
+    expect(overCap.avgMultiplier).toBeLessThan(2.96 * 0.95)
+    expect(cap).toBeGreaterThan(5_000)
+    expect(cap).toBeLessThan(12_000)
+  })
+
+  it('says it in a sentence with the two multipliers and the shift', () => {
+    const q = quoteBet({ ...market6, stakeU: 5_000_000 })!
+    const t = impactText(q, 'No')
+    expect(t).toContain('33%')
+    expect(t).toContain('96%')
+    expect(t).toContain('x1.04')
+    expect(t).toContain('x2.96')
+  })
+})

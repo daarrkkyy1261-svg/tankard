@@ -4,6 +4,7 @@ import {
   PROPOSE_BOND, type Market,
 } from '../lib/gno'
 import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } from './ui'
+import { impactText, quoteBet } from '../lib/quote'
 
 const VOID_GRACE = 7 * 86400
 
@@ -48,6 +49,7 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState(0)
   const [amount, setAmount] = useState('1')
+  const [armed, setArmed] = useState(false)
   const [evidence, setEvidence] = useState('')
   const [bond, setBond] = useState('1')
 
@@ -67,12 +69,15 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
 
   const stakeU = Math.floor(parseFloat(amount) * 1e6)
   const o = m.outcomes[outcome]
-  const preview = (() => {
-    if (!stakeU || stakeU <= 0 || !o) return 0
-    const win = o.pool + stakeU
-    const losing = m.totalPool - o.pool
-    return Math.floor(stakeU + (losing * 0.98 * stakeU) / win)
-  })()
+  // What the realm's own payout math would pay for this stake, and how far that
+  // is from the row price: a parimutuel row price is for the next small bet, not
+  // for a stake that is large next to the pool.
+  const quote = o ? quoteBet({
+    stakeU,
+    chosenPool: o.pool,
+    otherPool: m.totalPool - o.pool,
+    multiplier: parseFloat(String(o.multiplier).replace(/^x/, '')) || 1,
+  }) : null
   const bondU = Math.floor(parseFloat(bond) * 1e6)
   const nowS = Math.floor(Date.now() / 1000)
   const myTotal = m.outcomes.reduce((a, x) => a + (x.myStake ?? 0), 0)
@@ -80,6 +85,11 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
 
   const bet = () => {
     if (!stakeU || stakeU < m.minBet) return toast('err', `Minimum stake is ${gnot(m.minBet)}.`)
+    if (quote?.heavy && !armed) {
+      setArmed(true)
+      return toast('err', `That stake moves the price against you: you would get x${quote.avgMultiplier.toFixed(2)}, not the x${quote.rowMultiplier.toFixed(2)} row price. Press again to bet anyway.`)
+    }
+    setArmed(false)
     act(() => placeBet(addr!, m.id, outcome, stakeU), 'Bet placed. The barkeep chalks it up.')
   }
   const needEvidence = () => { if (evidence.trim().length < 5) { toast('err', 'Add a short evidence note (a source or link).'); return true } return false }
@@ -91,7 +101,7 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         <h3 className="font-display text-xl mb-3">Place a bet</h3>
         <div className="grid gap-2 mb-3" role="radiogroup" aria-label="Which outcome are you backing?">
           {m.outcomes.map((x, i) => (
-            <button key={i} role="radio" aria-checked={outcome === i} onClick={() => setOutcome(i)}
+            <button key={i} role="radio" aria-checked={outcome === i} onClick={() => { setOutcome(i); setArmed(false) }}
               className={`rounded-xl border px-3 py-2 text-left flex justify-between ${outcome === i ? 'border-glow bg-white/5' : 'border-edge'}`}>
               <span><i className="inline-block w-2 h-2 rounded-full mr-2" aria-hidden="true" style={{ background: outcomeColor(i) }} />{x.name}</span>
               <span className="text-mute num">{(x.probBps / 100).toFixed(0)}% · {x.multiplier}</span>
@@ -100,10 +110,20 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
         </div>
         <label className="field" htmlFor="stake">Stake (GNOT)</label>
         <input id="stake" type="number" inputMode="decimal" min="0" step="0.1" value={amount}
-          aria-describedby="stake-help" onChange={(e) => setAmount(e.target.value)} />
-        <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" aria-label={`Stake ${v} GNOT`} onClick={() => setAmount(v)}>{v}</button>)}</div>
-        <p className="text-sm mt-3 min-h-5" aria-live="polite">{preview > 0 && <>Wins about <b className="text-glow num">{gnot(Math.round(preview / 1000) * 1000)}</b> if {o?.name} lands <span className="text-mute">(odds move as others bet)</span></>}</p>
-        <button className="btn btn-primary w-full mt-2" disabled={busy} aria-busy={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : `Bet on ${o?.name}`}</button>
+          aria-describedby="stake-help" onChange={(e) => { setAmount(e.target.value); setArmed(false) }} />
+        <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" aria-label={`Stake ${v} GNOT`} onClick={() => { setAmount(v); setArmed(false) }}>{v}</button>)}</div>
+        <div className="text-sm mt-3 min-h-5" aria-live="polite">
+          {quote && <>
+            <p>Returns about <b className="text-glow num">{gnot(quote.returnsU)}</b> if {o?.name} lands: a profit of <span className="num">{gnot(quote.profitU)}</span>, or <b className="num">x{quote.avgMultiplier.toFixed(2)}</b> on your stake.</p>
+            {quote.heavy && (
+              <p className="text-xs mt-2 rounded-lg border border-edge px-3 py-2">
+                {impactText(quote, o?.name ?? '')}{' '}
+                Staying under <b className="num">{gnot(quote.nearPriceCapU)}</b> keeps you near the row price.
+              </p>
+            )}
+          </>}
+        </div>
+        <button className="btn btn-primary w-full mt-2" disabled={busy} aria-busy={busy} onClick={bet}>{busy ? 'Confirm in wallet...' : quote?.heavy && !armed ? `Bet anyway at x${quote.avgMultiplier.toFixed(2)}` : `Bet on ${o?.name}`}</button>
         <p className="text-xs text-mute mt-3" id="stake-help">Min stake {gnot(m.minBet)}. 2% fee on the losing side only.</p>
         {!addr && (
           <p className="text-xs text-mute mt-2">
