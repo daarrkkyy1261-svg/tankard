@@ -97,17 +97,33 @@ def block_height():
         return 0
 
 
-def capture(now=None):
-    """Read the two views the app falls back on, and stamp them."""
+def capture(now=None, details=True):
+    """Read the views the app falls back on, and stamp them.
+
+    The board view is deliberately light: it carries no price history and no
+    per-bettor stake. Market pages need MarketJSON, so each market is captured
+    too, keyed by id, or a fallback market page would render without its chart."""
     board = json.loads(qeval("%s.BoardJSON()" % REALM))
     activity = json.loads(qeval("%s.ActivityJSON()" % REALM)).get("events", [])
-    return {
+    snap = {
         "capturedAt": int(now if now is not None else time.time()),
         "height": block_height(),
         "realm": REALM,
         "board": board,
         "activity": activity,
+        "details": {},
     }
+    if details:
+        for m in board.get("markets") or []:
+            mid = m.get("id")
+            if not isinstance(mid, int):
+                continue
+            try:
+                snap["details"][str(mid)] = json.loads(
+                    qeval('%s.MarketJSON(%d, address(""))' % (REALM, mid)))
+            except Exception as exc:  # one unreadable market must not lose the rest
+                print("  market %d: %s" % (mid, exc))
+    return snap
 
 
 def validate(snap, now=None):
@@ -135,6 +151,13 @@ def validate(snap, now=None):
                 problems.append("a market is missing its id")
     if not isinstance(snap.get("activity"), list):
         problems.append("activity is not a list")
+    details = snap.get("details")
+    if not isinstance(details, dict) or not details:
+        problems.append("no per-market detail, so a fallback market page would have no chart")
+    elif isinstance(board, dict) and isinstance(board.get("markets"), list):
+        missing = [str(m.get("id")) for m in board["markets"] if str(m.get("id")) not in details]
+        if missing:
+            problems.append("no detail for market(s) %s" % ", ".join(missing))
     at = snap.get("capturedAt")
     if isinstance(at, int) and at > (now if now is not None else time.time()) + 300:
         problems.append("capturedAt is in the future")
@@ -151,8 +174,9 @@ def age_hours(snap, now=None):
 def summarize(snap):
     board = (snap or {}).get("board") or {}
     markets = board.get("markets") or []
-    return "%d markets, %d activity events, block %s" % (
-        len(markets), len((snap or {}).get("activity") or []), (snap or {}).get("height") or "?")
+    return "%d markets (%d with detail), %d activity events, block %s" % (
+        len(markets), len((snap or {}).get("details") or {}),
+        len((snap or {}).get("activity") or []), (snap or {}).get("height") or "?")
 
 
 def main(argv=None):

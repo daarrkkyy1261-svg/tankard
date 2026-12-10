@@ -20,6 +20,7 @@ def good():
         "realm": snapshot.REALM,
         "board": {"count": 2, "markets": [{"id": 1}, {"id": 17}], "treasury": 0, "bettors": 2},
         "activity": [{"kind": "bet", "market": 17}],
+        "details": {"1": {"id": 1}, "17": {"id": 17}},
     }
 
 
@@ -55,6 +56,16 @@ class TestValidate(unittest.TestCase):
         s["capturedAt"] = 1796877831 + 3600
         self.assertTrue(any("future" in p for p in snapshot.validate(s)))
 
+    def test_refuses_a_capture_without_per_market_detail(self):
+        s = good()
+        del s["details"]
+        self.assertTrue(any("no per-market detail" in p for p in snapshot.validate(s)))
+
+    def test_refuses_when_one_market_has_no_detail(self):
+        s = good()
+        s["details"] = {"1": {"id": 1}}
+        self.assertTrue(any("no detail for market" in p for p in snapshot.validate(s)))
+
     def test_a_market_without_an_id_is_refused(self):
         s = good()
         s["board"]["markets"] = [{"id": 1}, {"question": "no id"}]
@@ -70,7 +81,7 @@ class TestAgeAndSummary(unittest.TestCase):
 
     def test_summary_names_the_markets_events_and_block(self):
         text = snapshot.summarize(good())
-        self.assertIn("2 markets", text)
+        self.assertIn("2 markets (2 with detail)", text)
         self.assertIn("1 activity events", text)
         self.assertIn("1749880", text)
 

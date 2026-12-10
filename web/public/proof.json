@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T04:48:25Z",
+  "generated_at": "2026-12-10T04:50:15Z",
   "chain": {
     "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
     "balance_ugnot": 36650000,
@@ -31,11 +31,11 @@
     },
     {
       "suite": "the snapshot writer",
-      "functions": 11
+      "functions": 13
     },
     {
       "suite": "the web helpers",
-      "functions": 14
+      "functions": 15
     }
   ],
   "fuzz_rounds": 60,

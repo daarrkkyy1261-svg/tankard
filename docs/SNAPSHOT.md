@@ -15,7 +15,8 @@ views the app falls back on, written by `scripts/snapshot.py`:
   "height": 1749880,
   "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
   "board": { "count": 17, "markets": [ ... ], "treasury": ... },
-  "activity": [ ... 60 events ... ]
+  "activity": [ ... 60 events ... ],
+  "details": { "1": { ...MarketJSON for market 1... }, "17": { ... } }
 }
 ```
 
@@ -48,7 +49,13 @@ chain, which is the thing this app is arguing against.
   capture taken after a reset cannot overwrite a good one.
 - `scripts/test_snapshot.py` refuses the same shapes at test time: no markets, a
   count that disagrees with the markets, another realm, a missing height, a
-  timestamp in the future. It also checks the file committed in the repo.
+  timestamp in the future, and a market with no detail capture. It also checks
+  the file committed in the repo.
+
+The board view is light on purpose: it carries no price history and no per-bettor
+stake, so the writer also captures `MarketJSON` for every market (`details`,
+keyed by id). Without that, a market page served from the fallback would render
+without its odds chart.
 - `scripts/snapshot.py --check` reports the age of the file on disk. Anything
   older than a week is history, not a fallback.
 

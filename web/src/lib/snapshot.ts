@@ -12,6 +12,7 @@ export interface Snapshot {
   realm: string
   board: { markets: any[]; count: number; [key: string]: any }
   activity: any[]
+  details?: Record<string, any>
 }
 
 export function isUsable(v: any): v is Snapshot {
@@ -30,7 +31,11 @@ export function bannerText(s: Snapshot, nowMs: number = Date.now()): string {
   return `The chain is not answering, so this is a snapshot of the board taken at block ${s.height} on ${when} UTC, ${ageText}. Nothing here is live, and bets and claims need the chain.`
 }
 
+/** The market as its own page needs it: the detailed capture when there is one,
+ *  because the board view carries no price history. */
 export function pickMarket(s: Snapshot, id: number): any | null {
+  const detail = s.details?.[String(id)]
+  if (detail) return detail
   const hit = (s.board.markets || []).find((m: any) => m && m.id === id)
   return hit ?? null
 }
@@ -39,13 +44,8 @@ export function pickMarket(s: Snapshot, id: number): any | null {
  *  The app keys its bet panel off the phase, so a captured open market is shown
  *  as closed rather than merely unclickable. */
 export function frozen(s: Snapshot): Snapshot {
-  const board = {
-    ...s.board,
-    markets: (s.board.markets || []).map((m: any) => ({
-      ...m,
-      acceptingBets: false,
-      phase: m.phase === 'betting' ? 'awaiting' : m.phase,
-    })),
-  }
-  return { ...s, board }
+  const shut = (m: any) => ({ ...m, acceptingBets: false, phase: m.phase === 'betting' ? 'awaiting' : m.phase })
+  const details: Record<string, any> = {}
+  for (const [k, v] of Object.entries(s.details || {})) details[k] = shut(v)
+  return { ...s, board: { ...s.board, markets: (s.board.markets || []).map(shut) }, details }
 }

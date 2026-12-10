@@ -42,6 +42,14 @@ describe('snapshot fallback', () => {
     expect(snap.board.markets[0].phase).toBe('betting')
   })
 
+  it('prefers the detailed capture for a market page, so the chart is there', () => {
+    const s: any = { ...snap, details: { '17': { id: 17, acceptingBets: true, phase: 'betting', history: [{ t: 1, p: [1, 2] }] } } }
+    const hit = pickMarket(frozen(s), 17)
+    expect(hit.history).toHaveLength(1)
+    expect(hit.acceptingBets).toBe(false)
+    expect(hit.phase).toBe('awaiting')
+  })
+
   it('leaves a market that had already closed in its own phase', () => {
     const s: any = { ...snap, board: { count: 1, markets: [{ id: 3, acceptingBets: false, phase: 'court' }] } }
     expect(frozen(s).board.markets[0].phase).toBe('court')
