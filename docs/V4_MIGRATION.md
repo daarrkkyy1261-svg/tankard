@@ -26,24 +26,44 @@ limits, and the numbers, so the decision to spend is a decision and not a surpri
 
 ## What it costs
 
-Two numbers, and together they are the reason this has not been deployed.
+Measured, not guessed. `vm/qstorage` on a local chain reports realm4 at 107,206
+bytes of realm storage, and onyx-1 prices storage at 100 ugnot per byte (v3
+carries 322,213 bytes and a 32,221,300 ugnot deposit today).
 
-| item | cost |
-|---|---|
-| one `addpkg` for the realm (deposit plus gas ceiling) | 12.0 GNOT |
-| reseeding the board, one creator bond per market | 1.0 GNOT each |
-| deployer balance on Dec 10, 2026 | 13.565 GNOT |
-| deployer floor (the line we do not cross) | 12.0 GNOT |
+| item | when | cost |
+|---|---|---|
+| the `addpkg` transaction | at deploy | gas only, up to a 2.0 GNOT ceiling; submit takes no storage deposit |
+| realm4's storage deposit | when the organizers enable the path | 10.72 GNOT, charged to the creator |
+| reseeding the board | after the enable | 1.0 GNOT creator bond per market |
+| deployer balance on Dec 10, 2026 | | 13.565 GNOT |
+| deployer floor (the line we do not cross) | | 12.0 GNOT |
 
-So the deploy alone (12.0 GNOT) leaves the deployer 1.56 GNOT, which is 10.4 GNOT
-**below** its floor, and there is nothing left for reseeding. v4 cannot be paid
-for out of the current balance. `scripts/deploy_v4.sh --dry-run` prints exactly
-this and refuses to send.
+Three things follow from that split.
 
-The cheapest shape that would work: top the deployer up by about 20 GNOT first
-(the faucet needs a human for the captcha), then deploy (12.0) and reseed the
-seven evergreen questions (7.0). `scripts/migrate_v4.py --open-only` and
-`--limit 7` exist for that, and both print the cost before sending anything.
+The deploy itself is cheap. Under the inert submission policy the `addpkg`
+transaction only parks the package and pays gas; the storage deposit is charged
+at enable, because enable is the first moment the realm state exists to price.
+So 13.565 minus gas minus 10.72 leaves about 1.85 GNOT, which is 10.15 GNOT
+below the floor. The money still has to be there before the enable, not before
+the deploy.
+
+The ceiling matters. The `-max-deposit` value recorded at submit caps what the
+enable may take, and an enable whose priced deposit is larger is refused
+outright, leaving the package inert at that path with no way to raise the
+ceiling without deploying again. v4's measured footprint needs 10,720,600
+ugnot, so `scripts/deploy_v4.sh` defaults the ceiling to 20 GNOT and refuses to
+run below the measured figure. (`-deposit` is not a gnokey flag; the earlier
+script used it and would have failed at the first real deploy.)
+
+The deposit is a lock, not a fee. It comes back if the realm's storage shrinks,
+but a live market board keeps its state, so treat it as spent for planning.
+
+The cheapest shape that would work: about 11 GNOT into the deployer before
+asking for the enable (10.72 of it is the enable deposit, the rest keeps the key
+above its floor through gas), then the deploy, then 7 GNOT to reseed the seven
+evergreen questions. `scripts/migrate_v4.py --open-only` and `--limit 7` exist
+for that, and both print the cost before sending anything. The faucet needs a
+human for the captcha, so that top-up is the one step an agent cannot do.
 
 ## What does not move
 

@@ -295,9 +295,9 @@ Already in place, checked this pass: the board carries the on-chain activity fee
 Competitor study (Dec 10, docs/COMPETITORS.md): twelve public entries, six of them
 escrow/quest/invoice variants, two from one account, all realm-plus-README. The
 only thing any of them ships that we do not is native SVG rendering inside the
-gnoweb page (ClearRing). That needs a v4 realm deployment, and the deployer holds
-1.5 GNOT above its floor against a deployment that costs more, so it is deferred
-to after the judging window. Everything else in the field we already exceed, so
+gnoweb page (ClearRing). That needs a v4 realm deployment, and the enable deposit alone (10.72 GNOT)
+puts the deployer below its floor, so it is deferred until the deployer is
+topped up. Everything else in the field we already exceed, so
 the gap is not a feature, it is visibility of the evidence.
 
 Next most valuable, in order:
@@ -313,7 +313,7 @@ Next most valuable, in order:
 - X10 [x] Why-Tankard section in the README: the three failure modes and the design answer to each.
 - X11 [x] Judge-eyes pass on the demo: v3 never showed the receipts page, market 17 or the backtest. v4 cut (107s) adds all three, same voice, and is the link in the README and the submission form.
 
-- X14 [x] Realm v4 prepared on the local node, not deployed: SVG odds chart inside gnoweb (data-URI image, the only kind gnoweb renders), comments per market with fixed caps, `<`/`>`/`&` escaped in JSON and SVG text, 23 realm tests, `e2e_local.py --realm v4 --smoke` at 18/18 on a real local chain, `scripts/deploy_v4.sh` and `scripts/migrate_v4.py` with dry runs, and docs/V4_MIGRATION.md. Deployment is blocked on money, not on code: one deploy costs 12 GNOT and the deployer holds 13.565 against a 12 GNOT floor, and reseeding 17 markets needs 17 more. v3 stays untouched and claimable either way.
+- X14 [x] Realm v4 prepared on the local node, not deployed: SVG odds chart inside gnoweb (data-URI image, the only kind gnoweb renders), comments per market with fixed caps, `<`/`>`/`&` escaped in JSON and SVG text, 23 realm tests, `e2e_local.py --realm v4 --smoke` at 18/18 on a real local chain, `scripts/deploy_v4.sh` and `scripts/migrate_v4.py` with dry runs, and docs/V4_MIGRATION.md. Deployment is blocked on money, not on code. The cost is now measured rather than assumed: the `addpkg` transaction pays gas only (the inert policy takes no storage deposit at submit), and the organizers' enable charges the creator realm4's priced storage deposit, 10,720,600 ugnot for 107,206 bytes at 100 ugnot/byte. Against a 12 GNOT floor that leaves the deployer about 10.15 GNOT short at enable time, and reseeding 17 markets needs 17 more. The `-max-deposit` ceiling at submit must clear 10.72 GNOT or the enable is refused and the path stays inert, so `deploy_v4.sh` now passes `-max-deposit` (it was passing `-deposit`, which is not a gnokey flag and would have failed at the first real deploy) and defaults the ceiling to 20 GNOT. v3 stays untouched and claimable either way.
 
 Next, not started:
 - X1 [x] Per-market preview cards: `scripts/share-cards.py` writes `m/<id>/index.html` (full Open Graph tags, canonical, refresh into the app) and a 1200x630 card per market. Verified live on market 17, markup and image both correct.
@@ -321,3 +321,29 @@ Next, not started:
 - X12 [ ] Re-shoot the video stills once the app changes again, and keep `docs/video/v4/seg1p.sh` as the way to re-cut.
 - X2 [ ] Comments per market (realm v4, after the judging freeze).
 - X3 [ ] Indexer for the activity feed.
+
+## Dec 10, 9:50 AM IST - v4 cost model corrected, deploy script bug fixed
+
+A morning pass on the deploy path turned up two things that would have bitten at
+the worst moment, both now fixed and measured rather than assumed.
+
+1. `-deposit` is not a gnokey flag. Both `scripts/deploy_v4.sh` and
+   `scripts/redeploy.sh` passed it to `gnokey maketx addpkg`, which rejects
+   unknown flags, so the "one-step deploy" would have failed on its first real
+   run. The flag is `-max-deposit`.
+2. The cost model had the deposit in the wrong place. Under onyx-1's inert
+   submission policy the `addpkg` transaction parks the package and pays gas
+   only; `processStorageDeposit` is driven by realm storage diffs, which do not
+   exist until the realm is enabled, so the deposit is charged to the creator at
+   enable. Measured on a local chain with `vm/qstorage`: realm4 is 107,206 bytes
+   of realm storage, v3 is 91,185 (322,213 now that it holds 17 markets), and
+   onyx prices storage at 100 ugnot/byte (v3's own deposit reads 32,221,300
+   ugnot for 322,213 bytes). So enable costs 10,720,600 ugnot, and the ceiling
+   passed at submit has to clear it or the enable is refused and the path stays
+   inert with no way to raise the ceiling short of deploying again.
+
+`deploy_v4.sh` now defaults `-max-deposit` to 20 GNOT, refuses to run with a
+ceiling below the measured 10.72 GNOT, and prints the split (gas now, deposit at
+enable) with the floor arithmetic. Dry run: 13.565 GNOT held, 10.72 at enable,
+warning 9.16 GNOT below the floor. The conclusion does not change (a top-up is
+needed, and it must land before the enable), but the number and the moment do.

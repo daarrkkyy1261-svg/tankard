@@ -21,7 +21,7 @@ PW_FILE=${TANKARD_PW_FILE:-$HOME/.tankard_keybase_pw}
 RPC=${RPC:-https://rpc.onyx.testnets.gno.land:443}
 CHAIN=${CHAIN:-onyx-1}
 FLOOR=${FLOOR:-8000000}
-DEPOSIT=${DEPOSIT:-10000000}   # ugnot; raise it if the node says the deposit is too small
+MAX_DEPOSIT=${MAX_DEPOSIT:-20000000}   # ceiling only; enable charges the priced deposit
 PM_PATH=${PM_PATH:-gno.land/p/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankard/pm}
 REALM_PATH=${REALM_PATH:-gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3}
 DRY=0
@@ -35,12 +35,12 @@ if [ -z "${ADDR:-}" ]; then
   exit 2
 fi
 BAL=$(gnokey query bank/balances/"$ADDR" --remote "$RPC" 2>/dev/null | grep -o '"[0-9]*ugnot"' | tr -dc '0-9')
-say "deploy key $KEY ($ADDR) holds ${BAL:-0} ugnot; deposit $DEPOSIT plus gas, floor $FLOOR"
-if [ "${BAL:-0}" -lt $((DEPOSIT + 2000000)) ]; then
-  say "REFUSING: not enough to pay the deposit and gas. Top the deploy key up first."
+say "deploy key $KEY ($ADDR) holds ${BAL:-0} ugnot; gas at submit, ceiling $MAX_DEPOSIT, floor $FLOOR"
+if [ "${BAL:-0}" -lt 2000000 ]; then
+  say "REFUSING: not enough to pay the gas. Top the deploy key up first."
   exit 3
 fi
-if [ "${BAL:-0}" -lt $((DEPOSIT + 2000000 + FLOOR)) ]; then
+if [ "${BAL:-0}" -lt $((2000000 + FLOOR)) ]; then
   say "WARNING: after this deploy the key would sit below its floor. Top it up soon."
 fi
 
@@ -48,11 +48,11 @@ deploy() { # $1 = pkgdir, $2 = path
   say ""
   say "deploying $1 -> $2"
   if [ "$DRY" = "1" ]; then
-    say "  dry-run: gnokey maketx addpkg -pkgdir $1 -pkgpath $2 -deposit ${DEPOSIT}ugnot ... -broadcast $KEY"
+    say "  dry-run: gnokey maketx addpkg -pkgdir $1 -pkgpath $2 -max-deposit ${MAX_DEPOSIT}ugnot ... -broadcast $KEY"
     return 0
   fi
   cat "$PW_FILE" | gnokey maketx addpkg -insecure-password-stdin -pkgdir "$1" -pkgpath "$2" \
-    -deposit "${DEPOSIT}ugnot" -gas-fee 2000000ugnot -gas-wanted 400000000 \
+    -max-deposit "${MAX_DEPOSIT}ugnot" -gas-fee 2000000ugnot -gas-wanted 400000000 \
     -chainid "$CHAIN" -remote "$RPC" -broadcast "$KEY" 2>&1 | grep -E "OK!|TX HASH|Error|error" | head -4
 }
 
