@@ -2,7 +2,7 @@
 // Realm: the Tavern Court. v3 (escalating bonds) when enabled, else v2.
 
 import { mockBoard, mockMarket, mockProfile, mockLeaders, mockActivity, isMock } from './mock'
-import { isUsable, pickMarket, type Snapshot } from './snapshot'
+import { frozen, isUsable, pickMarket, type Snapshot } from './snapshot'
 
 export const RPC = 'https://rpc.onyx.testnets.gno.land:443'
 export const CHAIN_ID = 'onyx-1'
@@ -42,9 +42,12 @@ function markSnapshot() {
 }
 
 async function fallbackBoard(): Promise<Board | null> {
-  const s = await loadSnapshot()
-  if (!s) return null
+  const s0 = await loadSnapshot()
+  if (!s0) return null
   markSnapshot()
+  // A captured price is not a price anyone can bet against, so the fallback
+  // closes betting on every market it serves.
+  const s = frozen(s0)
   const b: any = JSON.parse(JSON.stringify(s.board))
   b.markets = (b.markets ?? []).map(norm)
   return b as Board
@@ -230,7 +233,8 @@ export async function fetchMarket(mid: number, bettor?: string): Promise<Market>
   if (isMock()) return norm(await mockMarket(mid) as any)
   const fromSnapshot = async () => {
     const s = await loadSnapshot()
-    const hit = s ? pickMarket(s, mid) : null
+    if (!s) return null
+    const hit = pickMarket(frozen(s), mid)
     if (!hit) return null
     markSnapshot()
     return norm(JSON.parse(JSON.stringify(hit)))
