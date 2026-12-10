@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T04:44:44Z",
+  "generated_at": "2026-12-10T04:48:25Z",
   "chain": {
     "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
     "balance_ugnot": 36650000,
@@ -35,7 +35,7 @@
     },
     {
       "suite": "the web helpers",
-      "functions": 13
+      "functions": 14
     }
   ],
   "fuzz_rounds": 60,
