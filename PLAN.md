@@ -347,3 +347,34 @@ ceiling below the measured 10.72 GNOT, and prints the split (gas now, deposit at
 enable) with the floor arithmetic. Dry run: 13.565 GNOT held, 10.72 at enable,
 warning 9.16 GNOT below the floor. The conclusion does not change (a top-up is
 needed, and it must land before the enable), but the number and the moment do.
+
+## Dec 10, 9:55 AM IST - v4 is not deployed before judging (decision)
+
+Decision: v4 stays undeployed until after the judging window. v3 is the entry.
+
+The reason is the enable queue, not the money. onyx-1 realms stay inert until an
+organizer enables the path, and the Q&A thread shows that queue is stuck for
+everyone: no question on the hackathon Q&A page has an answer, including another
+submitter's request to enable 19 inert realms. Our v3 was enabled ten minutes
+after asking on Dec 9, which was luck we cannot count on again. A v4 that is
+deployed but inert would give a judge either a 404 at the realm link or an app
+pointed at a dead realm, and both are worse than shipping v3, which is live,
+holds real money and renders on gnoweb today.
+
+So: realm4 stays ready on the local node (`e2e_local.py --realm v4 --smoke`
+18/18), `scripts/deploy_v4.sh` is corrected and dry-runs clean, and the deploy
+happens only if an enable is confirmed first or after the winners are announced.
+The app keeps pointing at v3.
+
+Market 1 ("Will the Gnome Tavern hackathon pass 600 builds before it closes?")
+closed its betting on Dec 10 at 472 builds, 3 bettors, 4 GNOT in the pot. The
+question resolves on the hackathon's closing count, which is Dec 18, so it is not
+resolvable today: 472 against a threshold of 600 with seven days left is not an
+answer. The realm lets a closed market be proposed at any time (`Propose` has no
+upper bound), but `VoidExpired` becomes callable seven days after close, Dec 17 at
+09:44 IST, which is about 21 hours before the hackathon closes. Plan: nobody
+calls `VoidExpired`; on Dec 18 after 06:30 IST read the final build count and
+propose the true outcome with the count and the page in the note, from bettor2
+(the deployer is barred by `ErrAdminConflict`), bond 1 GNOT, then finalize an hour
+later once the challenge window passes. If the count is still under 600 the
+outcome is No, which is what the current 4 GNOT pot is mostly priced against.
