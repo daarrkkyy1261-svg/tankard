@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bettableOutcomes, boardTag, capForPrice, impactText, quoteBet } from './quote'
+import { bettableOutcomes, boardTag, capForPrice, defaultStakeU, impactText, quickStakes, quoteBet, stakeInput } from './quote'
 
 // Market 6 on onyx-1 when this was reported: Yes 0.2 GNOT, No 0.1 GNOT, so the
 // No row reads 33% and x2.96.
@@ -99,5 +99,40 @@ describe('the board card label for a market taking bets', () => {
 
   it('says nothing on a market that is no longer taking bets', () => {
     expect(boardTag(m6, 300_000, 100_000, false)).toBeNull()
+  })
+})
+
+describe('the stake the panel opens with', () => {
+  it('opens at the market minimum when the side is deep enough for it', () => {
+    // Market 6's Yes side after the Dec 10 top-up: 0.35 GNOT, row x1.28.
+    expect(defaultStakeU(350_000, 100_000, 1.28, 100_000)).toBe(100_000)
+    expect(defaultStakeU(2_000_000, 100_000, 1.049, 100_000)).toBe(100_000) // unbounded cap
+  })
+
+  it('opens at the price-preserving cap when the minimum is already past it', () => {
+    // Market 6's No side: 0.1 GNOT against 0.35, row x4.43, cap about 0.0069.
+    const u = defaultStakeU(100_000, 350_000, 4.43, 100_000)
+    expect(u).toBeLessThan(100_000)
+    expect(u).toBeGreaterThan(6_000)
+    expect(stakeInput(u)).toBe('0.006903')
+  })
+
+  it('never opens at a stake below one ugnot', () => {
+    expect(defaultStakeU(10, 10_000_000, 50, 100_000)).toBeGreaterThanOrEqual(1)
+  })
+
+  it('prints stakes the way the field wants them', () => {
+    expect(stakeInput(100_000)).toBe('0.1')
+    expect(stakeInput(1_000)).toBe('0.001')
+    expect(stakeInput(1_000_000)).toBe('1')
+    expect(stakeInput(0)).toBe('')
+  })
+
+  it('does not offer a quick stake the panel would refuse', () => {
+    const small = quickStakes(['0.5', '1', '5', '10'], 100_000)
+    expect(small.every((q) => q.usable)).toBe(true)
+    const big = quickStakes(['0.5', '1', '5', '10'], 1_000_000)
+    expect(big.find((q) => q.value === '0.5')?.usable).toBe(false)
+    expect(big.find((q) => q.value === '1')?.usable).toBe(true)
   })
 })

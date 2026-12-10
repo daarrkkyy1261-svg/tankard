@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ADMIN, fetchBoard, fetchMarket, gnot, countdown, shortAddr, marketUrl, placeBet, claim, propose, dispute, finalize, voidExpired, rule, ruleVoid,
   PROPOSE_BOND, type Market,
 } from '../lib/gno'
 import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } from './ui'
-import { bettableOutcomes, impactText, quoteBet } from '../lib/quote'
+import { bettableOutcomes, defaultStakeU, impactText, quickStakes, quoteBet, stakeInput } from '../lib/quote'
 
 const VOID_GRACE = 7 * 86400
 
@@ -90,13 +90,30 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [outcome, setOutcome] = useState(0)
-  const [amount, setAmount] = useState('1')
+  const [amount, setAmount] = useState('')
+  const stakeSide = useRef('')
   const [armed, setArmed] = useState(false)
   const [evidence, setEvidence] = useState('')
   const [bond, setBond] = useState('1')
 
   const load = () => fetchMarket(id, addr ?? undefined).then((x) => { setM(x); setErr('') }).catch((e) => setErr(String(e?.message ?? e)))
   useEffect(() => { load(); const t = setInterval(load, 12_000); return () => clearInterval(t) }, [id, addr])
+
+  // Open the stake field on the smallest honest stake for the chosen side: the
+  // market minimum, or the price-preserving cap when the minimum is already past
+  // it. Only when the side or the market changes, so a poll does not wipe what
+  // the bettor typed.
+  useEffect(() => {
+    if (!m || m.phase !== 'betting') return
+    const key = `${m.id}:${outcome}`
+    if (stakeSide.current === key) return
+    const side = m.outcomes[outcome]
+    if (!side) return
+    const row = parseFloat(String(side.multiplier).replace(/^x/, '')) || 1
+    setAmount(stakeInput(defaultStakeU(side.pool, m.totalPool - side.pool, row, m.minBet)))
+    stakeSide.current = key
+    setArmed(false)
+  }, [m, outcome])
 
   if (err) return <div className="mt-10"><ErrorBox message={err} retry={load} /></div>
   if (!m) return <div className="grid gap-4 mt-10"><Skeleton className="h-16" /><Skeleton className="h-72" /></div>
@@ -154,9 +171,16 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
           ))}
         </div>
         <label className="field" htmlFor="stake">Stake (GNOT)</label>
-        <input id="stake" type="number" inputMode="decimal" min="0" step="0.1" value={amount}
+        <input id="stake" type="number" inputMode="decimal" min="0" step="any" value={amount}
           aria-describedby="stake-help" onChange={(e) => { setAmount(e.target.value); setArmed(false) }} />
-        <div className="flex gap-2 mt-2">{['0.5', '1', '5', '10'].map((v) => <button key={v} className="btn btn-ghost !py-1 !px-3 text-xs" aria-label={`Stake ${v} GNOT`} onClick={() => { setAmount(v); setArmed(false) }}>{v}</button>)}</div>
+        <div className="flex gap-2 mt-2">
+          {quickStakes(['0.5', '1', '5', '10'], m.minBet).map((q) => (
+            <button key={q.value} className="btn btn-ghost !py-1 !px-3 text-xs" disabled={!q.usable}
+              aria-label={q.usable ? `Stake ${q.value} GNOT` : `${q.value} GNOT is below this market's minimum`}
+              title={q.usable ? undefined : `Below the ${gnot(m.minBet)} minimum`}
+              onClick={() => { setAmount(q.value); setArmed(false) }}>{q.value}</button>
+          ))}
+        </div>
         <div className="text-sm mt-3 min-h-5" aria-live="polite">
           {quote && <>
             <p>Returns about <b className="text-glow num">{gnot(quote.returnsU)}</b> if {o?.name} lands: a profit of <span className="num">{gnot(quote.profitU)}</span>, or <b className="num">x{quote.avgMultiplier.toFixed(2)}</b> on your stake.</p>

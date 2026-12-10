@@ -117,3 +117,25 @@ export function boardTag(
   if (n === outcomes.length) return null
   return n === 0 ? 'Too thin to bet' : 'One side open'
 }
+
+/** The stake the panel opens with on one side of a market: the market minimum,
+ *  or the largest stake that still keeps the row price when that is smaller than
+ *  the minimum. Landing on the panel already in a heavy-bet warning is a bad
+ *  first impression, so the opening stake is the smallest honest one. */
+export function defaultStakeU(chosenPool: number, otherPool: number, row: number, minBetU: number): number {
+  const cap = capForPrice(chosenPool, otherPool, row, 0.95)
+  if (!Number.isFinite(cap) || cap >= minBetU) return minBetU
+  return Math.max(1, Math.floor(cap))
+}
+
+/** A ugnot amount as the string the stake field shows: 100000 to "0.1". */
+export function stakeInput(u: number): string {
+  if (!Number.isFinite(u) || u <= 0) return ''
+  return (u / 1e6).toFixed(6).replace(/0+$/, '').replace(/\.$/, '')
+}
+
+/** The quick-stake buttons this market can accept: one below the minimum would
+ *  set a stake the panel then refuses, so it is not offered. */
+export function quickStakes(buttons: string[], minBetU: number): { value: string; usable: boolean }[] {
+  return buttons.map((value) => ({ value, usable: Math.round(parseFloat(value) * 1e6) >= minBetU }))
+}
