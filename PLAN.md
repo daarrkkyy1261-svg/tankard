@@ -400,3 +400,9 @@ not on the submission form.
 Filing facts: contact field gets Aswin's Telegram, @aswinwebdev. The wallet field
 stays blank until Aswin confirms the payout address. Nothing files until Aswin
 approves the Terms checkbox himself. Entry text: `docs/entry.md`.
+
+## Submission filed (Dec 10, 2026)
+
+- Build: https://dorahacks.io/build/53934, submitted to Gnome Tavern and under review.
+- Prize wallet deliberately blank until the user confirms it; the Build stays editable before judging.
+- Demo video is now hosted at https://daarrkkyy1261-svg.github.io/tankard/tankard_demo_v5.mp4 because DoraHacks rejects github.com release links as the video.

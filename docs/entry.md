@@ -10,7 +10,7 @@ numbers are from the health pass at 11:00 IST the same day.
 - **Track:** Default Track
 - **Tags:** Crypto / Web3, DeFi, Gno.land, AI
 - **Repo (required):** https://github.com/daarrkkyy1261-svg/tankard
-- **Demo video (required):** https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.5-demo/tankard_demo_v5.mp4 (104s)
+- **Demo video (required):** https://daarrkkyy1261-svg.github.io/tankard/tankard_demo_v5.mp4 (104s; the same cut as the release asset https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.5-demo/tankard_demo_v5.mp4). DoraHacks only accepts a YouTube, Vimeo, Loom or direct-file video link, not a github.com release URL, so the filed entry links the copy hosted on the project site.
 - **Live app:** https://daarrkkyy1261-svg.github.io/tankard/
 - **Realm on gnoweb:** https://onyx.testnets.gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3
 - **Built during the program:** yes. The parimutuel package, the realm, the tests, the web app, the trading agent, the onyx-1 deployment and every market were built between Dec 9 and Dec 10, 2026, which is what the repository history shows.
@@ -42,3 +42,11 @@ Prediction markets break in one place: who decides the answer. Tankard answers i
 ## Notes for filing
 
 - At filing time, re-run `scripts/proof.py` and refresh the reconciled balance sentence above so the number in the description matches the chain on the day it is submitted. If it cannot be refreshed, drop the number and keep "a difference of zero".
+
+## Filed
+
+- Build page: https://dorahacks.io/build/53934 (Under Review)
+- Submitted Dec 10, 2026 ~11:54 IST to https://dorahacks.io/hackathon/gnome-tavern/build
+- Prize wallet left blank at submission, per the user's hold. Editable until judging.
+- KYC answer: yes. Looking for teammates: no. How-did-you-hear: left blank (no grounded answer).
+- Contact for prize verification: @aswinwebdev. Backup contact on the Build: Discord daarkkyyy.
