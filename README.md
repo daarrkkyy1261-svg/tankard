@@ -266,4 +266,11 @@ The realm is the API. An agent reads with `vm/qeval` and writes with
 
 ## License
 
-MIT
+MIT, copyright daarrkkyy1261-svg. See [LICENSE](LICENSE).
+
+## Credits
+
+Built on the work of others, used under their licenses: React and React DOM
+(MIT), Tailwind CSS (MIT) and Vite (MIT). The Gno.land toolchain
+(gnolang/gno, GPL-3.0) is used to build and deploy the realm and is not
+redistributed here.
