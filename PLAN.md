@@ -378,3 +378,25 @@ propose the true outcome with the count and the page in the note, from bettor2
 (the deployer is barred by `ErrAdminConflict`), bond 1 GNOT, then finalize an hour
 later once the challenge window passes. If the count is still under 600 the
 outcome is No, which is what the current 4 GNOT pot is mostly priced against.
+
+## DoraHacks submission facts (Dec 10, 11:20 AM IST, read off the live forms)
+
+Two forms, both in-page modals on https://dorahacks.io/hackathon/gnome-tavern/build.
+
+**Build Submission** (organizer questions), four fields required: Build (select an
+existing Build, or "Create new Build"), the gnoweb deployment link, the realm path,
+and the new-project question. Optional: wallet address for prize payout (the form
+itself says "optional at submission, required if you win"), how you heard about the
+hackathon, country of residence, contact for prize verification (email **or**
+Telegram), KYC capability, looking for teammates. Then a checkbox for the Terms of
+Use Agreement and Participant Agreement, then Submit for Review.
+
+**Create a new Build** (the project profile the submission points at): logo,
+name, brief description, tags, team info, website, and add-a-link buttons for
+GitHub Repo / Video / Website / X / LinkedIn / Other, plus a markdown description
+editor. No draft: only Cancel and Create. The repo link and demo video live here,
+not on the submission form.
+
+Filing facts: contact field gets Aswin's Telegram, @aswinwebdev. The wallet field
+stays blank until Aswin confirms the payout address. Nothing files until Aswin
+approves the Terms checkbox himself. Entry text: `docs/entry.md`.
