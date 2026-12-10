@@ -35,8 +35,17 @@ export function pickMarket(s: Snapshot, id: number): any | null {
   return hit ?? null
 }
 
-/** Markets in a snapshot that still accept bets: none of them do, and the board says so. */
+/** No market in a capture can take a bet: a stale price is not a price.
+ *  The app keys its bet panel off the phase, so a captured open market is shown
+ *  as closed rather than merely unclickable. */
 export function frozen(s: Snapshot): Snapshot {
-  const board = { ...s.board, markets: (s.board.markets || []).map((m: any) => ({ ...m, acceptingBets: false })) }
+  const board = {
+    ...s.board,
+    markets: (s.board.markets || []).map((m: any) => ({
+      ...m,
+      acceptingBets: false,
+      phase: m.phase === 'betting' ? 'awaiting' : m.phase,
+    })),
+  }
   return { ...s, board }
 }

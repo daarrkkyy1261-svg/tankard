@@ -5,7 +5,7 @@ const snap: any = {
   capturedAt: 1796877831,
   height: 1749880,
   realm: 'gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3',
-  board: { count: 2, markets: [{ id: 1, acceptingBets: true }, { id: 17, acceptingBets: true }] },
+  board: { count: 2, markets: [{ id: 1, acceptingBets: true, phase: 'betting' }, { id: 17, acceptingBets: true, phase: 'betting' }] },
   activity: [{ kind: 'bet', market: 17 }],
 }
 
@@ -30,13 +30,20 @@ describe('snapshot fallback', () => {
   })
 
   it('finds a market by id and returns null for one it does not hold', () => {
-    expect(pickMarket(snap, 17)).toEqual({ id: 17, acceptingBets: true })
+    expect(pickMarket(snap, 17)).toEqual({ id: 17, acceptingBets: true, phase: 'betting' })
     expect(pickMarket(snap, 99)).toBeNull()
   })
 
   it('freezes betting on a snapshot, because a stale market cannot take a bet', () => {
     const f = frozen(snap)
     expect(f.board.markets.every((m: any) => m.acceptingBets === false)).toBe(true)
+    expect(f.board.markets.every((m: any) => m.phase === 'awaiting')).toBe(true)
     expect(snap.board.markets[0].acceptingBets).toBe(true) // input untouched
+    expect(snap.board.markets[0].phase).toBe('betting')
+  })
+
+  it('leaves a market that had already closed in its own phase', () => {
+    const s: any = { ...snap, board: { count: 1, markets: [{ id: 3, acceptingBets: false, phase: 'court' }] } }
+    expect(frozen(s).board.markets[0].phase).toBe('court')
   })
 })
