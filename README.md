@@ -66,14 +66,19 @@ The unit suite covers all of it: 18 tests in `realm3/`, 8 in `realm2/`, 10 in th
 shared `pm` package (one a 343-combination grid over stakes and winning outcomes,
 one a differential test that checks the integer payout against the float formula
 over 180 pool and stake pairs and bounds the rounding), 39 in the trading agent's
-decision layer, 8 in the web helpers. 83 in total, and the receipts page counts
-them by running them.
+decision layer, 11 in the snapshot writer, 13 in the web helpers. 99 in total, and
+the receipts page counts them by running them.
 
 Three of the realm tests guard the API rather than the money. The views are built
 by hand with a string builder, so `views_test.gno` parses every one of them with a
 small JSON reader and pins the keys the app and the agent read, with the value
 type each has to keep. A renamed field or a number that becomes a string fails
 there instead of in a browser.
+
+When the chain is down there is still a board to look at: `scripts/snapshot.py`
+captures the live views into a static file, and the app falls back to it with a
+banner naming the block and the age, betting disabled. It is a photograph, not a
+server, and docs/SNAPSHOT.md says exactly what it does and does not do.
 
 One of the realm tests is a fuzz: `TestClaimAccountingFuzz` plays 60 randomised
 rounds with stakes from the 1000 ugnot minimum to millions, on both sides, and

@@ -3,7 +3,8 @@ import Header from './components/Header'
 import Board from './components/Board'
 import { Skeleton, ToastProvider } from './components/ui'
 import { isMock } from './lib/mock'
-import { GNOWEB, REALM_PATH, initRealm } from './lib/gno'
+import { GNOWEB, REALM_PATH, initRealm, snapshotNow, usingSnapshot } from './lib/gno'
+import { bannerText } from './lib/snapshot'
 import { useClaimable } from './lib/claimable'
 
 // The board is the landing page and ships in the main bundle. Every other
@@ -23,6 +24,24 @@ function RouteFallback() {
       <span className="sr-only">Loading this page</span>
       <Skeleton className="h-12" />
       <Skeleton className="h-64" />
+    </div>
+  )
+}
+
+// Shown whenever the app is serving web/public/snapshot.json instead of the
+// chain: the live read failed, or ?offline=1 asked for the capture.
+function SnapshotBanner() {
+  const [snap, setSnap] = useState<any>(null)
+  useEffect(() => {
+    const update = () => { const s = snapshotNow(); if (s && usingSnapshot()) setSnap(s) }
+    update()
+    window.addEventListener('tankard:snapshot', update)
+    return () => window.removeEventListener('tankard:snapshot', update)
+  }, [])
+  if (!snap) return null
+  return (
+    <div role="status" className="text-center text-xs bg-[#3a2c1a] text-glow py-1 -mx-4">
+      {bannerText(snap)}
     </div>
   )
 }
@@ -65,6 +84,7 @@ export default function App() {
       <div className="px-4">
         <a className="skip-link" href="#markets">Skip to markets</a>
         {isMock() && <div className="text-center text-xs bg-[#3a2c1a] text-glow py-1 -mx-4">Preview data for design review. Not live chain state.</div>}
+        <SnapshotBanner />
         <Header addr={addr} onConnect={setAddr} hash={hash} claimable={claim?.total ?? 0} />
         <main id="markets" className="max-w-5xl mx-auto pb-20 fade-in" key={hash}>
           <Suspense fallback={<RouteFallback />}>{page}</Suspense>
@@ -75,7 +95,7 @@ export default function App() {
             <a className="underline" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">realm on gnoweb</a>
             <a className="underline" href="#/proof">the receipts</a>
             <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>
-            <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.3-demo/tankard_demo_v3.mp4" target="_blank" rel="noreferrer">88s demo</a>
+            <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.4-demo/tankard_demo_v4.mp4" target="_blank" rel="noreferrer">107s demo</a>
           </span>
         </footer>
       </div>

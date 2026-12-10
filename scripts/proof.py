@@ -95,6 +95,7 @@ def main():
             {"suite": "realm2, the two-claim court", "functions": count("realm2/*_test.gno", r"^func Test")},
             {"suite": "pm, the parimutuel package", "functions": count("pm/*_test.gno", r"^func Test")},
             {"suite": "the trading agent's decision layer", "functions": count_ran()},
+            {"suite": "the snapshot writer", "functions": count_ran("scripts/test_snapshot.py")},
             {"suite": "the web helpers", "functions": count("web/src/**/*.test.ts", r"\b(?:it|test)\(")},
         ],
         "fuzz_rounds": fuzz_rounds,

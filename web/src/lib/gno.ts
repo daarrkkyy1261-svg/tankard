@@ -2,6 +2,7 @@
 // Realm: the Tavern Court. v3 (escalating bonds) when enabled, else v2.
 
 import { mockBoard, mockMarket, mockProfile, mockLeaders, mockActivity, isMock } from './mock'
+import { isUsable, pickMarket, type Snapshot } from './snapshot'
 
 export const RPC = 'https://rpc.onyx.testnets.gno.land:443'
 export const CHAIN_ID = 'onyx-1'
@@ -12,6 +13,42 @@ export let REALM_VERSION = 3
 const selectRealm = (v: number) => { REALM_VERSION = v; REALM_PATH = `/r/${DEPLOYER}/tankardv${v}`; REALM = `gno.land${REALM_PATH}` }
 export const GNOWEB = 'https://onyx.testnets.gno.land'
 export const ADMIN = DEPLOYER
+
+// ---- static snapshot fallback ----
+// web/public/snapshot.json is written by scripts/snapshot.py. It is served only
+// after a live read fails, or when ?offline=1 asks for it, and the app shows a
+// banner whenever it is in use so nobody mistakes it for live chain state.
+let SNAP: Snapshot | null = null
+let SNAP_USED = false
+export const usingSnapshot = () => SNAP_USED
+export const snapshotNow = () => SNAP
+const wantsOffline = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('offline')
+
+export async function loadSnapshot(): Promise<Snapshot | null> {
+  if (SNAP) return SNAP
+  try {
+    const r = await fetch('snapshot.json', { cache: 'no-cache' })
+    if (!r.ok) return null
+    const v = await r.json()
+    if (!isUsable(v)) return null
+    SNAP = v
+    return SNAP
+  } catch { return null }
+}
+
+function markSnapshot() {
+  SNAP_USED = true
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('tankard:snapshot'))
+}
+
+async function fallbackBoard(): Promise<Board | null> {
+  const s = await loadSnapshot()
+  if (!s) return null
+  markSnapshot()
+  const b: any = JSON.parse(JSON.stringify(s.board))
+  b.markets = (b.markets ?? []).map(norm)
+  return b as Board
+}
 
 export const CREATOR_BOND = 1_000_000
 export const PROPOSE_BOND = 1_000_000
@@ -157,6 +194,12 @@ export const PREFERRED: 2 | 3 = 3
 export async function initRealm(): Promise<number> {
   const forced = Number(new URLSearchParams(window.location.search).get('v'))
   if (isMock()) { selectRealm(forced === 2 ? 2 : PREFERRED); return REALM_VERSION }
+  if (wantsOffline()) {
+    const s = await loadSnapshot()
+    const v = s && /tankardv2$/.test(s.realm) ? 2 : 3
+    selectRealm(v)
+    return REALM_VERSION
+  }
   if (forced === 2 || forced === 3) { selectRealm(forced); return forced }
   selectRealm(PREFERRED)
   if (PREFERRED === 2) return 2
@@ -172,15 +215,36 @@ const addrArg = (a?: string) => `address("${a ?? ''}")`
 
 export async function fetchBoard(): Promise<Board> {
   if (isMock()) { const b: any = await mockBoard(); b.markets = b.markets.map(norm); return b }
-  const b = JSON.parse(await read(`${REALM}.BoardJSON()`, 12_000))
-  b.markets = (b.markets ?? []).map(norm)
-  return b
+  if (wantsOffline()) { const s = await fallbackBoard(); if (s) return s }
+  try {
+    const b = JSON.parse(await read(`${REALM}.BoardJSON()`, 12_000))
+    b.markets = (b.markets ?? []).map(norm)
+    return b
+  } catch (e) {
+    const s = await fallbackBoard()
+    if (s) return s
+    throw e
+  }
 }
 export async function fetchMarket(mid: number, bettor?: string): Promise<Market> {
   if (isMock()) return norm(await mockMarket(mid) as any)
-  const m = JSON.parse(await read(`${REALM}.MarketJSON(${mid}, ${addrArg(bettor)})`, 8_000))
-  if (m.error) throw new Error(m.error)
-  return norm(m)
+  const fromSnapshot = async () => {
+    const s = await loadSnapshot()
+    const hit = s ? pickMarket(s, mid) : null
+    if (!hit) return null
+    markSnapshot()
+    return norm(JSON.parse(JSON.stringify(hit)))
+  }
+  if (wantsOffline()) { const m = await fromSnapshot(); if (m) return m }
+  try {
+    const m = JSON.parse(await read(`${REALM}.MarketJSON(${mid}, ${addrArg(bettor)})`, 8_000))
+    if (m.error) throw new Error(m.error)
+    return norm(m)
+  } catch (e) {
+    const m = await fromSnapshot()
+    if (m) return m
+    throw e
+  }
 }
 export async function fetchProfile(addr: string): Promise<{ profile: Profile; marketIds: number[] }> {
   if (isMock()) return mockProfile(addr)
@@ -192,7 +256,20 @@ export async function fetchLeaders(n = 20): Promise<Profile[]> {
 }
 export async function fetchActivity(): Promise<FeedEvent[]> {
   if (isMock()) return mockActivity()
-  return JSON.parse(await read(`${REALM}.ActivityJSON()`, 20_000)).events ?? []
+  const fromSnapshot = async () => {
+    const s = await loadSnapshot()
+    if (!s) return null
+    markSnapshot()
+    return s.activity as FeedEvent[]
+  }
+  if (wantsOffline()) { const a = await fromSnapshot(); if (a) return a }
+  try {
+    return JSON.parse(await read(`${REALM}.ActivityJSON()`, 20_000)).events ?? []
+  } catch (e) {
+    const a = await fromSnapshot()
+    if (a) return a
+    throw e
+  }
 }
 
 // Reads are cached for a few seconds, and identical reads in flight share one
