@@ -1186,7 +1186,1283 @@
   "proposeBond": 1000000,
   "treasury": 76000
  },
- "capturedAt": 1796877831,
- "height": 1749880,
+ "capturedAt": 1796878190,
+ "details": {
+  "1": {
+   "acceptingBets": false,
+   "bettors": 3,
+   "category": "hackathon",
+   "challengeSecs": 3600,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1796858022,
+   "createdAt": 1796836423,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796836423
+    },
+    {
+     "p": [
+      2000000,
+      0
+     ],
+     "t": 1796836443
+    },
+    {
+     "p": [
+      2000000,
+      1000000
+     ],
+     "t": 1796836447
+    },
+    {
+     "p": [
+      3000000,
+      1000000
+     ],
+     "t": 1796837782
+    }
+   ],
+   "id": 1,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x1.326",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 3000000,
+     "probBps": 7500
+    },
+    {
+     "multiplier": "x3.94",
+     "myStake": 0,
+     "name": "No",
+     "pool": 1000000,
+     "probBps": 2500
+    }
+   ],
+   "phase": "awaiting",
+   "question": "Will the Gnome Tavern hackathon pass 600 builds before it closes?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "dorahacks.io/hackathon/gnome-tavern",
+   "status": "open",
+   "totalPool": 4000000,
+   "winningOutcome": -1
+  },
+  "10": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "gno",
+   "challengeSecs": 172800,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1814399999,
+   "createdAt": 1796844163,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844163
+    },
+    {
+     "p": [
+      100000,
+      0
+     ],
+     "t": 1796844212
+    },
+    {
+     "p": [
+      100000,
+      100000
+     ],
+     "t": 1796844220
+    },
+    {
+     "p": [
+      100000,
+      140000
+     ],
+     "t": 1796844367
+    },
+    {
+     "p": [
+      100000,
+      188000
+     ],
+     "t": 1796844829
+    }
+   ],
+   "id": 10,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x2.842",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 100000,
+     "probBps": 3472
+    },
+    {
+     "multiplier": "x1.521",
+     "myStake": 0,
+     "name": "No",
+     "pool": 188000,
+     "probBps": 6527
+    }
+   ],
+   "phase": "betting",
+   "question": "Will more than 1,000 realms be live on Gno.land mainnet by July 1, 2027?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "the mainnet gnoweb realm directory",
+   "status": "open",
+   "totalPool": 288000,
+   "winningOutcome": -1
+  },
+  "11": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "gno",
+   "challengeSecs": 172800,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1814399999,
+   "createdAt": 1796844166,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844166
+    },
+    {
+     "p": [
+      100000,
+      0
+     ],
+     "t": 1796844206
+    },
+    {
+     "p": [
+      100000,
+      100000
+     ],
+     "t": 1796844209
+    },
+    {
+     "p": [
+      140000,
+      100000
+     ],
+     "t": 1796844364
+    },
+    {
+     "p": [
+      188000,
+      100000
+     ],
+     "t": 1796844825
+    }
+   ],
+   "id": 11,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x1.521",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 188000,
+     "probBps": 6527
+    },
+    {
+     "multiplier": "x2.842",
+     "myStake": 0,
+     "name": "No",
+     "pool": 100000,
+     "probBps": 3472
+    }
+   ],
+   "phase": "betting",
+   "question": "Will the next Gno.land testnet release ship before July 1, 2027?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "the gno.land releases page",
+   "status": "open",
+   "totalPool": 288000,
+   "winningOutcome": -1
+  },
+  "12": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "hackathon",
+   "challengeSecs": 172800,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1814399999,
+   "createdAt": 1796844170,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844170
+    },
+    {
+     "p": [
+      100000,
+      0
+     ],
+     "t": 1796844198
+    },
+    {
+     "p": [
+      100000,
+      100000
+     ],
+     "t": 1796844202
+    },
+    {
+     "p": [
+      100000,
+      140000
+     ],
+     "t": 1796844361
+    },
+    {
+     "p": [
+      100000,
+      188000
+     ],
+     "t": 1796844822
+    }
+   ],
+   "id": 12,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x2.842",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 100000,
+     "probBps": 3472
+    },
+    {
+     "multiplier": "x1.521",
+     "myStake": 0,
+     "name": "No",
+     "pool": 188000,
+     "probBps": 6527
+    }
+   ],
+   "phase": "betting",
+   "question": "Will the Gnome Tavern hackathon winner have a live mainnet deployment by July 1, 2027?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "dorahacks.io/hackathon/gnome-tavern and the winner's own repository",
+   "status": "open",
+   "totalPool": 288000,
+   "winningOutcome": -1
+  },
+  "13": {
+   "acceptingBets": false,
+   "bettors": 1,
+   "category": "demo",
+   "challengeSecs": 600,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796846904,
+     "bond": 1000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796847504,
+     "note": "the agent did not settle it in time",
+     "outcome": 1
+    },
+    {
+     "at": 1796846917,
+     "bond": 2000000,
+     "by": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k",
+     "endsAt": 1796847517,
+     "note": "checked the source listed in the market",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796846001,
+   "createdAt": 1796844502,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844502
+    },
+    {
+     "p": [
+      200000,
+      0
+     ],
+     "t": 1796844509
+    },
+    {
+     "p": [
+      200000,
+      200000
+     ],
+     "t": 1796844512
+    },
+    {
+     "p": [
+      280000,
+      200000
+     ],
+     "t": 1796844819
+    }
+   ],
+   "id": 13,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x1.7",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 280000,
+     "probBps": 5833
+    },
+    {
+     "multiplier": "x2.372",
+     "myStake": 0,
+     "name": "No",
+     "pool": 200000,
+     "probBps": 4166
+    }
+   ],
+   "phase": "resolved",
+   "question": "Will the Tankard agent settle this practice market before the tavern closes tonight?",
+   "resolutionNote": "checked the source listed in the market",
+   "ruling": "",
+   "source": "the market itself: the agent's own proposal is the evidence",
+   "status": "resolved",
+   "totalPool": 480000,
+   "winningOutcome": 0
+  },
+  "14": {
+   "acceptingBets": false,
+   "bettors": 1,
+   "category": "demo",
+   "challengeSecs": 600,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796844813,
+     "bond": 1000000,
+     "by": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k",
+     "endsAt": 1796845413,
+     "note": "checked the source listed in the market",
+     "outcome": 0
+    },
+    {
+     "at": 1796844842,
+     "bond": 2000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796845442,
+     "note": "the agent's bets landed after close, so no",
+     "outcome": 1
+    }
+   ],
+   "closeTime": 1796844754,
+   "createdAt": 1796844605,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844605
+    },
+    {
+     "p": [
+      150000,
+      0
+     ],
+     "t": 1796844612
+    },
+    {
+     "p": [
+      150000,
+      150000
+     ],
+     "t": 1796844615
+    }
+   ],
+   "id": 14,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x1.98",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 150000,
+     "probBps": 5000
+    },
+    {
+     "multiplier": "x1.98",
+     "myStake": 0,
+     "name": "No",
+     "pool": 150000,
+     "probBps": 5000
+    }
+   ],
+   "phase": "resolved",
+   "question": "Did the Tankard agent place a real bet before this market closed?",
+   "resolutionNote": "the agent's bets landed after close, so no",
+   "ruling": "",
+   "source": "the agent's own bet transactions on onyx-1",
+   "status": "resolved",
+   "totalPool": 300000,
+   "winningOutcome": 1
+  },
+  "15": {
+   "acceptingBets": false,
+   "bettors": 2,
+   "category": "gno",
+   "challengeSecs": 300,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796848970,
+     "bond": 1000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796849270,
+     "note": "onyx-1 went from height 1741966 at open to 1742282 now: 316 blocks, well past the 20 asked. Source: RPC status on rpc.onyx.testnets.gno.land.",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796848961,
+   "createdAt": 1796847761,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796847761
+    },
+    {
+     "p": [
+      400000,
+      0
+     ],
+     "t": 1796847775
+    },
+    {
+     "p": [
+      400000,
+      250000
+     ],
+     "t": 1796847778
+    }
+   ],
+   "id": 15,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x1.612",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 400000,
+     "probBps": 6153
+    },
+    {
+     "multiplier": "x2.568",
+     "myStake": 0,
+     "name": "No",
+     "pool": 250000,
+     "probBps": 3846
+    }
+   ],
+   "phase": "resolved",
+   "question": "Will onyx-1 produce at least 20 blocks in the 20 minutes after this market opens?",
+   "resolutionNote": "onyx-1 went from height 1741966 at open to 1742282 now: 316 blocks, well past the 20 asked. Source: RPC status on rpc.onyx.testnets.gno.land.",
+   "ruling": "",
+   "source": "the onyx-1 block height from any RPC node",
+   "status": "resolved",
+   "totalPool": 650000,
+   "winningOutcome": 0
+  },
+  "16": {
+   "acceptingBets": false,
+   "bettors": 1,
+   "category": "gno",
+   "challengeSecs": 300,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796849432,
+     "bond": 1000000,
+     "by": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug",
+     "endsAt": 1796849732,
+     "note": "scripts/health.py at 02:20 IST: 10 checks, 0 failed. all green.",
+     "outcome": 0
+    },
+    {
+     "at": 1796849447,
+     "bond": 2000000,
+     "by": "g1ddremeucrmahcgsnpkde0q6uh4yjwdeqq5t2q6",
+     "endsAt": 1796849747,
+     "note": "Seeded docket case, not a real disagreement: this counter exists so the court page has a live case with bonds on the table for the hackathon judges. The barkeep will rule on the evidence.",
+     "outcome": 1
+    },
+    {
+     "at": 1796849478,
+     "bond": 4000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796849778,
+     "note": "Seeded docket case: the health check was green at 02:20 IST (see the proposal note), so Yes is right. This third claim exists to put a full 1, 2, 4 GNOT escalation in front of the judges; the barkeep rules on the evidence.",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796848961,
+   "createdAt": 1796847765,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796847765
+    },
+    {
+     "p": [
+      0,
+      300000
+     ],
+     "t": 1796847782
+    }
+   ],
+   "id": 16,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "-",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 0,
+     "probBps": 0
+    },
+    {
+     "multiplier": "x1",
+     "myStake": 0,
+     "name": "No",
+     "pool": 300000,
+     "probBps": 10000
+    }
+   ],
+   "phase": "court",
+   "question": "Will Tankard's own health check report all green at 02:20 IST tonight?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "scripts/health.py in the repo, run at the close time",
+   "status": "open",
+   "totalPool": 300000,
+   "winningOutcome": -1
+  },
+  "17": {
+   "acceptingBets": true,
+   "bettors": 2,
+   "category": "crypto",
+   "challengeSecs": 172800,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1814399999,
+   "createdAt": 1796854319,
+   "creator": "g1ddremeucrmahcgsnpkde0q6uh4yjwdeqq5t2q6",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796854319
+    },
+    {
+     "p": [
+      300000,
+      0
+     ],
+     "t": 1796854326
+    },
+    {
+     "p": [
+      300000,
+      200000
+     ],
+     "t": 1796854329
+    }
+   ],
+   "id": 17,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x1.653",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 300000,
+     "probBps": 6000
+    },
+    {
+     "multiplier": "x2.47",
+     "myStake": 0,
+     "name": "No",
+     "pool": 200000,
+     "probBps": 4000
+    }
+   ],
+   "phase": "betting",
+   "question": "Will Ethereum's next protocol upgrade ship before July 1, 2027?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "ethereum.org and the Ethereum Foundation blog announcements",
+   "status": "open",
+   "totalPool": 500000,
+   "winningOutcome": -1
+  },
+  "2": {
+   "acceptingBets": false,
+   "bettors": 2,
+   "category": "gno",
+   "challengeSecs": 300,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796836889,
+     "bond": 1000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796837189,
+     "note": "test",
+     "outcome": 0
+    },
+    {
+     "at": 1796836892,
+     "bond": 2000000,
+     "by": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug",
+     "endsAt": 1796837192,
+     "note": "the roadmap post says a date is coming this month",
+     "outcome": 1
+    },
+    {
+     "at": 1796836895,
+     "bond": 4000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796837195,
+     "note": "a roadmap post is not an announced launch date",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796836622,
+   "createdAt": 1796836427,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796836427
+    },
+    {
+     "p": [
+      3000000,
+      0
+     ],
+     "t": 1796836450
+    },
+    {
+     "p": [
+      3000000,
+      2000000
+     ],
+     "t": 1796836454
+    }
+   ],
+   "id": 2,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x1.653",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 3000000,
+     "probBps": 6000
+    },
+    {
+     "multiplier": "x2.47",
+     "myStake": 0,
+     "name": "No",
+     "pool": 2000000,
+     "probBps": 4000
+    }
+   ],
+   "phase": "resolved",
+   "question": "Will gno.land announce a mainnet launch date before Dec 31?",
+   "resolutionNote": "No launch date is published on the official channels as of Dec 9",
+   "ruling": "No launch date is published on the official channels as of Dec 9",
+   "source": "gno.land blog",
+   "status": "resolved",
+   "totalPool": 5000000,
+   "winningOutcome": 0
+  },
+  "3": {
+   "acceptingBets": false,
+   "bettors": 2,
+   "category": "gno",
+   "challengeSecs": 300,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796836913,
+     "bond": 1000000,
+     "by": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug",
+     "endsAt": 1796837213,
+     "note": "onyx-1 is at 1.73M blocks and adding about 5k a day",
+     "outcome": 1
+    },
+    {
+     "at": 1796836916,
+     "bond": 2000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796837216,
+     "note": "the chain adds far more than 45k blocks before Dec 31",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796836622,
+   "createdAt": 1796836430,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796836430
+    },
+    {
+     "p": [
+      1000000,
+      0
+     ],
+     "t": 1796836457
+    },
+    {
+     "p": [
+      1000000,
+      2000000
+     ],
+     "t": 1796836460
+    }
+   ],
+   "id": 3,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x2.96",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 1000000,
+     "probBps": 3333
+    },
+    {
+     "multiplier": "x1.49",
+     "myStake": 0,
+     "name": "No",
+     "pool": 2000000,
+     "probBps": 6666
+    }
+   ],
+   "phase": "resolved",
+   "question": "Will onyx-1 pass block height 2,000,000 before Dec 31?",
+   "resolutionNote": "the chain adds far more than 45k blocks before Dec 31",
+   "ruling": "",
+   "source": "onyx-1 explorer",
+   "status": "resolved",
+   "totalPool": 3000000,
+   "winningOutcome": 0
+  },
+  "4": {
+   "acceptingBets": false,
+   "bettors": 2,
+   "category": "gno",
+   "challengeSecs": 300,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796837498,
+     "bond": 1000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796837798,
+     "note": "no launch date on the gno.land blog or GitHub releases as of Dec 9",
+     "outcome": 0
+    },
+    {
+     "at": 1796837501,
+     "bond": 2000000,
+     "by": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug",
+     "endsAt": 1796837801,
+     "note": "the December roadmap post says a date lands this month",
+     "outcome": 1
+    },
+    {
+     "at": 1796837505,
+     "bond": 4000000,
+     "by": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg",
+     "endsAt": 1796837805,
+     "note": "a roadmap promise is not a published date",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796837078,
+   "createdAt": 1796836937,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796836937
+    },
+    {
+     "p": [
+      3000000,
+      0
+     ],
+     "t": 1796836940
+    },
+    {
+     "p": [
+      3000000,
+      2000000
+     ],
+     "t": 1796836943
+    }
+   ],
+   "id": 4,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x1.653",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 3000000,
+     "probBps": 6000
+    },
+    {
+     "multiplier": "x2.47",
+     "myStake": 0,
+     "name": "No",
+     "pool": 2000000,
+     "probBps": 4000
+    }
+   ],
+   "phase": "resolved",
+   "question": "Will gno.land publish a mainnet launch date before Dec 31?",
+   "resolutionNote": "No date is published on the official channels as of Dec 9",
+   "ruling": "No date is published on the official channels as of Dec 9",
+   "source": "gno.land blog",
+   "status": "resolved",
+   "totalPool": 5000000,
+   "winningOutcome": 0
+  },
+  "5": {
+   "acceptingBets": false,
+   "bettors": 2,
+   "category": "demo",
+   "challengeSecs": 300,
+   "claimable": 0,
+   "claimed": false,
+   "claims": [
+    {
+     "at": 1796837973,
+     "bond": 1000000,
+     "by": "g100w85fqlntxggn5xz543vaxedvsqhxezazjesq",
+     "endsAt": 1796838273,
+     "note": "harbor log shows the Kestrel docked at 11:40",
+     "outcome": 0
+    },
+    {
+     "at": 1796837984,
+     "bond": 2000000,
+     "by": "g1ddremeucrmahcgsnpkde0q6uh4yjwdeqq5t2q6",
+     "endsAt": 1796838284,
+     "note": "the log entry was backdated, she docked at 12:20",
+     "outcome": 1
+    },
+    {
+     "at": 1796838004,
+     "bond": 4000000,
+     "by": "g100w85fqlntxggn5xz543vaxedvsqhxezazjesq",
+     "endsAt": 1796838304,
+     "note": "the harbormaster confirmed 11:40 in writing",
+     "outcome": 0
+    }
+   ],
+   "closeTime": 1796837922,
+   "createdAt": 1796837822,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796837822
+    },
+    {
+     "p": [
+      1000000,
+      0
+     ],
+     "t": 1796837829
+    },
+    {
+     "p": [
+      1000000,
+      1000000
+     ],
+     "t": 1796837832
+    }
+   ],
+   "id": 5,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x1.98",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 1000000,
+     "probBps": 5000
+    },
+    {
+     "multiplier": "x1.98",
+     "myStake": 0,
+     "name": "No",
+     "pool": 1000000,
+     "probBps": 5000
+    }
+   ],
+   "phase": "resolved",
+   "question": "Wallet test: will the Kestrel dock before noon?",
+   "resolutionNote": "the harbormaster log is the named source and it says 11:40",
+   "ruling": "the harbormaster log is the named source and it says 11:40",
+   "source": "harbormaster log",
+   "status": "resolved",
+   "totalPool": 2000000,
+   "winningOutcome": 0
+  },
+  "6": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "gno",
+   "challengeSecs": 3600,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1797010845,
+   "createdAt": 1796838045,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796838045
+    },
+    {
+     "p": [
+      100000,
+      0
+     ],
+     "t": 1796843629
+    },
+    {
+     "p": [
+      100000,
+      100000
+     ],
+     "t": 1796843666
+    },
+    {
+     "p": [
+      200000,
+      100000
+     ],
+     "t": 1796844125
+    }
+   ],
+   "id": 6,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x1.49",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 200000,
+     "probBps": 6666
+    },
+    {
+     "multiplier": "x2.96",
+     "myStake": 0,
+     "name": "No",
+     "pool": 100000,
+     "probBps": 3333
+    }
+   ],
+   "phase": "betting",
+   "question": "Will the next Gno.land testnet release ship before Dec 20?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "github.com/gnolang/gno releases",
+   "status": "open",
+   "totalPool": 300000,
+   "winningOutcome": -1
+  },
+  "7": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "hackathon",
+   "challengeSecs": 3600,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1797356445,
+   "createdAt": 1796838048,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796838048
+    },
+    {
+     "p": [
+      125000,
+      0
+     ],
+     "t": 1796843612
+    },
+    {
+     "p": [
+      125000,
+      125000
+     ],
+     "t": 1796843655
+    }
+   ],
+   "id": 7,
+   "maxClaims": 3,
+   "minBet": 100000,
+   "outcomes": [
+    {
+     "multiplier": "x1.98",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 125000,
+     "probBps": 5000
+    },
+    {
+     "multiplier": "x1.98",
+     "myStake": 0,
+     "name": "No",
+     "pool": 125000,
+     "probBps": 5000
+    }
+   ],
+   "phase": "betting",
+   "question": "Will more than 500 builds be submitted to the Gnome Tavern hackathon?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "dorahacks.io/hackathon/gnome-tavern",
+   "status": "open",
+   "totalPool": 250000,
+   "winningOutcome": -1
+  },
+  "8": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "gno",
+   "challengeSecs": 172800,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1806537599,
+   "createdAt": 1796844156,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844156
+    },
+    {
+     "p": [
+      100000,
+      0
+     ],
+     "t": 1796844230
+    },
+    {
+     "p": [
+      100000,
+      100000
+     ],
+     "t": 1796844234
+    },
+    {
+     "p": [
+      100000,
+      140000
+     ],
+     "t": 1796844374
+    }
+   ],
+   "id": 8,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x2.372",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 100000,
+     "probBps": 4166
+    },
+    {
+     "multiplier": "x1.7",
+     "myStake": 0,
+     "name": "No",
+     "pool": 140000,
+     "probBps": 5833
+    }
+   ],
+   "phase": "betting",
+   "question": "Will Gno.land mainnet be live before April 1, 2027?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "gno.land blog and the official mainnet announcements",
+   "status": "open",
+   "totalPool": 240000,
+   "winningOutcome": -1
+  },
+  "9": {
+   "acceptingBets": true,
+   "bettors": 1,
+   "category": "gno",
+   "challengeSecs": 172800,
+   "claimed": false,
+   "claims": [],
+   "closeTime": 1814399999,
+   "createdAt": 1796844159,
+   "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
+   "history": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "t": 1796844159
+    },
+    {
+     "p": [
+      100000,
+      0
+     ],
+     "t": 1796844223
+    },
+    {
+     "p": [
+      100000,
+      100000
+     ],
+     "t": 1796844227
+    },
+    {
+     "p": [
+      140000,
+      100000
+     ],
+     "t": 1796844371
+    }
+   ],
+   "id": 9,
+   "maxClaims": 3,
+   "minBet": 1000,
+   "outcomes": [
+    {
+     "multiplier": "x1.7",
+     "myStake": 0,
+     "name": "Yes",
+     "pool": 140000,
+     "probBps": 5833
+    },
+    {
+     "multiplier": "x2.372",
+     "myStake": 0,
+     "name": "No",
+     "pool": 100000,
+     "probBps": 4166
+    }
+   ],
+   "phase": "betting",
+   "question": "Will the onyx-1 testnet still be producing blocks on July 1, 2027?",
+   "resolutionNote": "",
+   "ruling": "",
+   "source": "the gno.land testnets page",
+   "status": "open",
+   "totalPool": 240000,
+   "winningOutcome": -1
+  }
+ },
+ "height": 1749976,
  "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
 }
