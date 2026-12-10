@@ -314,7 +314,8 @@ Next most valuable, in order:
 - X11 [x] Judge-eyes pass on the demo: v3 never showed the receipts page, market 17 or the backtest. v4 cut (107s) adds all three, same voice, and is the link in the README and the submission form.
 
 Next, not started:
-- X1 [ ] Per-market preview cards (a build-time static HTML per market for link previews).
+- X1 [x] Per-market preview cards: `scripts/share-cards.py` writes `m/<id>/index.html` (full Open Graph tags, canonical, refresh into the app) and a 1200x630 card per market. Verified live on market 17, markup and image both correct.
+- X13 [x] View contract tests: `realm3/views_test.gno` parses all five JSON views in five states with a small JSON reader and pins the keys and value types the app and the agent read, including the ones that only exist in some phases (realm3 15 -> 18 tests).
 - X12 [ ] Re-shoot the video stills once the app changes again, and keep `docs/video/v4/seg1p.sh` as the way to re-cut.
 - X2 [ ] Comments per market (realm v4, after the judging freeze).
 - X3 [ ] Indexer for the activity feed.
