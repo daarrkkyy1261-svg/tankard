@@ -313,6 +313,8 @@ Next most valuable, in order:
 - X10 [x] Why-Tankard section in the README: the three failure modes and the design answer to each.
 - X11 [x] Judge-eyes pass on the demo: v3 never showed the receipts page, market 17 or the backtest. v4 cut (107s) adds all three, same voice, and is the link in the README and the submission form.
 
+- X14 [x] Realm v4 prepared on the local node, not deployed: SVG odds chart inside gnoweb (data-URI image, the only kind gnoweb renders), comments per market with fixed caps, `<`/`>`/`&` escaped in JSON and SVG text, 23 realm tests, `e2e_local.py --realm v4 --smoke` at 18/18 on a real local chain, `scripts/deploy_v4.sh` and `scripts/migrate_v4.py` with dry runs, and docs/V4_MIGRATION.md. Deployment is blocked on money, not on code: one deploy costs 12 GNOT and the deployer holds 13.565 against a 12 GNOT floor, and reseeding 17 markets needs 17 more. v3 stays untouched and claimable either way.
+
 Next, not started:
 - X1 [x] Per-market preview cards: `scripts/share-cards.py` writes `m/<id>/index.html` (full Open Graph tags, canonical, refresh into the app) and a 1200x630 card per market. Verified live on market 17, markup and image both correct.
 - X13 [x] View contract tests: `realm3/views_test.gno` parses all five JSON views in five states with a small JSON reader and pins the keys and value types the app and the agent read, including the ones that only exist in some phases (realm3 15 -> 18 tests).

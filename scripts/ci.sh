@@ -30,7 +30,7 @@ export GNOROOT="$CACHE/gno-root"
 export PATH="$CACHE:$PATH"
 gno version
 
-for pkg in pm realm realm2 realm3; do
+for pkg in pm realm realm2 realm3 realm4; do
   echo "== $pkg"
   (cd "$pkg" && gno test . 2>&1 | tail -1)
 done

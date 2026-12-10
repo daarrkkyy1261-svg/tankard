@@ -30,7 +30,11 @@ import tempfile
 import time
 import urllib.request
 
-PKG = "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
+REALMS = {
+    "v3": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3",
+    "v4": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv4",
+}
+PKG = REALMS["v3"]
 HOME = os.path.expanduser("~")
 GNOROOT = os.environ.get("GNOROOT", os.path.join(HOME, "gnome-tavern", "gno"))
 BIN = os.path.join(HOME, ".gno", "bin")
@@ -41,6 +45,10 @@ PROPOSE_BOND = 1_000_000
 GAS_FEE = 1_000_000
 GAS_WANTED = 30_000_000
 CHALLENGE = 300  # the realm's minimum challenge window, in seconds
+
+class SmokeDone(Exception):
+    """Raised to leave the try block cleanly when --smoke stops early."""
+
 
 CHECKS = []
 VERBOSE = False
@@ -173,6 +181,11 @@ def qeval(port, expr):
     return unwrap(abci(port, "vm/qeval", f"{PKG}.{expr}"))
 
 
+def qrender(port, path):
+    """The realm's markdown render for one route, as gnoweb would ask for it."""
+    return unwrap(abci(port, "vm/qrender", f"{PKG}:{path}"))
+
+
 def market_json(port, mid, addr):
     return json.loads(qeval(port, f'MarketJSON({mid}, address("{addr}"))'))
 
@@ -228,9 +241,15 @@ def main():
     global VERBOSE
     ap = argparse.ArgumentParser()
     ap.add_argument("--keep", action="store_true", help="keep the temp node home and keys")
+    ap.add_argument("--realm", choices=sorted(REALMS), default="v3",
+                    help="which realm to drive (default v3)")
+    ap.add_argument("--smoke", action="store_true",
+                    help="stop after the v4 feature checks: create, bet, comment, render")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
     VERBOSE = args.verbose
+    global PKG
+    PKG = REALMS[args.realm]
 
     for binary in ("gnodev", "gnokey"):
         if not os.path.exists(os.path.join(BIN, binary)):
@@ -241,7 +260,7 @@ def main():
     keys = ["barkeep", "alice", "bob", "carol"]
     proc = None
     started = time.time()
-    print(f"tankardv3 end-to-end run  (node home {home}, rpc {port})", flush=True)
+    print(f"tankard{args.realm} end-to-end run  (node home {home}, rpc {port})", flush=True)
 
     try:
         for k in keys:
@@ -283,6 +302,50 @@ def main():
         check("market A pool is the sum of both stakes", m["totalPool"] == 800_000,
               f"totalPool={m['totalPool']}")
         check("market A counts two bettors", m["bettors"] == 2, f"bettors={m['bettors']}")
+
+        if args.realm == "v4":
+            print("\n== comments and the SVG chart (v4) ==", flush=True)
+            c1, _, _ = tx(home, port, "alice", "Comment", (ma, "the almanac says rain"))
+            c2, _, _ = tx(home, port, "bob", "Comment", (ma, "  the almanac is a rumour  "))
+            check("two comments accepted from two wallets", c1 and c2)
+            m = market_json(port, ma, A["alice"])
+            notes = m.get("notes") or []
+            check("the market view carries both comments", len(notes) == 2,
+                  f"notes={len(notes)}")
+            if len(notes) == 2:
+                check("a comment is attributed to its author", notes[0]["by"] == A["alice"],
+                      f"by={notes[0]['by']}")
+                check("a comment is trimmed on the way in",
+                      notes[1]["text"] == "the almanac is a rumour",
+                      f"text={notes[1]['text']!r}")
+                check("a comment carries a timestamp", notes[0]["at"] > 0)
+
+            page = qrender(port, f"market/{ma}")
+            check("the market page has a table-talk section", "Table talk" in page)
+            check("the market page shows the comments", "the almanac says rain" in page)
+            check("the chart is an SVG data URI in the page",
+                  "data:image/svg+xml;base64," in page)
+            raw = ""
+            if "base64," in page:
+                enc = page.split("base64,", 1)[1].split(")", 1)[0]
+                raw = base64.b64decode(enc).decode("utf-8", "replace")
+            check("the chart decodes to an SVG document",
+                  raw.startswith("<svg") and "</svg>" in raw, f"{len(raw)} bytes")
+            check("the chart draws a line per outcome", raw.count("<polyline") == 2,
+                  f"{raw.count('<polyline')} polylines")
+
+            bad, _, _ = tx(home, port, "carol", "Comment", (ma, "x" * 281))
+            check("an over-long comment is refused", not bad)
+            missing, _, _ = tx(home, port, "carol", "Comment", (9999, "hello"))
+            check("a comment on a missing market is refused", not missing)
+            # The refusal must leave nothing behind.
+            m = market_json(port, ma, A["alice"])
+            check("refused comments did not land", len(m.get("notes") or []) == 2,
+                  f"notes={len(m.get('notes') or [])}")
+
+        if args.smoke:
+            print("\n== smoke run: stopping before the settlement lifecycle ==", flush=True)
+            raise SmokeDone()
 
         print("\n== wait for close ==", flush=True)
         closed = wait_until(port, "betting to close",
@@ -376,6 +439,8 @@ def main():
         note("each action above also emitted a chain event (BetPlaced, ResultProposed, ...)")
         note("they are in the transaction results; the web activity feed reads the realm's own log")
 
+    except SmokeDone:
+        pass
     finally:
         if proc and not args.keep:
             proc.terminate()
