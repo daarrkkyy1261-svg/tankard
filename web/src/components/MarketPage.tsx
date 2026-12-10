@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import {
-  ADMIN, fetchMarket, gnot, countdown, shortAddr, marketUrl, placeBet, claim, propose, dispute, finalize, voidExpired, rule, ruleVoid,
+  ADMIN, fetchBoard, fetchMarket, gnot, countdown, shortAddr, marketUrl, placeBet, claim, propose, dispute, finalize, voidExpired, rule, ruleVoid,
   PROPOSE_BOND, type Market,
 } from '../lib/gno'
 import { OddsChart, Pill, Skeleton, ErrorBox, Avatar, outcomeColor, useToast } from './ui'
-import { impactText, quoteBet } from '../lib/quote'
+import { bettableOutcomes, impactText, quoteBet } from '../lib/quote'
 
 const VOID_GRACE = 7 * 86400
 
@@ -16,6 +16,48 @@ function window_(secs: number): string {
 }
 const COURT_GRACE = 14 * 86400
 
+
+// A market whose own minimum stake cannot be filled anywhere near the price it
+// prints offers no bet at all. Saying "you would only get x1.04, not x2.96" is
+// honest but reads as a broken product, so the panel is replaced by this.
+function ThinPot({ id, pot, minBet }: { id: number; pot: number; minBet: number }) {
+  const [live, setLive] = useState<Market[] | null>(null)
+  useEffect(() => {
+    let alive = true
+    fetchBoard()
+      .then((b) => {
+        if (!alive) return
+        setLive(b.markets
+          .filter((x) => x.id !== id && x.phase === 'betting' && bettableOutcomes(x.outcomes, x.totalPool, x.minBet).length > 0)
+          .slice(0, 3))
+      })
+      .catch(() => { if (alive) setLive([]) })
+    return () => { alive = false }
+  }, [id])
+  return (
+    <div className="rounded-xl border border-edge p-4">
+      <h3 className="font-display text-xl mb-2">No bet on this one</h3>
+      <p className="text-sm">
+        The pot is <b className="num">{gnot(pot)}</b>, too thin to fill the <b className="num">{gnot(minBet)}</b> minimum
+        at anything near the odds printed above. Rather than quote a price that cannot be filled, this market takes no bets.
+      </p>
+      {live && live.length > 0 && (
+        <p className="text-sm mt-2">
+          Betting is live on{' '}
+          {live.map((x, i) => (
+            <span key={x.id}>{i > 0 ? ', ' : ''}<a className="underline text-glow" href={`#/market/${x.id}`}>{x.question}</a></span>
+          ))}.
+        </p>
+      )}
+      {live && live.length === 0 && (
+        <p className="text-sm mt-2 text-mute">
+          No market on the board can take a bet at its own minimum right now. The odds you see are what the pools say, not prices you can trade.
+        </p>
+      )}
+      <p className="text-xs text-mute mt-2">Every market stays open to read, and every settled market pays out on chain.</p>
+    </div>
+  )
+}
 
 function Timeline({ m }: { m: Market }) {
   const last = m.claims[m.claims.length - 1]
@@ -94,8 +136,11 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
   }
   const needEvidence = () => { if (evidence.trim().length < 5) { toast('err', 'Add a short evidence note (a source or link).'); return true } return false }
 
+  const bettable = bettableOutcomes(m.outcomes, m.totalPool, m.minBet)
   let panel
-  if (m.phase === 'betting') {
+  if (m.phase === 'betting' && bettable.length === 0) {
+    panel = <ThinPot id={m.id} pot={m.totalPool} minBet={m.minBet} />
+  } else if (m.phase === 'betting') {
     panel = (
       <>
         <h3 className="font-display text-xl mb-3">Place a bet</h3>
@@ -118,9 +163,9 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
             {quote.heavy && (
               <p className="text-xs mt-2 rounded-lg border border-edge px-3 py-2">
                 {impactText(quote, o?.name ?? '')}{' '}
-                {quote.nearPriceCapU >= m.minBet
+                {!Number.isFinite(quote.nearPriceCapU) ? null : quote.nearPriceCapU >= m.minBet
                   ? <>Staying under <b className="num">{gnot(quote.nearPriceCapU)}</b> keeps you near the row price.</>
-                  : <>This pool is thin: even the <b className="num">{gnot(m.minBet)}</b> minimum moves the price, so the row price is not on offer at any allowed stake.</>}
+                  : <>Only a stake under <b className="num">{gnot(quote.nearPriceCapU)}</b> keeps this side's price; the {gnot(m.minBet)} minimum is already past it.</>}
               </p>
             )}
           </>}

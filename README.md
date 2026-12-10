@@ -21,7 +21,7 @@ Most small prediction markets fail at the same place: who decides the outcome. T
 1. **Open.** Anyone creates a market (question, outcomes, source, close time) with a 1 GNOT creator bond.
 2. **Bet.** Parimutuel pools: odds are each outcome's share of the pot and move with every bet. A 2% fee applies to the losing pool only.
 
-   A row price is the price for the next small bet, not for a large stake: a big stake buys its own side up. The bet panel therefore shows what the realm would actually pay for the stake typed in, the average multiplier that stake earns, and how far it moves the price, and a stake that moves the price more than 10% against the bettor needs a second press to send. On market 6 (Yes 0.2 GNOT, No 0.1 GNOT) a 5 GNOT bet on No returns 5.19 GNOT, x1.04, where the row reads x2.96, and the panel says so before anyone signs.
+   A row price is the price for the next small bet, not for a large stake: a big stake buys its own side up. The bet panel therefore shows what the realm would actually pay for the stake typed in, the average multiplier that stake earns, and how far it moves the price, and a stake that moves the price more than 10% against the bettor needs a second press to send. On market 6 (Yes 0.2 GNOT, No 0.1 GNOT) a 5 GNOT bet on No returns 5.19 GNOT, x1.04, where the row reads x2.96. Where no stake at or above a market's own minimum keeps 95% of its row price, the panel is not shown at all: the market says its pot is too thin and takes no bets, rather than printing a price nobody can fill. That is true of every open market today, which is a fact about pool depth, not about the app.
 3. **Propose.** After close, anyone posts the winning outcome, a short evidence note and a bond between 1 and 10 GNOT. The cap matters: without it a rich proposer could post a bond nobody can match.
 4. **Counter.** A window (5 minutes to 7 days, chosen by the creator) lets anyone else counter with **exactly double the last bond** and a different outcome. Each counter restarts the window. Three claims maximum (`maxClaims`), then the market goes to court.
 5. **Settle.** If nobody counters before the window ends, anyone finalizes: the last claim stands, its claimant gets every losing bond pro rata plus a quarter of the fee. If the counter goes unanswered, the counter wins the same way. In court, the barkeep rules one outcome, claims on it split the losing bonds, and a ruling that matches no claim sends the bonds to the treasury.
@@ -68,7 +68,7 @@ The unit suite covers all of it: 18 tests in `realm3/`, 8 in `realm2/`, 10 in th
 shared `pm` package (one a 343-combination grid over stakes and winning outcomes,
 one a differential test that checks the integer payout against the float formula
 over 180 pool and stake pairs and bounds the rounding), 39 in the trading agent's
-decision layer, 13 in the snapshot writer, 22 in the web helpers. 110 in total, and
+decision layer, 13 in the snapshot writer, 25 in the web helpers. 113 in total, and
 the receipts page counts them by running them.
 
 Three of the realm tests guard the API rather than the money. The views are built

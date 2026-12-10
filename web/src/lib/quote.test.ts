@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capForPrice, impactText, quoteBet } from './quote'
+import { bettableOutcomes, capForPrice, impactText, quoteBet } from './quote'
 
 // Market 6 on onyx-1 when this was reported: Yes 0.2 GNOT, No 0.1 GNOT, so the
 // No row reads 33% and x2.96.
@@ -57,5 +57,25 @@ describe('bet quote', () => {
     expect(t).toContain('96%')
     expect(t).toContain('x1.04')
     expect(t).toContain('x2.96')
+  })
+})
+
+describe('when a market can take its own minimum stake', () => {
+  const m6 = [{ pool: 200_000, multiplier: 'x1.49' }, { pool: 100_000, multiplier: 'x2.96' }]
+
+  it('says no for market 6, where no allowed stake keeps 95% of the row price', () => {
+    expect(bettableOutcomes(m6, 300_000, 100_000)).toEqual([])
+  })
+
+  it('says yes once the pools are deep enough for the minimum', () => {
+    const deep = [{ pool: 2_000_000, multiplier: 'x1.49' }, { pool: 1_500_000, multiplier: 'x1.96' }]
+    expect(bettableOutcomes(deep, 3_500_000, 100_000)).toEqual([0, 1])
+  })
+
+  it('names only the side that is deep enough', () => {
+    const lopsided = [{ pool: 2_000_000, multiplier: 'x1.05' }, { pool: 100_000, multiplier: 'x20' }]
+    expect(bettableOutcomes(lopsided, 2_100_000, 100_000)).toEqual([0])
+    // The deep side is a heavy favourite, so its price barely moves: unbounded.
+    expect(capForPrice(2_000_000, 100_000, 1.049)).toBe(Number.POSITIVE_INFINITY)
   })
 })

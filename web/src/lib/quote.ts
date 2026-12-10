@@ -56,7 +56,9 @@ export function quoteBet({ stakeU, chosenPool, otherPool, multiplier }: QuoteInp
 /** Largest stake whose average multiplier stays within `keep` of the row price. */
 export function capForPrice(chosenPool: number, otherPool: number, row: number, keep = 0.95): number {
   const target = row * keep
-  if (target <= 1) return 0
+  // A price this close to 1 keeps 95% of itself at any stake: there is nothing
+  // to warn about, so the cap is unbounded.
+  if (target <= 1) return Number.POSITIVE_INFINITY
   // avg = 1 + distributable/(chosenPool+stake) falls monotonically in stake, so
   // binary search the largest stake that still clears the target.
   let lo = 0
@@ -79,4 +81,22 @@ export function capForPrice(chosenPool: number, otherPool: number, row: number, 
 export function impactText(q: Quote, name: string): string {
   const pct = (bps: number) => `${(bps / 100).toFixed(0)}%`
   return `This stake is large next to the ${name} side: it moves ${name} from ${pct(q.beforeBps)} to ${pct(q.afterBps)} of the pot, so you would get x${q.avgMultiplier.toFixed(2)} rather than the x${q.rowMultiplier.toFixed(2)} row price.`
+}
+
+/** Which outcomes can take the market's minimum stake without giving up more
+ *  than 10% of their row price. Empty means this market should not offer a bet
+ *  panel at all: its own minimum cannot be filled at anything like the price it
+ *  prints. */
+export function bettableOutcomes(
+  outcomes: { pool: number; multiplier: string }[],
+  totalPool: number,
+  minBetU: number,
+  keep = 0.95,
+): number[] {
+  const ok: number[] = []
+  outcomes.forEach((o, i) => {
+    const row = parseFloat(String(o.multiplier).replace(/^x/, '')) || 1
+    if (capForPrice(o.pool, Math.max(0, totalPool - o.pool), row, keep) >= minBetU) ok.push(i)
+  })
+  return ok
 }
