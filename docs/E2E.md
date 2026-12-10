@@ -31,7 +31,18 @@ export GNOROOT=$HOME/gnome-tavern/gno PATH="$PATH:$HOME/.gno/bin"
 ./scripts/e2e_local.py            # about 6 minutes
 ./scripts/e2e_local.py --verbose  # plus every transaction's full output
 ./scripts/e2e_local.py --keep     # leave the node up for poking around
+./scripts/e2e_local.py --realm v4 --smoke   # v4 features only, about 5 seconds
 ```
+
+`--realm v4` drives the v4 realm instead of v3, and `--smoke` stops after the
+feature checks rather than waiting out the 300-second challenge window. The v4
+smoke run is 18 checks: it opens a market, bets on both sides, comments from two
+wallets, then reads the market view back for the `notes` array (author, trimmed
+text, timestamp) and reads the rendered page for the chart, where the
+`data:image/svg+xml` URI has to decode to a document with one line per outcome. It
+also checks that an over-long comment and a comment on a market that does not
+exist are both refused and leave nothing behind. That run is what proves the two
+things v4 adds are real on a chain and not only in the unit tests.
 
 Exit code 0 means every check passed. The script prints a PASS/FAIL line per
 check and a summary, and cleans up its temporary node home unless `--keep` is
