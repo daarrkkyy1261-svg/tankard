@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bettableOutcomes, capForPrice, impactText, quoteBet } from './quote'
+import { bettableOutcomes, boardTag, capForPrice, impactText, quoteBet } from './quote'
 
 // Market 6 on onyx-1 when this was reported: Yes 0.2 GNOT, No 0.1 GNOT, so the
 // No row reads 33% and x2.96.
@@ -77,5 +77,27 @@ describe('when a market can take its own minimum stake', () => {
     expect(bettableOutcomes(lopsided, 2_100_000, 100_000)).toEqual([0])
     // The deep side is a heavy favourite, so its price barely moves: unbounded.
     expect(capForPrice(2_000_000, 100_000, 1.049)).toBe(Number.POSITIVE_INFINITY)
+  })
+})
+
+describe('the board card label for a market taking bets', () => {
+  const deep = [{ pool: 2_000_000, multiplier: 'x1.49' }, { pool: 1_500_000, multiplier: 'x1.96' }]
+  const lopsided = [{ pool: 350_000, multiplier: 'x1.28' }, { pool: 100_000, multiplier: 'x4.43' }]
+  const m6 = [{ pool: 200_000, multiplier: 'x1.49' }, { pool: 100_000, multiplier: 'x2.96' }]
+
+  it('leaves a market whose sides both work on the ordinary pill', () => {
+    expect(boardTag(deep, 3_500_000, 100_000, true)).toBeNull()
+  })
+
+  it('tags a market where only one side can take the minimum', () => {
+    expect(boardTag(lopsided, 450_000, 100_000, true)).toBe('One side open')
+  })
+
+  it('tags a market too thin to take its own minimum at all', () => {
+    expect(boardTag(m6, 300_000, 100_000, true)).toBe('Too thin to bet')
+  })
+
+  it('says nothing on a market that is no longer taking bets', () => {
+    expect(boardTag(m6, 300_000, 100_000, false)).toBeNull()
   })
 })

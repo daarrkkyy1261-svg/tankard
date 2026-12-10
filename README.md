@@ -68,7 +68,7 @@ The unit suite covers all of it: 18 tests in `realm3/`, 8 in `realm2/`, 10 in th
 shared `pm` package (one a 343-combination grid over stakes and winning outcomes,
 one a differential test that checks the integer payout against the float formula
 over 180 pool and stake pairs and bounds the rounding), 39 in the trading agent's
-decision layer, 13 in the snapshot writer, 25 in the web helpers. 113 in total, and
+decision layer, 13 in the snapshot writer, 29 in the web helpers. 117 in total, and
 the receipts page counts them by running them.
 
 Three of the realm tests guard the API rather than the money. The views are built

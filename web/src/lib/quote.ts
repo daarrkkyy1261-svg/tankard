@@ -100,3 +100,20 @@ export function bettableOutcomes(
   })
   return ok
 }
+
+/** The board card's honest label for a market that is still taking bets.
+ *  Null means the card can use the ordinary phase pill. Otherwise the market
+ *  is tagged plainly: "One side open" when some sides cannot take the minimum
+ *  stake, "Too thin to bet" when none can, which is the same test that hides
+ *  the bet panel on the market page. */
+export function boardTag(
+  outcomes: { pool: number; multiplier: string }[],
+  totalPool: number,
+  minBetU: number,
+  isBetting: boolean,
+): string | null {
+  if (!isBetting || outcomes.length === 0) return null
+  const n = bettableOutcomes(outcomes, totalPool, minBetU).length
+  if (n === outcomes.length) return null
+  return n === 0 ? 'Too thin to bet' : 'One side open'
+}

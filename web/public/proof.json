@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-10T05:25:53Z",
+  "generated_at": "2026-12-10T05:29:31Z",
   "chain": {
     "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
-    "balance_ugnot": 36650000,
-    "expected_ugnot": 36650000,
+    "balance_ugnot": 37070000,
+    "expected_ugnot": 37070000,
     "difference_ugnot": 0,
     "treasury_ugnot": 76000,
     "markets": 17,
@@ -35,7 +35,7 @@
     },
     {
       "suite": "the web helpers",
-      "functions": 25
+      "functions": 29
     }
   ],
   "fuzz_rounds": 60,

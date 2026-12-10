@@ -2,6 +2,7 @@ import { prefetchMarket } from '../lib/prefetch'
 import { useEffect, useMemo, useState } from 'react'
 import { fetchBoard, fetchActivity, gnot, countdown, ago, shortAddr, type Board as BoardT, type Market, type FeedEvent } from '../lib/gno'
 import { Pill, Spark, Skeleton, Empty, ErrorBox, Avatar, outcomeColor } from './ui'
+import { boardTag } from '../lib/quote'
 import ClaimNotice from './ClaimNotice'
 import type { Claimable } from '../lib/claimable'
 
@@ -20,10 +21,14 @@ function caseLine(m: Market): string {
 
 function Card({ m }: { m: Market }) {
   const lead = m.outcomes.reduce((b, o, i) => (o.probBps > m.outcomes[b].probBps ? i : b), 0)
+  // A market that is still taking bets but cannot fill its own minimum on every
+  // side is not "Open for bets" in the sense the card implies, so it says what
+  // it actually is.
+  const tag = boardTag(m.outcomes, m.totalPool, m.minBet, m.phase === 'betting')
   return (
     <a href={`#/market/${m.id}`} className="card card-hover p-5 block" onMouseEnter={prefetchMarket} onFocus={prefetchMarket}>
       <div className="flex justify-between items-start gap-3 mb-3">
-        <Pill phase={m.phase} />
+        {tag ? <span className="pill pill-thin">{tag}</span> : <Pill phase={m.phase} />}
         <span className="text-xs text-mute num">{m.phase === 'betting' ? `closes in ${countdown(m.closeTime)}` : m.category}</span>
       </div>
       <h3 className="font-display text-xl leading-snug mb-4 min-h-[3.2rem]">{m.question}</h3>
