@@ -100,7 +100,7 @@ export default function HowItWorks() {
           The rest is outside the app: the{' '}
           <a className="underline text-glow" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>{' '}
           (realm, tests, agent, docs), the{' '}
-          <a className="underline text-glow" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.4-demo/tankard_demo_v4.mp4" target="_blank" rel="noreferrer">107-second demo</a>{' '}
+          <a className="underline text-glow" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.5-demo/tankard_demo_v5.mp4" target="_blank" rel="noreferrer">104-second demo</a>{' '}
           and the realm on{' '}
           <a className="underline text-glow" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">gnoweb</a>,
           which renders the same markets with no frontend at all.

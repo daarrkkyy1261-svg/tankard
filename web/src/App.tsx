@@ -95,7 +95,7 @@ export default function App() {
             <a className="underline" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">realm on gnoweb</a>
             <a className="underline" href="#/proof">the receipts</a>
             <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard" target="_blank" rel="noreferrer">source</a>
-            <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.4-demo/tankard_demo_v4.mp4" target="_blank" rel="noreferrer">107s demo</a>
+            <a className="underline" href="https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.5-demo/tankard_demo_v5.mp4" target="_blank" rel="noreferrer">104s demo</a>
           </span>
         </footer>
       </div>

@@ -318,7 +318,7 @@ Next most valuable, in order:
 Next, not started:
 - X1 [x] Per-market preview cards: `scripts/share-cards.py` writes `m/<id>/index.html` (full Open Graph tags, canonical, refresh into the app) and a 1200x630 card per market. Verified live on market 17, markup and image both correct.
 - X13 [x] View contract tests: `realm3/views_test.gno` parses all five JSON views in five states with a small JSON reader and pins the keys and value types the app and the agent read, including the ones that only exist in some phases (realm3 15 -> 18 tests).
-- X12 [ ] Re-shoot the video stills once the app changes again, and keep `docs/video/v4/seg1p.sh` as the way to re-cut.
+- X12 [x] Re-shoot the video stills once the app changes again, and keep `docs/video/v4/seg1p.sh` as the way to re-cut. Done Dec 10 11:10 IST as **v5** (`docs/video/v5/`): every still re-captured against the current app (board tags, the stake default, the live three-claim court docket, receipts at 122 tests), the closing card now draws the pint in SVG and names `tankardv3`, and scene 6's line no longer names a balance that drifts. 104s, published at https://github.com/daarrkkyy1261-svg/tankard/releases/download/v0.5-demo/tankard_demo_v5.mp4 and linked from the README, the submission draft, the site footer and How it works. `assemble.sh` takes scene names so a re-cut fits inside the two-minute command cap.
 - X2 [ ] Comments per market (realm v4, after the judging freeze).
 - X3 [x] Snapshot fallback (see above).
 
