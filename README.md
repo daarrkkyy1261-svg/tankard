@@ -62,12 +62,18 @@ market page or on gnoweb.
 
 ![A settled market, with its settlement trail](docs/screenshots/market_v3.png)
 
-The unit suite covers all of it: 15 tests in `realm3/`, 8 in `realm2/`, 10 in the
+The unit suite covers all of it: 18 tests in `realm3/`, 8 in `realm2/`, 10 in the
 shared `pm` package (one a 343-combination grid over stakes and winning outcomes,
 one a differential test that checks the integer payout against the float formula
 over 180 pool and stake pairs and bounds the rounding), 39 in the trading agent's
-decision layer, 8 in the web helpers. 80 in total, and the receipts page counts
+decision layer, 8 in the web helpers. 83 in total, and the receipts page counts
 them by running them.
+
+Three of the realm tests guard the API rather than the money. The views are built
+by hand with a string builder, so `views_test.gno` parses every one of them with a
+small JSON reader and pins the keys the app and the agent read, with the value
+type each has to keep. A renamed field or a number that becomes a string fails
+there instead of in a browser.
 
 One of the realm tests is a fuzz: `TestClaimAccountingFuzz` plays 60 randomised
 rounds with stakes from the 1000 ugnot minimum to millions, on both sides, and
@@ -109,7 +115,7 @@ six minutes, five of which are the realm's real 300-second challenge window. See
 
 ```
 gno.land/p/.../tankard/pm   pure package: market types, parimutuel math, validation (10 tests: a 343-case grid, and a differential test against the float formula)
-gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (15 tests)
+gno.land/r/.../tankardv3    realm: markets, bets, escalating claims, court rulings, stats, views (18 tests)
 gno.land/r/.../tankardv2    the two-claim court, kept live as the previous version (8 tests)
 gno.land/r/.../tankard      v1 realm (admin-resolved), kept live as "classic"
 web/                        Vite + React + TypeScript app (Adena wallet), 8 vitest tests

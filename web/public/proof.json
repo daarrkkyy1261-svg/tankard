@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T23:44:31Z",
+  "generated_at": "2026-12-10T00:26:50Z",
   "chain": {
     "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
     "balance_ugnot": 36650000,
@@ -15,7 +15,7 @@
   "tests": [
     {
       "suite": "realm3, the court",
-      "functions": 15
+      "functions": 18
     },
     {
       "suite": "realm2, the two-claim court",
