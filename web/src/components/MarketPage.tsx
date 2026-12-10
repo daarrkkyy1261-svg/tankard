@@ -118,7 +118,9 @@ export default function MarketPage({ id, addr }: { id: number; addr: string | nu
             {quote.heavy && (
               <p className="text-xs mt-2 rounded-lg border border-edge px-3 py-2">
                 {impactText(quote, o?.name ?? '')}{' '}
-                Staying under <b className="num">{gnot(quote.nearPriceCapU)}</b> keeps you near the row price.
+                {quote.nearPriceCapU >= m.minBet
+                  ? <>Staying under <b className="num">{gnot(quote.nearPriceCapU)}</b> keeps you near the row price.</>
+                  : <>This pool is thin: even the <b className="num">{gnot(m.minBet)}</b> minimum moves the price, so the row price is not on offer at any allowed stake.</>}
               </p>
             )}
           </>}
