@@ -58,7 +58,8 @@ function useHashRoute() {
 
 export default function App() {
   const hash = useHashRoute()
-  // ?mock=1&addr=g1... previews the connected state for design review.
+  // ?mock=1&addr=g1... previews the connected state for design review, in
+  // preview builds only (see lib/mock.ts); a public build ignores it.
   const [addr, setAddr] = useState<string | null>(
     isMock() ? new URLSearchParams(window.location.search).get('addr') : null)
   const [ready, setReady] = useState(false)

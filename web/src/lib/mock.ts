@@ -1,8 +1,17 @@
-// Preview data for design review (?mock=1). Never used unless asked for in the URL;
-// the app shows a visible banner when it is active.
+// Preview data for design review (?mock=1&addr=g1...). It is only compiled into
+// builds that opt in with VITE_ENABLE_MOCK=true (or the dev server), so the
+// public site cannot be put into preview mode from the URL. The app shows a
+// visible banner whenever it is active.
 import type { Board, Market, Profile, FeedEvent, Phase } from './gno'
 
-export const isMock = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('mock')
+// True only in a preview build. `import.meta.env.DEV` is the dev server; a
+// production build has to set VITE_ENABLE_MOCK=true explicitly.
+const MOCK_ENABLED = import.meta.env.DEV || import.meta.env.VITE_ENABLE_MOCK === 'true'
+
+// Pure so the gate can be tested without a browser or a build.
+export const mockRequested = (search: string, enabled: boolean) => enabled && new URLSearchParams(search).has('mock')
+
+export const isMock = () => mockRequested(typeof window !== 'undefined' ? window.location.search : '', MOCK_ENABLED)
 
 const now = () => Math.floor(Date.now() / 1000)
 const A = 'g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq'
