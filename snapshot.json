@@ -1,6 +1,48 @@
 {
  "activity": [
   {
+   "kind": "claim",
+   "market": 4,
+   "t": 1796882751,
+   "text": "4960000",
+   "who": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg"
+  },
+  {
+   "kind": "claim",
+   "market": 3,
+   "t": 1796882744,
+   "text": "2960000",
+   "who": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg"
+  },
+  {
+   "kind": "claim",
+   "market": 2,
+   "t": 1796882737,
+   "text": "4960000",
+   "who": "g17jsggxygzcrkf5z2jpuays76t9c6fgku2tjlxg"
+  },
+  {
+   "kind": "bet",
+   "market": 17,
+   "t": 1796882200,
+   "text": "Yes 100000",
+   "who": "g1et0gm7zzpj9k2ht9fqajv9cakefwethsajf76r"
+  },
+  {
+   "kind": "bet",
+   "market": 7,
+   "t": 1796880537,
+   "text": "Yes 270000",
+   "who": "g1ddremeucrmahcgsnpkde0q6uh4yjwdeqq5t2q6"
+  },
+  {
+   "kind": "bet",
+   "market": 6,
+   "t": 1796880534,
+   "text": "Yes 150000",
+   "who": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug"
+  },
+  {
    "kind": "bet",
    "market": 17,
    "t": 1796854329,
@@ -377,59 +419,17 @@
    "t": 1796843666,
    "text": "No 100000",
    "who": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k"
-  },
-  {
-   "kind": "bet",
-   "market": 7,
-   "t": 1796843655,
-   "text": "No 125000",
-   "who": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k"
-  },
-  {
-   "kind": "bet",
-   "market": 6,
-   "t": 1796843629,
-   "text": "Yes 100000",
-   "who": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k"
-  },
-  {
-   "kind": "bet",
-   "market": 7,
-   "t": 1796843612,
-   "text": "Yes 125000",
-   "who": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k"
-  },
-  {
-   "kind": "created",
-   "market": 7,
-   "t": 1796838048,
-   "text": "Will more than 500 builds be submitted to the Gnome Tavern hackathon?",
-   "who": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq"
-  },
-  {
-   "kind": "created",
-   "market": 6,
-   "t": 1796838045,
-   "text": "Will the next Gno.land testnet release ship before Dec 20?",
-   "who": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq"
-  },
-  {
-   "kind": "claim",
-   "market": 5,
-   "t": 1796838018,
-   "text": "1980000",
-   "who": "g100w85fqlntxggn5xz543vaxedvsqhxezazjesq"
   }
  ],
  "board": {
   "admin": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
-  "bettors": 5,
+  "bettors": 6,
   "count": 17,
   "creatorBond": 1000000,
   "markets": [
    {
     "acceptingBets": true,
-    "bettors": 2,
+    "bettors": 3,
     "category": "crypto",
     "challengeSecs": 172800,
     "claims": [],
@@ -441,16 +441,16 @@
     "minBet": 1000,
     "outcomes": [
      {
-      "multiplier": "x1.653",
+      "multiplier": "x1.49",
       "name": "Yes",
-      "pool": 300000,
-      "probBps": 6000
+      "pool": 400000,
+      "probBps": 6666
      },
      {
-      "multiplier": "x2.47",
+      "multiplier": "x2.96",
       "name": "No",
       "pool": 200000,
-      "probBps": 4000
+      "probBps": 3333
      }
     ],
     "phase": "betting",
@@ -459,7 +459,7 @@
     "ruling": "",
     "source": "ethereum.org and the Ethereum Foundation blog announcements",
     "status": "open",
-    "totalPool": 500000,
+    "totalPool": 600000,
     "winningOutcome": -1
    },
    {
@@ -847,7 +847,7 @@
    },
    {
     "acceptingBets": true,
-    "bettors": 1,
+    "bettors": 2,
     "category": "hackathon",
     "challengeSecs": 3600,
     "claims": [],
@@ -859,16 +859,16 @@
     "minBet": 100000,
     "outcomes": [
      {
-      "multiplier": "x1.98",
+      "multiplier": "x1.31",
       "name": "Yes",
-      "pool": 125000,
-      "probBps": 5000
+      "pool": 395000,
+      "probBps": 7596
      },
      {
-      "multiplier": "x1.98",
+      "multiplier": "x4.096",
       "name": "No",
       "pool": 125000,
-      "probBps": 5000
+      "probBps": 2403
      }
     ],
     "phase": "betting",
@@ -877,12 +877,12 @@
     "ruling": "",
     "source": "dorahacks.io/hackathon/gnome-tavern",
     "status": "open",
-    "totalPool": 250000,
+    "totalPool": 520000,
     "winningOutcome": -1
    },
    {
-    "acceptingBets": true,
-    "bettors": 1,
+    "acceptingBets": false,
+    "bettors": 2,
     "category": "gno",
     "challengeSecs": 3600,
     "claims": [],
@@ -894,25 +894,25 @@
     "minBet": 100000,
     "outcomes": [
      {
-      "multiplier": "x1.49",
+      "multiplier": "x1.28",
       "name": "Yes",
-      "pool": 200000,
-      "probBps": 6666
+      "pool": 350000,
+      "probBps": 7777
      },
      {
-      "multiplier": "x2.96",
+      "multiplier": "x4.43",
       "name": "No",
       "pool": 100000,
-      "probBps": 3333
+      "probBps": 2222
      }
     ],
-    "phase": "betting",
+    "phase": "awaiting",
     "question": "Will the next Gno.land testnet release ship before Dec 20?",
     "resolutionNote": "",
     "ruling": "",
     "source": "github.com/gnolang/gno releases",
     "status": "open",
-    "totalPool": 300000,
+    "totalPool": 450000,
     "winningOutcome": -1
    },
    {
@@ -1186,7 +1186,7 @@
   "proposeBond": 1000000,
   "treasury": 76000
  },
- "capturedAt": 1796878190,
+ "capturedAt": 1797071159,
  "details": {
   "1": {
    "acceptingBets": false,
@@ -1798,7 +1798,7 @@
   },
   "17": {
    "acceptingBets": true,
-   "bettors": 2,
+   "bettors": 3,
    "category": "crypto",
    "challengeSecs": 172800,
    "claimed": false,
@@ -1827,6 +1827,13 @@
       200000
      ],
      "t": 1796854329
+    },
+    {
+     "p": [
+      400000,
+      200000
+     ],
+     "t": 1796882200
     }
    ],
    "id": 17,
@@ -1834,18 +1841,18 @@
    "minBet": 1000,
    "outcomes": [
     {
-     "multiplier": "x1.653",
+     "multiplier": "x1.49",
      "myStake": 0,
      "name": "Yes",
-     "pool": 300000,
-     "probBps": 6000
+     "pool": 400000,
+     "probBps": 6666
     },
     {
-     "multiplier": "x2.47",
+     "multiplier": "x2.96",
      "myStake": 0,
      "name": "No",
      "pool": 200000,
-     "probBps": 4000
+     "probBps": 3333
     }
    ],
    "phase": "betting",
@@ -1854,7 +1861,7 @@
    "ruling": "",
    "source": "ethereum.org and the Ethereum Foundation blog announcements",
    "status": "open",
-   "totalPool": 500000,
+   "totalPool": 600000,
    "winningOutcome": -1
   },
   "2": {
@@ -2198,8 +2205,8 @@
    "winningOutcome": 0
   },
   "6": {
-   "acceptingBets": true,
-   "bettors": 1,
+   "acceptingBets": false,
+   "bettors": 2,
    "category": "gno",
    "challengeSecs": 3600,
    "claimed": false,
@@ -2235,6 +2242,13 @@
       100000
      ],
      "t": 1796844125
+    },
+    {
+     "p": [
+      350000,
+      100000
+     ],
+     "t": 1796880534
     }
    ],
    "id": 6,
@@ -2242,32 +2256,32 @@
    "minBet": 100000,
    "outcomes": [
     {
-     "multiplier": "x1.49",
+     "multiplier": "x1.28",
      "myStake": 0,
      "name": "Yes",
-     "pool": 200000,
-     "probBps": 6666
+     "pool": 350000,
+     "probBps": 7777
     },
     {
-     "multiplier": "x2.96",
+     "multiplier": "x4.43",
      "myStake": 0,
      "name": "No",
      "pool": 100000,
-     "probBps": 3333
+     "probBps": 2222
     }
    ],
-   "phase": "betting",
+   "phase": "awaiting",
    "question": "Will the next Gno.land testnet release ship before Dec 20?",
    "resolutionNote": "",
    "ruling": "",
    "source": "github.com/gnolang/gno releases",
    "status": "open",
-   "totalPool": 300000,
+   "totalPool": 450000,
    "winningOutcome": -1
   },
   "7": {
    "acceptingBets": true,
-   "bettors": 1,
+   "bettors": 2,
    "category": "hackathon",
    "challengeSecs": 3600,
    "claimed": false,
@@ -2296,6 +2310,13 @@
       125000
      ],
      "t": 1796843655
+    },
+    {
+     "p": [
+      395000,
+      125000
+     ],
+     "t": 1796880537
     }
    ],
    "id": 7,
@@ -2303,18 +2324,18 @@
    "minBet": 100000,
    "outcomes": [
     {
-     "multiplier": "x1.98",
+     "multiplier": "x1.31",
      "myStake": 0,
      "name": "Yes",
-     "pool": 125000,
-     "probBps": 5000
+     "pool": 395000,
+     "probBps": 7596
     },
     {
-     "multiplier": "x1.98",
+     "multiplier": "x4.096",
      "myStake": 0,
      "name": "No",
      "pool": 125000,
-     "probBps": 5000
+     "probBps": 2403
     }
    ],
    "phase": "betting",
@@ -2323,7 +2344,7 @@
    "ruling": "",
    "source": "dorahacks.io/hackathon/gnome-tavern",
    "status": "open",
-   "totalPool": 250000,
+   "totalPool": 520000,
    "winningOutcome": -1
   },
   "8": {
@@ -2463,6 +2484,6 @@
    "winningOutcome": -1
   }
  },
- "height": 1749976,
+ "height": 1804028,
  "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
 }
