@@ -132,6 +132,10 @@ async function qeval(expr: string, attempt = 0): Promise<string> {
   try {
     return await qevalOnce(expr)
   } catch (e: any) {
+    // A node that timed out once will time out again on the retry; going
+    // straight to the error path keeps the fallback a few seconds away
+    // instead of doubling the wait.
+    if (e?.fatal) throw e
     const msg = String(e?.message ?? e)
     if (attempt < 1 && TRANSIENT.test(msg)) {
       await new Promise((r) => setTimeout(r, 220))
@@ -150,7 +154,13 @@ async function qevalOnce(expr: string): Promise<string> {
   // error: the error path is what offers the retry and the captured snapshot.
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), RPC_TIMEOUT_MS)
-  try { res = await fetch(url, { signal: ctl.signal }) } catch { throw new Error('Cannot reach the Gno.land RPC. Check your connection.') } finally { clearTimeout(timer) }
+  try {
+    res = await fetch(url, { signal: ctl.signal })
+  } catch (e: any) {
+    const err: any = new Error(e?.name === 'AbortError' ? 'The Gno.land RPC did not answer in time.' : 'Cannot reach the Gno.land RPC. Check your connection.')
+    err.fatal = e?.name === 'AbortError'
+    throw err
+  } finally { clearTimeout(timer) }
   if (!res.ok) throw new Error(`RPC error ${res.status}`)
   const json = await res.json()
   const b64 = json?.result?.response?.ResponseBase?.Data ?? json?.result?.response?.Value
