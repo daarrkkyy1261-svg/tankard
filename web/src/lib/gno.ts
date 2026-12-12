@@ -125,6 +125,9 @@ export interface FeedEvent { t: number; kind: string; market: number; who: strin
 // those into a normal page load instead of an error card.
 const TRANSIENT = /RPC error|Empty response|Cannot reach|NetworkError|Failed to fetch/
 
+// How long one RPC read may hang before it counts as a failure.
+const RPC_TIMEOUT_MS = 6000
+
 async function qeval(expr: string, attempt = 0): Promise<string> {
   try {
     return await qevalOnce(expr)
@@ -142,7 +145,12 @@ async function qevalOnce(expr: string): Promise<string> {
   const data = btoa(expr)
   const url = `${RPC}/abci_query?path=${encodeURIComponent('vm/qeval')}&data=${encodeURIComponent(data)}`
   let res: Response
-  try { res = await fetch(url) } catch { throw new Error('Cannot reach the Gno.land RPC. Check your connection.') }
+  // A node that accepts the connection and then never answers would otherwise
+  // leave the board on its loading screen forever, which is worse than an
+  // error: the error path is what offers the retry and the captured snapshot.
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), RPC_TIMEOUT_MS)
+  try { res = await fetch(url, { signal: ctl.signal }) } catch { throw new Error('Cannot reach the Gno.land RPC. Check your connection.') } finally { clearTimeout(timer) }
   if (!res.ok) throw new Error(`RPC error ${res.status}`)
   const json = await res.json()
   const b64 = json?.result?.response?.ResponseBase?.Data ?? json?.result?.response?.Value
