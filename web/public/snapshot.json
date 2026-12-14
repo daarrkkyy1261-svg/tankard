@@ -1186,7 +1186,7 @@
   "proposeBond": 1000000,
   "treasury": 76000
  },
- "capturedAt": 1797138073,
+ "capturedAt": 1797269051,
  "details": {
   "1": {
    "acceptingBets": false,
@@ -2484,6 +2484,6 @@
    "winningOutcome": -1
   }
  },
- "height": 1822887,
+ "height": 1859537,
  "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
 }
