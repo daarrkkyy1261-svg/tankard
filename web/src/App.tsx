@@ -91,7 +91,7 @@ export default function App() {
           <Suspense fallback={<RouteFallback />}>{page}</Suspense>
         </main>
         <footer className="max-w-5xl mx-auto text-mute text-xs pb-10 pt-6 border-t border-edge flex flex-wrap gap-x-6 gap-y-1 justify-between">
-          <span>Tankard runs entirely in a Gno.land realm on the onyx-1 testnet. No backend, no custody.</span>
+          <span>Tankard runs entirely in a Gno.land realm on the onyx-1 testnet. No backend, no custody. This page is the onyx-1 instance; the same realm is also deployed on Gno.land mainnet: <a className="underline" href={`https://gno.land${REALM_PATH}`} target="_blank" rel="noreferrer">mainnet realm</a>.</span>
           <span className="flex gap-4">
             <a className="underline" href={`${GNOWEB}${REALM_PATH}`} target="_blank" rel="noreferrer">realm on gnoweb</a>
             <a className="underline" href="#/proof">the receipts</a>
