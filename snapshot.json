@@ -846,7 +846,7 @@
     "winningOutcome": -1
    },
    {
-    "acceptingBets": true,
+    "acceptingBets": false,
     "bettors": 2,
     "category": "hackathon",
     "challengeSecs": 3600,
@@ -871,7 +871,7 @@
       "probBps": 2403
      }
     ],
-    "phase": "betting",
+    "phase": "awaiting",
     "question": "Will more than 500 builds be submitted to the Gnome Tavern hackathon?",
     "resolutionNote": "",
     "ruling": "",
@@ -1186,7 +1186,7 @@
   "proposeBond": 1000000,
   "treasury": 76000
  },
- "capturedAt": 1797269051,
+ "capturedAt": 1797398696,
  "details": {
   "1": {
    "acceptingBets": false,
@@ -2280,7 +2280,7 @@
    "winningOutcome": -1
   },
   "7": {
-   "acceptingBets": true,
+   "acceptingBets": false,
    "bettors": 2,
    "category": "hackathon",
    "challengeSecs": 3600,
@@ -2338,7 +2338,7 @@
      "probBps": 2403
     }
    ],
-   "phase": "betting",
+   "phase": "awaiting",
    "question": "Will more than 500 builds be submitted to the Gnome Tavern hackathon?",
    "resolutionNote": "",
    "ruling": "",
@@ -2484,6 +2484,6 @@
    "winningOutcome": -1
   }
  },
- "height": 1859537,
+ "height": 1894063,
  "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
 }
