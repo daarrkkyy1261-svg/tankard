@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-17T05:25:49Z",
+  "generated_at": "2026-12-18T03:48:12Z",
   "chain": {
     "realm": "g1rl47znyl084tzhdthjjmmszel2pmeufjm0277d",
-    "balance_ugnot": 24290000,
-    "expected_ugnot": 24290000,
-    "difference_ugnot": 0,
-    "treasury_ugnot": 76000,
+    "balance_ugnot": 23280000,
+    "expected_ugnot": 23279999,
+    "difference_ugnot": 1,
+    "treasury_ugnot": 86000,
     "markets": 17,
-    "open_markets": 10,
+    "open_markets": 9,
     "holders": 6,
-    "unclaimed_ugnot": 0,
+    "unclaimed_ugnot": 3979999,
     "bonds_ugnot": 7000000
   },
   "tests": [

@@ -1,6 +1,20 @@
 {
  "activity": [
   {
+   "kind": "resolved",
+   "market": 1,
+   "t": 1797565646,
+   "text": "Yes",
+   "who": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug"
+  },
+  {
+   "kind": "proposed",
+   "market": 1,
+   "t": 1797560677,
+   "text": "Yes",
+   "who": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug"
+  },
+  {
    "kind": "claim",
    "market": 4,
    "t": 1796882751,
@@ -405,20 +419,6 @@
    "t": 1796844156,
    "text": "Will Gno.land mainnet be live before April 1, 2027?",
    "who": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq"
-  },
-  {
-   "kind": "bet",
-   "market": 6,
-   "t": 1796844125,
-   "text": "Yes 100000",
-   "who": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k"
-  },
-  {
-   "kind": "bet",
-   "market": 6,
-   "t": 1796843666,
-   "text": "No 100000",
-   "who": "g1lyeudy523n74vslvd25qmsqca6t6v0csua622k"
   }
  ],
  "board": {
@@ -1152,7 +1152,16 @@
     "bettors": 3,
     "category": "hackathon",
     "challengeSecs": 3600,
-    "claims": [],
+    "claims": [
+     {
+      "at": 1797560677,
+      "bond": 1000000,
+      "by": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug",
+      "endsAt": 1797564277,
+      "note": "Gnome Tavern submissions closed on Dec 18, 2026 06:30 IST with 964 builds and 1,049 hackers on dorahacks.io/hackathon/gnome-tavern, so it passed 600 builds.",
+      "outcome": 0
+     }
+    ],
     "closeTime": 1796858022,
     "createdAt": 1796836423,
     "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
@@ -1173,28 +1182,38 @@
       "probBps": 2500
      }
     ],
-    "phase": "awaiting",
+    "phase": "resolved",
     "question": "Will the Gnome Tavern hackathon pass 600 builds before it closes?",
-    "resolutionNote": "",
+    "resolutionNote": "Gnome Tavern submissions closed on Dec 18, 2026 06:30 IST with 964 builds and 1,049 hackers on dorahacks.io/hackathon/gnome-tavern, so it passed 600 builds.",
     "ruling": "",
     "source": "dorahacks.io/hackathon/gnome-tavern",
-    "status": "open",
+    "status": "resolved",
     "totalPool": 4000000,
-    "winningOutcome": -1
+    "winningOutcome": 0
    }
   ],
   "proposeBond": 1000000,
-  "treasury": 76000
+  "treasury": 86000
  },
- "capturedAt": 1797485127,
+ "capturedAt": 1797565669,
  "details": {
   "1": {
    "acceptingBets": false,
    "bettors": 3,
    "category": "hackathon",
    "challengeSecs": 3600,
+   "claimable": 0,
    "claimed": false,
-   "claims": [],
+   "claims": [
+    {
+     "at": 1797560677,
+     "bond": 1000000,
+     "by": "g15p7hjtay2wdyh7cll8d0gdljqj574e8nmk53ug",
+     "endsAt": 1797564277,
+     "note": "Gnome Tavern submissions closed on Dec 18, 2026 06:30 IST with 964 builds and 1,049 hackers on dorahacks.io/hackathon/gnome-tavern, so it passed 600 builds.",
+     "outcome": 0
+    }
+   ],
    "closeTime": 1796858022,
    "createdAt": 1796836423,
    "creator": "g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq",
@@ -1247,14 +1266,14 @@
      "probBps": 2500
     }
    ],
-   "phase": "awaiting",
+   "phase": "resolved",
    "question": "Will the Gnome Tavern hackathon pass 600 builds before it closes?",
-   "resolutionNote": "",
+   "resolutionNote": "Gnome Tavern submissions closed on Dec 18, 2026 06:30 IST with 964 builds and 1,049 hackers on dorahacks.io/hackathon/gnome-tavern, so it passed 600 builds.",
    "ruling": "",
    "source": "dorahacks.io/hackathon/gnome-tavern",
-   "status": "open",
+   "status": "resolved",
    "totalPool": 4000000,
-   "winningOutcome": -1
+   "winningOutcome": 0
   },
   "10": {
    "acceptingBets": true,
@@ -2484,6 +2503,6 @@
    "winningOutcome": -1
   }
  },
- "height": 1917381,
+ "height": 1939267,
  "realm": "gno.land/r/g17l6ppqk8vqwel8h8w8kjysrk0cn78g3786uefq/tankardv3"
 }
